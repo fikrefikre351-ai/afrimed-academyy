@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Portal | AfriMed Academy</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#26384a}
@@ -15,7 +16,7 @@ button{cursor:pointer;font:inherit}
 .btn{border:0;border-radius:8px;padding:12px 17px;font-weight:bold}
 .primary{background:#1769aa;color:white}
 .outline{background:white;border:1px solid #dce5ed;color:#102b46}
-.container{max-width:850px;margin:35px auto;padding:0 16px}
+.container{max-width:950px;margin:35px auto;padding:0 16px}
 .card{background:white;border:1px solid #e2eaf1;border-radius:14px;padding:25px;margin-bottom:20px;box-shadow:0 5px 20px #102b5008}
 h1,h2,h3{color:#102b46}
 h1{font-size:27px}
@@ -27,13 +28,23 @@ label{font-size:14px;font-weight:bold}
 .error{background:#fff0ee;color:#b33d32}
 .success{background:#eaf8f1;color:#16866c}
 .hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .subject{padding:18px;border:1px solid #e2eaf1;border-radius:10px;background:white}
-.subject span{font-size:28px}
 .subject h3{margin:8px 0}
+.subject p{line-height:1.5;color:#64748b}
+.course-meta{font-size:13px;color:#64748b;margin:10px 0}
+.section-title{margin-top:25px}
+.module{border:1px solid #e2eaf1;border-radius:10px;padding:17px;margin:14px 0}
+.resource{background:#f7fafc;border-radius:8px;padding:14px;margin:10px 0}
+.resource h4{margin:0 0 8px;color:#102b46}
+.resource p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.resource a{display:inline-block;margin:6px 8px 0 0;color:#1769aa}
+.small{font-size:13px;color:#718096}
 footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+button:disabled{opacity:.6;cursor:not-allowed}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -46,7 +57,6 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 
 <div class="container">
 
-<!-- AUTHENTICATION -->
 <section id="authSection" class="card">
 <h1 id="authTitle">Welcome to AfriMed Academy</h1>
 <p id="authSubtitle">Sign in or create your student account.</p>
@@ -88,44 +98,44 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 <div id="authMessage" class="message hidden" role="status"></div>
 </section>
 
-<!-- STUDENT DASHBOARD -->
 <section id="dashboard" class="hidden">
+
 <div class="card">
 <h1>Welcome, <span id="studentName">Student</span>!</h1>
 <p>You are signed in to AfriMed Academy.</p>
-<p id="studentEmail" style="color:#718096;margin-top:8px"></p>
-<br>
+<p id="studentEmail" class="small"></p>
 <button class="btn primary" onclick="signOut()">Sign Out</button>
 </div>
 
 <div class="card">
 <h2>📚 Medical Courses</h2>
-<p>Explore your medical subjects.</p>
-<br>
-<div class="grid">
-<div class="subject"><span>🦴</span><h3>Anatomy</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>❤️</span><h3>Physiology</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>🔬</span><h3>Pathology</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>🧪</span><h3>Biochemistry</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>🦠</span><h3>Microbiology</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>💊</span><h3>Pharmacology</h3><a href="index.html#courses">Explore course</a></div>
-<div class="subject"><span>🧫</span><h3>Parasitology</h3><a href="index.html#courses">Explore course</a></div>
+<p>Explore published courses and their learning materials.</p>
+<div id="courseMessage" class="message hidden"></div>
+<div id="courseList" class="grid"></div>
 </div>
+
+<div id="courseDetails" class="card hidden">
+<button class="btn outline" onclick="closeCourse()">← Back to Courses</button>
+<h2 id="selectedCourseTitle"></h2>
+<p id="selectedCourseDescription"></p>
+<div id="selectedCourseMeta" class="course-meta"></div>
+<div id="moduleMessage" class="message hidden"></div>
+<div id="moduleList"></div>
 </div>
 
 <div class="card">
 <h2>📝 Practice Quiz</h2>
 <p>Test your medical knowledge.</p>
-<br>
 <a class="btn primary" href="quiz.html">Start Quiz</a>
 </div>
-</section>
 
+</section>
 </div>
 
 <footer>© 2026 AfriMed Academy | Learn • Discover • Heal</footer>
 
 <script src="supabase.js"></script>
+
 <script>
 let language = "en";
 
@@ -133,40 +143,75 @@ const client =
   window.supabaseClient ||
   (typeof supabaseClient !== "undefined" ? supabaseClient : null);
 
-function message(text,type="message"){
- const box=document.getElementById("authMessage");
+const $ = id => document.getElementById(id);
+
+function message(text,type="message",target="authMessage"){
+ const box=$(target);
  box.textContent=text;
  box.className="message "+type;
  box.classList.remove("hidden");
 }
 
+function hideMessage(target){
+ $(target).classList.add("hidden");
+}
+
 function showAuth(mode){
- document.getElementById("loginForm").classList.toggle("hidden",mode!=="login");
- document.getElementById("signupForm").classList.toggle("hidden",mode!=="signup");
- document.getElementById("loginTab").className="btn "+(mode==="login"?"primary":"outline");
- document.getElementById("signupTab").className="btn "+(mode==="signup"?"primary":"outline");
- document.getElementById("authTitle").textContent=mode==="login"?"Student Sign In":"Create Your Student Account";
- document.getElementById("authSubtitle").textContent=mode==="login"?"Welcome back! Sign in to continue.":"Register to join AfriMed Academy.";
- document.getElementById("authMessage").classList.add("hidden");
+ $("loginForm").classList.toggle("hidden",mode!=="login");
+ $("signupForm").classList.toggle("hidden",mode!=="signup");
+ $("loginTab").className="btn "+(mode==="login"?"primary":"outline");
+ $("signupTab").className="btn "+(mode==="signup"?"primary":"outline");
+ $("authTitle").textContent=mode==="login"?"Student Sign In":"Create Your Student Account";
+ $("authSubtitle").textContent=mode==="login"?"Welcome back! Sign in to continue.":"Register to join AfriMed Academy.";
+ hideMessage("authMessage");
 }
 
 function toggleLanguage(){
  language=language==="en"?"am":"en";
- document.getElementById("langBtn").textContent=language==="en"?"አማርኛ":"English";
- message(language==="am"?"የቋንቋ ቁልፍ ተቀይሯል። የመግቢያ ቅጾች በእንግሊዝኛ ይቀጥላሉ።":"Language preference changed.");
+ $("langBtn").textContent=language==="en"?"አማርኛ":"English";
+ message(
+  language==="am"
+   ?"የቋንቋ ምርጫ ተቀይሯል። የተማሪ ፖርታል ትርጉም በቅርቡ ይጨመራል።"
+   :"Language preference changed.",
+  "message"
+ );
+}
+
+function makeElement(tag,text,className){
+ const node=document.createElement(tag);
+ if(text!==undefined && text!==null) node.textContent=text;
+ if(className) node.className=className;
+ return node;
+}
+
+function safeLink(url,label){
+ if(!url)return null;
+ try{
+  const parsed=new URL(url);
+  if(!["https:","http:"].includes(parsed.protocol))return null;
+  const a=makeElement("a",label);
+  a.href=parsed.href;
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  return a;
+ }catch(e){
+  return null;
+ }
 }
 
 function showDashboard(user){
- document.getElementById("authSection").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("studentEmail").textContent=user.email||"";
- const name=user.user_metadata?.full_name || user.email?.split("@")[0] || "Student";
- document.getElementById("studentName").textContent=name;
+ $("authSection").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("studentEmail").textContent=user.email||"";
+ const name=user.user_metadata?.full_name ||
+  user.email?.split("@")[0] || "Student";
+ $("studentName").textContent=name;
+ loadCourses();
 }
 
 async function checkSession(){
  if(!client){
-  message("Connection error: supabaseClient was not found. Please check supabase.js.");
+  message("Connection error: supabaseClient was not found. Check supabase.js.","error");
   return;
  }
  const {data,error}=await client.auth.getSession();
@@ -174,17 +219,17 @@ async function checkSession(){
   message(error.message,"error");
   return;
  }
- if(data.session) showDashboard(data.session.user);
+ if(data.session)showDashboard(data.session.user);
 }
 
-document.getElementById("signupForm").addEventListener("submit",async function(e){
+$("signupForm").addEventListener("submit",async function(e){
  e.preventDefault();
  if(!client)return message("Supabase connection is missing.","error");
 
- const name=document.getElementById("fullName").value.trim();
- const email=document.getElementById("signupEmail").value.trim();
- const password=document.getElementById("signupPassword").value;
- const confirm=document.getElementById("confirmPassword").value;
+ const name=$("fullName").value.trim();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+ const confirm=$("confirmPassword").value;
 
  if(password!==confirm)return message("Passwords do not match.","error");
  if(password.length<8)return message("Password must contain at least 8 characters.","error");
@@ -196,9 +241,7 @@ document.getElementById("signupForm").addEventListener("submit",async function(e
  const {data,error}=await client.auth.signUp({
   email,
   password,
-  options:{
-   data:{full_name:name}
-  }
+  options:{data:{full_name:name}}
  });
 
  button.disabled=false;
@@ -209,17 +252,17 @@ document.getElementById("signupForm").addEventListener("submit",async function(e
  if(data.session){
   showDashboard(data.session.user);
  }else{
-  message("Registration received! Please check your email and confirm your account before signing in.","success");
+  message("Registration received! Check your email and confirm your account before signing in.","success");
   showAuth("login");
  }
 });
 
-document.getElementById("loginForm").addEventListener("submit",async function(e){
+$("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
  if(!client)return message("Supabase connection is missing.","error");
 
- const email=document.getElementById("loginEmail").value.trim();
- const password=document.getElementById("loginPassword").value;
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
 
  const button=this.querySelector("button[type=submit]");
  button.disabled=true;
@@ -236,12 +279,14 @@ document.getElementById("loginForm").addEventListener("submit",async function(e)
 
 async function resetPassword(){
  if(!client)return message("Supabase connection is missing.","error");
- const email=document.getElementById("loginEmail").value.trim();
+
+ const email=$("loginEmail").value.trim();
  if(!email)return message("Enter your email address first.","error");
 
  const {error}=await client.auth.resetPasswordForEmail(email,{
   redirectTo:window.location.origin+"/afrimed-academyy/student.html"
  });
+
  if(error)return message(error.message,"error");
  message("Password reset instructions have been sent to your email.","success");
 }
@@ -250,22 +295,180 @@ async function signOut(){
  if(!client)return;
  const {error}=await client.auth.signOut();
  if(error)return alert(error.message);
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("authSection").classList.remove("hidden");
+
+ $("dashboard").classList.add("hidden");
+ $("authSection").classList.remove("hidden");
+ $("courseDetails").classList.add("hidden");
  showAuth("login");
+}
+
+async function loadCourses(){
+ const list=$("courseList");
+ list.replaceChildren();
+ hideMessage("courseMessage");
+ $("courseDetails").classList.add("hidden");
+
+ list.append(makeElement("p","Loading courses..."));
+
+ const {data,error}=await client
+  .from("courses")
+  .select("id,title,description,language,access_type,price")
+  .eq("is_published",true)
+  .order("created_at",{ascending:true});
+
+ list.replaceChildren();
+
+ if(error){
+  message("Could not load courses: "+error.message,"error","courseMessage");
+  return;
+ }
+
+ if(!data || data.length===0){
+  list.append(makeElement("p","No published courses are available yet."));
+  return;
+ }
+
+ data.forEach(course=>{
+  const card=makeElement("div",null,"subject");
+  const title=makeElement("h3",course.title);
+  const description=makeElement("p",course.description||"Explore this medical course.");
+  const languageText=course.language==="am"?"Amharic":
+   course.language==="both"?"English and Amharic":"English";
+  const access=course.access_type==="paid"?"Paid course":"Free course";
+
+  const meta=makeElement("div",
+   languageText+" • "+access,"course-meta");
+
+  if(course.access_type==="paid" && course.price!==null){
+   meta.textContent+=" • Price: "+course.price;
+  }
+
+  const button=makeElement("button","Open Course","btn primary");
+  button.type="button";
+  button.addEventListener("click",()=>openCourse(course));
+
+  card.append(title,description,meta,button);
+  list.append(card);
+ });
+}
+
+async function openCourse(course){
+ $("courseDetails").classList.remove("hidden");
+ $("selectedCourseTitle").textContent=course.title;
+ $("selectedCourseDescription").textContent=course.description||"";
+ $("selectedCourseMeta").textContent=
+  (course.access_type==="paid"?"Paid course":"Free course")+
+  " • Language: "+(course.language||"en");
+
+ $("moduleList").replaceChildren();
+ hideMessage("moduleMessage");
+
+ $("courseDetails").scrollIntoView({behavior:"smooth"});
+
+ const loading=makeElement("p","Loading modules...");
+ $("moduleList").append(loading);
+
+ const {data,error}=await client
+  .from("course_modules")
+  .select("id,title,description,display_order")
+  .eq("course_id",course.id)
+  .eq("is_published",true)
+  .order("display_order",{ascending:true});
+
+ $("moduleList").replaceChildren();
+
+ if(error){
+  message("Could not load modules: "+error.message,"error","moduleMessage");
+  return;
+ }
+
+ if(!data || data.length===0){
+  $("moduleList").append(makeElement("p","No published modules are available yet."));
+  return;
+ }
+
+ for(const module of data){
+  const box=makeElement("div",null,"module");
+  box.append(makeElement("h3",module.title));
+  if(module.description){
+   box.append(makeElement("p",module.description));
+  }
+
+  const resources=makeElement("div");
+  resources.append(makeElement("p","Loading learning resources..."));
+  box.append(resources);
+  $("moduleList").append(box);
+
+  await loadResources(course.id,module.id,resources);
+ }
+}
+
+async function loadResources(courseId,moduleId,container){
+ const {data,error}=await client
+  .from("course_contents")
+  .select("id,module_id,module_title,resource_type,title,content,file_url,video_url")
+  .eq("course_id",courseId)
+  .eq("module_id",moduleId)
+  .eq("is_published",true)
+  .order("created_at",{ascending:true});
+
+ container.replaceChildren();
+
+ if(error){
+  container.append(makeElement("p","Could not load resources: "+error.message));
+  return;
+ }
+
+ if(!data || data.length===0){
+  container.append(makeElement("p","No published resources in this module yet.","small"));
+  return;
+ }
+
+ data.forEach(resource=>{
+  const item=makeElement("div",null,"resource");
+  item.append(makeElement("h4",resource.title||"Learning Resource"));
+
+  const type=resource.resource_type||"notes";
+  item.append(makeElement("div",type.replace("_"," ").toUpperCase(),"small"));
+
+  if(resource.content){
+   item.append(makeElement("p",resource.content));
+  }
+
+  if(resource.file_url){
+   const link=safeLink(resource.file_url,"Open PDF / File");
+   if(link)item.append(link);
+  }
+
+  if(resource.video_url){
+   const link=safeLink(resource.video_url,"Watch Video");
+   if(link)item.append(link);
+  }
+
+  container.append(item);
+ });
+}
+
+function closeCourse(){
+ $("courseDetails").classList.add("hidden");
+ $("courseDetails").scrollIntoView({behavior:"smooth"});
 }
 
 if(client){
  client.auth.onAuthStateChange((event,session)=>{
-  if(session && event==="SIGNED_IN")showDashboard(session.user);
+  if(session && event==="SIGNED_IN"){
+   showDashboard(session.user);
+  }
   if(event==="SIGNED_OUT"){
-   document.getElementById("dashboard").classList.add("hidden");
-   document.getElementById("authSection").classList.remove("hidden");
+   $("dashboard").classList.add("hidden");
+   $("courseDetails").classList.add("hidden");
+   $("authSection").classList.remove("hidden");
   }
  });
 }
 
 checkSession();
 </script>
+
 </body>
 </html>
