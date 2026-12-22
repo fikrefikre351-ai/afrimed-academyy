@@ -2,810 +2,319 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AfriMed Academy - Learn medicine, build knowledge and shape the future of healthcare.">
-  <title>AfriMed Academy | Learn. Discover. Heal.</title>
-
-  <style>
-    :root {
-      --navy: #102b46;
-      --blue: #1769aa;
-      --cyan: #22a6b3;
-      --light: #f3f8fc;
-      --white: #ffffff;
-      --text: #25384b;
-      --muted: #68798a;
-      --border: #e2eaf1;
-      --green: #16866c;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      color: var(--text);
-      background: var(--white);
-      line-height: 1.6;
-    }
-
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .container {
-      width: min(1160px, 92%);
-      margin: auto;
-    }
-
-    header {
-      background: white;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .navbar {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      color: var(--navy);
-      font-size: 21px;
-      font-weight: 800;
-    }
-
-    .logo {
-      width: 43px;
-      height: 43px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      color: white;
-      font-size: 25px;
-      background: linear-gradient(135deg, var(--blue), var(--cyan));
-    }
-
-    .brand small {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: var(--muted);
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    nav a:hover {
-      color: var(--blue);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .language {
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      background: white;
-      border-radius: 8px;
-      color: var(--navy);
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 11px 19px;
-      display: inline-block;
-      font-weight: 700;
-      transition: 0.2s;
-    }
-
-    .btn-primary {
-      background: var(--blue);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--navy);
-    }
-
-    .btn-outline {
-      border: 1px solid var(--blue);
-      color: var(--blue);
-      background: white;
-    }
-
-    .hero {
-      background:
-        radial-gradient(circle at 85% 20%, #d7f4f4, transparent 32%),
-        linear-gradient(120deg, #f0f7fd, #ffffff);
-      padding: 85px 0;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      align-items: center;
-      gap: 55px;
-    }
-
-    .eyebrow {
-      color: var(--green);
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 17px;
-    }
-
-    h1 {
-      color: var(--navy);
-      font-size: clamp(38px, 5vw, 60px);
-      line-height: 1.12;
-      margin-bottom: 22px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 17px;
-      max-width: 570px;
-      margin-bottom: 28px;
-    }
-
-    .hero-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .hero-card {
-      background: white;
-      padding: 35px;
-      border-radius: 22px;
-      box-shadow: 0 15px 50px #102b4612;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-
-    .medical-icon {
-      font-size: 100px;
-      margin-bottom: 15px;
-    }
-
-    .hero-card h3 {
-      color: var(--navy);
-      font-size: 23px;
-    }
-
-    .hero-card p {
-      font-size: 14px;
-      margin: 10px auto 0;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      padding: 30px 0;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .stat strong {
-      display: block;
-      color: var(--blue);
-      font-size: 27px;
-    }
-
-    .stat span {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    section {
-      padding: 75px 0;
-    }
-
-    .section-heading {
-      text-align: center;
-      max-width: 650px;
-      margin: 0 auto 42px;
-    }
-
-    .section-heading h2 {
-      font-size: 34px;
-      color: var(--navy);
-      margin-bottom: 12px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-    }
-
-    .course-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .course {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 25px;
-      transition: 0.2s;
-    }
-
-    .course:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 12px 30px #102b4612;
-    }
-
-    .course-icon {
-      width: 55px;
-      height: 55px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      background: #eaf4fc;
-      font-size: 27px;
-      margin-bottom: 18px;
-    }
-
-    .course h3 {
-      color: var(--navy);
-      margin-bottom: 9px;
-    }
-
-    .course p {
-      color: var(--muted);
-      font-size: 14px;
-      min-height: 48px;
-    }
-
-    .course-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 20px;
-      gap: 10px;
-    }
-
-    .tag {
-      background: #e8f7f1;
-      color: var(--green);
-      border-radius: 20px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .tag.paid {
-      background: #fff3df;
-      color: #a66a12;
-    }
-
-    .course-bottom a {
-      color: var(--blue);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .why {
-      background: var(--light);
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 25px;
-    }
-
-    .feature {
-      background: white;
-      padding: 27px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-    }
-
-    .feature-icon {
-      font-size: 30px;
-      margin-bottom: 12px;
-    }
-
-    .feature h3 {
-      color: var(--navy);
-      margin-bottom: 8px;
-    }
-
-    .feature p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .cta {
-      background: linear-gradient(120deg, var(--navy), var(--blue));
-      color: white;
-      text-align: center;
-      border-radius: 20px;
-      padding: 55px 25px;
-    }
-
-    .cta h2 {
-      font-size: 32px;
-      margin-bottom: 12px;
-    }
-
-    .cta p {
-      color: #e0edf8;
-      margin-bottom: 23px;
-    }
-
-    .cta .btn {
-      background: white;
-      color: var(--navy);
-    }
-
-    footer {
-      background: #0b2035;
-      color: white;
-      padding: 50px 0 22px;
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 35px;
-      margin-bottom: 35px;
-    }
-
-    footer h3 {
-      margin-bottom: 13px;
-    }
-
-    footer p, footer a {
-      color: #c0cedb;
-      font-size: 14px;
-    }
-
-    footer a {
-      display: block;
-      margin: 8px 0;
-    }
-
-    footer a:hover {
-      color: white;
-    }
-
-    .copyright {
-      text-align: center;
-      border-top: 1px solid #ffffff25;
-      padding-top: 20px;
-      color: #aabac9;
-      font-size: 12px;
-    }
-
-    @media(max-width: 850px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .course-grid, .features {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      nav {
-        gap: 12px;
-      }
-    }
-
-    @media(max-width: 600px) {
-      .navbar {
-        flex-wrap: wrap;
-        padding: 13px 0;
-      }
-
-      nav {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-        font-size: 12px;
-      }
-
-      .nav-actions {
-        gap: 5px;
-      }
-
-      .nav-actions .btn {
-        padding: 8px 10px;
-        font-size: 12px;
-      }
-
-      .hero {
-        padding: 55px 0;
-      }
-
-      .course-grid, .features, .footer-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .stats {
-        gap: 8px;
-      }
-
-      .stat strong {
-        font-size: 21px;
-      }
-
-      section {
-        padding: 55px 0;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriMed Academy | Medical Education</title>
+<meta name="description" content="AfriMed Academy provides accessible medical education in English and Amharic.">
+<style>
+:root {
+  --navy:#102b50;
+  --blue:#1769aa;
+  --cyan:#19b6c9;
+  --light:#f2f8fc;
+  --white:#fff;
+  --text:#26384b;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+html {scroll-behavior:smooth}
+body {
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  line-height:1.6;
+  background:white;
+}
+header {
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 2px 12px #0001;
+}
+nav {
+  max-width:1150px;
+  margin:auto;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.logo {
+  font-size:21px;
+  font-weight:800;
+  color:var(--navy);
+}
+.logo span {color:var(--cyan)}
+.navlinks {
+  display:flex;
+  gap:18px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+a {text-decoration:none;color:inherit}
+.navlinks a {font-size:14px;font-weight:600}
+.btn {
+  display:inline-block;
+  padding:11px 19px;
+  border-radius:8px;
+  font-weight:bold;
+  border:0;
+  cursor:pointer;
+}
+.primary {background:var(--blue);color:white}
+.secondary {background:white;color:var(--blue)}
+.language {
+  background:#eaf5fa;
+  color:var(--navy);
+}
+.hero {
+  background:linear-gradient(120deg,#102b50,#1769aa);
+  color:white;
+  padding:85px 20px;
+}
+.hero-inner {
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  align-items:center;
+  gap:40px;
+}
+.hero h1 {
+  font-size:clamp(34px,5vw,55px);
+  line-height:1.15;
+  margin:15px 0;
+}
+.hero p {max-width:600px;color:#e2f1ff}
+.hero-buttons {display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.hero-art {
+  background:#ffffff16;
+  border:1px solid #ffffff44;
+  border-radius:25px;
+  padding:45px 20px;
+  text-align:center;
+}
+.medical-icon {font-size:100px}
+section {padding:65px 20px}
+.container {max-width:1100px;margin:auto}
+.section-title {
+  text-align:center;
+  color:var(--navy);
+  font-size:30px;
+  margin-bottom:12px;
+}
+.section-subtitle {
+  text-align:center;
+  color:#687b8c;
+  margin-bottom:35px;
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-top:-30px;
+  position:relative;
+}
+.stat {
+  text-align:center;
+  background:white;
+  padding:25px 12px;
+  border-radius:12px;
+  box-shadow:0 5px 25px #00000010;
+}
+.stat strong {display:block;font-size:23px;color:var(--blue)}
+.stat span {font-size:14px}
+.courses {background:var(--light)}
+.course-grid,.feature-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.course,.feature {
+  background:white;
+  padding:25px;
+  border-radius:13px;
+  border:1px solid #e5edf3;
+}
+.course-icon {font-size:35px;margin-bottom:12px}
+.course h3,.feature h3 {color:var(--navy);margin-bottom:8px}
+.course p,.feature p {font-size:14px;color:#637487}
+.tag {
+  display:inline-block;
+  background:#e4f6ef;
+  color:#16835b;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  margin:12px 0;
+}
+.course a {
+  display:block;
+  color:var(--blue);
+  font-weight:bold;
+  margin-top:12px;
+}
+.about-inner {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:35px;
+  align-items:center;
+}
+.about-box {
+  background:var(--light);
+  border-radius:15px;
+  padding:35px;
+  text-align:center;
+}
+.about-box div {font-size:65px}
+.about h2 {color:var(--navy);margin-bottom:15px}
+.about p {margin-bottom:12px}
+.cta {
+  background:var(--navy);
+  color:white;
+  text-align:center;
+}
+.cta h2 {font-size:30px;margin-bottom:12px}
+.cta p {color:#dceafa;margin-bottom:22px}
+footer {
+  background:#091d35;
+  color:white;
+  padding:35px 20px;
+}
+.footer-inner {
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+footer p,footer a {font-size:13px;color:#c5d6e8}
+footer a {margin-right:12px}
+@media(max-width:750px) {
+  .hero-inner,.about-inner {grid-template-columns:1fr}
+  .course-grid,.feature-grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:1fr}
+  .hero {padding:55px 20px}
+  .navlinks {width:100%;justify-content:center}
+  .navlinks a {font-size:13px}
+}
+</style>
 </head>
-
 <body>
 
 <header>
-  <div class="container navbar">
-
-    <a class="brand" href="#">
-      <span class="logo">✚</span>
-      <span>
-        AfriMed Academy
-        <small>LEARN • DISCOVER • HEAL</small>
-      </span>
-    </a>
-
-   <nav>
-  <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
-  <a href="#courses" data-en="Courses" data-am="ትምህርቶች">Courses</a>
-  <a href="#about" data-en="About" data-am="ስለ እኛ">About</a>
-  <a href="#contact" data-en="Contact" data-am="ያግኙን">Contact</a>
-  <a href="student.html" data-en="Student Portal" data-am="የተማሪ መግቢያ">Student Portal</a>
-</nav>
-
-    <div class="nav-actions">
-      <button class="language" onclick="toggleLanguage()" id="languageButton">
-        አማርኛ
-      </button>
-      <button class="btn btn-primary" onclick="demoMessage('Registration')"
-        data-en="Join Us" data-am="ይቀላቀሉን">Join Us</button>
-    </div>
-
+<nav>
+  <div class="logo">✚ AfriMed <span>Academy</span></div>
+  <div class="navlinks">
+    <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
+    <a href="#courses" data-en="Courses" data-am="ትምህርቶች">Courses</a>
+    <a href="#about" data-en="About" data-am="ስለ እኛ">About</a>
+    <a href="#contact" data-en="Contact" data-am="ያግኙን">Contact</a>
+    <a href="student.html" data-en="Student Portal" data-am="የተማሪ መግቢያ">Student Portal</a>
+    <button class="btn language" id="languageButton" onclick="toggleLanguage()">አማርኛ</button>
   </div>
+</nav>
 </header>
 
 <main>
-
 <section class="hero" id="home">
-  <div class="container hero-grid">
-
-    <div>
-      <div class="eyebrow"
-        data-en="Welcome to AfriMed Academy"
-        data-am="ወደ AfriMed Academy እንኳን በደህና መጡ">
-        Welcome to AfriMed Academy
-      </div>
-
-      <h1 data-en="Learn Medicine. Shape the Future of Healthcare."
-          data-am="ሕክምናን ይማሩ። የጤና እንክብካቤን ወደፊት ይቅረጹ።">
-        Learn Medicine. Shape the Future of Healthcare.
-      </h1>
-
-      <p data-en="A modern learning platform designed to help medical students build strong knowledge, develop clinical thinking and achieve academic excellence."
-         data-am="የሕክምና ተማሪዎች ጠንካራ እውቀት እንዲገነቡ፣ የክሊኒካል አስተሳሰብ እንዲያዳብሩ እና በትምህርት የላቀ ውጤት እንዲያገኙ የተዘጋጀ ዘመናዊ የትምህርት መድረክ።">
-        A modern learning platform designed to help medical students build strong knowledge, develop clinical thinking and achieve academic excellence.
-      </p>
-
-      <div class="hero-buttons">
-        <a href="#courses" class="btn btn-primary"
-          data-en="Explore Courses →" data-am="ትምህርቶችን ይመልከቱ →">
-          Explore Courses →
-        </a>
-
-        <a href="#about" class="btn btn-outline"
-          data-en="Discover AfriMed" data-am="AfriMedን ያግኙ">
-          Discover AfriMed
-        </a>
-      </div>
+<div class="hero-inner">
+  <div>
+    <p data-en="WELCOME TO AFRIMED ACADEMY" data-am="ወደ አፍሪሜድ አካዳሚ እንኳን በደህና መጡ">WELCOME TO AFRIMED ACADEMY</p>
+    <h1 data-en="Learn Medicine. Shape the Future of Healthcare." data-am="ሕክምናን ይማሩ። የጤና አገልግሎትን ወደፊት ይቅረጹ።">Learn Medicine. Shape the Future of Healthcare.</h1>
+    <p data-en="An educational platform designed to make medical science learning accessible, engaging and understandable." data-am="የሕክምና ሳይንስ ትምህርትን ቀላል፣ ተደራሽ እና አስደሳች ለማድረግ የተዘጋጀ የትምህርት መድረክ።">An educational platform designed to make medical science learning accessible, engaging and understandable.</p>
+    <div class="hero-buttons">
+      <a href="#courses" class="btn secondary" data-en="Explore Courses" data-am="ትምህርቶችን ይመልከቱ">Explore Courses</a>
+      <a href="student.html" class="btn primary" data-en="Student Portal" data-am="የተማሪ መግቢያ">Student Portal</a>
     </div>
-
-    <div class="hero-card">
-      <div class="medical-icon">🩺</div>
-      <h3 data-en="Your Medical Learning Journey Starts Here"
-          data-am="የሕክምና ትምህርት ጉዞዎ እዚህ ይጀምራል">
-        Your Medical Learning Journey Starts Here
-      </h3>
-      <p data-en="Knowledge today. Better healthcare tomorrow."
-         data-am="የዛሬ እውቀት። የነገ የተሻለ ጤና እንክብካቤ።">
-        Knowledge today. Better healthcare tomorrow.
-      </p>
-    </div>
-
   </div>
-</section>
-
-<div class="container stats">
-  <div class="stat">
-    <strong>6+</strong>
-    <span data-en="Subject Areas" data-am="የትምህርት ዘርፎች">Subject Areas</span>
-  </div>
-  <div class="stat">
-    <strong>24/7</strong>
-    <span data-en="Learn Anytime" data-am="በማንኛውም ጊዜ ይማሩ">Learn Anytime</span>
-  </div>
-  <div class="stat">
-    <strong>2</strong>
-    <span data-en="Languages" data-am="ቋንቋዎች">Languages</span>
+  <div class="hero-art">
+    <div class="medical-icon">🩺</div>
+    <h2>AfriMed Academy</h2>
+    <p data-en="Knowledge for better healthcare" data-am="ለተሻለ የጤና አገልግሎት እውቀት">Knowledge for better healthcare</p>
   </div>
 </div>
-
-<section id="courses">
-  <div class="container">
-
-    <div class="section-heading">
-      <div class="eyebrow" data-en="Explore and Learn" data-am="ይመርምሩ እና ይማሩ">
-        Explore and Learn
-      </div>
-      <h2 data-en="Explore Medical Courses" data-am="የሕክምና ትምህርቶችን ይመልከቱ">
-        Explore Medical Courses
-      </h2>
-      <p data-en="Build your foundation with essential medical science subjects."
-         data-am="በአስፈላጊ የሕክምና ሳይንስ ትምህርቶች ጠንካራ መሠረት ይገንቡ።">
-        Build your foundation with essential medical science subjects.
-      </p>
-    </div>
-
-    <div class="course-grid">
-
-      <article class="course">
-        <div class="course-icon">🫀</div>
-        <h3 data-en="Human Anatomy" data-am="የሰው ሰውነት አወቃቀር">Human Anatomy</h3>
-        <p data-en="Explore the structure of the human body and its systems."
-           data-am="የሰውን ሰውነት አወቃቀር እና ሥርዓቶች ይማሩ።">
-          Explore the structure of the human body and its systems.
-        </p>
-        <div class="course-bottom">
-          <span class="tag">Free</span>
-          <a href="#" onclick="demoMessage('Anatomy course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-      <article class="course">
-        <div class="course-icon">❤️</div>
-        <h3 data-en="Human Physiology" data-am="የሰው ሰውነት ተግባር">Human Physiology</h3>
-        <p data-en="Understand how organs and body systems function."
-           data-am="የአካላት እና የሰውነት ሥርዓቶች አሠራርን ይረዱ።">
-          Understand how organs and body systems function.
-        </p>
-        <div class="course-bottom">
-          <span class="tag">Free</span>
-          <a href="#" onclick="demoMessage('Physiology course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-      <article class="course">
-        <div class="course-icon">🧬</div>
-        <h3 data-en="Biochemistry" data-am="ባዮኬሚስትሪ">Biochemistry</h3>
-        <p data-en="Discover the chemical processes that support life."
-           data-am="ሕይወትን የሚደግፉ የኬሚካል ሂደቶችን ይማሩ።">
-          Discover the chemical processes that support life.
-        </p>
-        <div class="course-bottom">
-          <span class="tag">Free</span>
-          <a href="#" onclick="demoMessage('Biochemistry course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-      <article class="course">
-        <div class="course-icon">🦠</div>
-        <h3 data-en="Microbiology" data-am="ማይክሮባዮሎጂ">Microbiology</h3>
-        <p data-en="Study microorganisms and their relationship with health."
-           data-am="ጥቃቅን ሕዋሳትን እና ከጤና ጋር ያላቸውን ግንኙነት ይማሩ።">
-          Study microorganisms and their relationship with health.
-        </p>
-        <div class="course-bottom">
-          <span class="tag paid">Paid - Planned</span>
-          <a href="#" onclick="demoMessage('Microbiology course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-      <article class="course">
-        <div class="course-icon">💊</div>
-        <h3 data-en="Pharmacology" data-am="ፋርማኮሎጂ">Pharmacology</h3>
-        <p data-en="Understand medicines, their actions and safe use."
-           data-am="መድኃኒቶችን፣ አሠራራቸውን እና ደህንነቱ የተጠበቀ አጠቃቀማቸውን ይማሩ።">
-          Understand medicines, their actions and safe use.
-        </p>
-        <div class="course-bottom">
-          <span class="tag paid">Paid - Planned</span>
-          <a href="#" onclick="demoMessage('Pharmacology course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-      <article class="course">
-        <div class="course-icon">🩻</div>
-        <h3 data-en="Pathology" data-am="ፓቶሎጂ">Pathology</h3>
-        <p data-en="Explore disease processes and their effects on the body."
-           data-am="የበሽታ ሂደቶችን እና በሰውነት ላይ የሚያሳድሩትን ተፅዕኖ ይማሩ።">
-          Explore disease processes and their effects on the body.
-        </p>
-        <div class="course-bottom">
-          <span class="tag paid">Paid - Planned</span>
-          <a href="#" onclick="demoMessage('Pathology course')"
-             data-en="Explore →" data-am="ይመልከቱ →">Explore →</a>
-        </div>
-      </article>
-
-    </div>
-  </div>
 </section>
 
-<section class="why" id="about">
-  <div class="container">
-
-    <div class="section-heading">
-      <div class="eyebrow" data-en="Why AfriMed?" data-am="ለምን AfriMed?">
-        Why AfriMed?
-      </div>
-      <h2 data-en="A Better Way to Learn Medicine"
-          data-am="ሕክምናን ለመማር የተሻለ መንገድ">
-        A Better Way to Learn Medicine
-      </h2>
-      <p data-en="Our goal is to make quality medical education more accessible."
-         data-am="ጥራት ያለውን የሕክምና ትምህርት በቀላሉ እንዲገኝ ማድረግ ግባችን ነው።">
-        Our goal is to make quality medical education more accessible.
-      </p>
-    </div>
-
-    <div class="features">
-      <div class="feature">
-        <div class="feature-icon">📚</div>
-        <h3 data-en="Quality Learning" data-am="ጥራት ያለው ትምህርት">Quality Learning</h3>
-        <p data-en="Organized educational resources for medical students."
-           data-am="ለሕክምና ተማሪዎች የተደራጁ የትምህርት ምንጮች።">
-          Organized educational resources for medical students.
-        </p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">🌍</div>
-        <h3 data-en="Accessible Education" data-am="ተደራሽ ትምህርት">Accessible Education</h3>
-        <p data-en="Learn from different places and at your own pace."
-           data-am="ከተለያዩ ቦታዎች በራስዎ ፍጥነት ይማሩ።">
-          Learn from different places and at your own pace.
-        </p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">🎓</div>
-        <h3 data-en="Student Focused" data-am="በተማሪዎች ላይ ያተኮረ">Student Focused</h3>
-        <p data-en="Designed to support your academic learning journey."
-           data-am="የትምህርት ጉዞዎን ለመደገፍ የተዘጋጀ።">
-          Designed to support your academic learning journey.
-        </p>
-      </div>
-    </div>
-
-  </div>
+<section>
+<div class="container stats">
+  <div class="stat"><strong>English</strong><span data-en="Learn in English" data-am="በእንግሊዝኛ ይማሩ">Learn in English</span></div>
+  <div class="stat"><strong>አማርኛ</strong><span data-en="Learn in Amharic" data-am="በአማርኛ ይማሩ">Learn in Amharic</span></div>
+  <div class="stat"><strong>Anytime</strong><span data-en="Learn at your pace" data-am="በራስዎ ፍጥነት ይማሩ">Learn at your pace</span></div>
+</div>
 </section>
 
-<section id="contact">
-  <div class="container">
-    <div class="cta">
-      <h2 data-en="Start Your Learning Journey Today"
-          data-am="የትምህርት ጉዞዎን ዛሬ ይጀምሩ">
-        Start Your Learning Journey Today
-      </h2>
-      <p data-en="Explore medical sciences and keep growing your knowledge."
-         data-am="የሕክምና ሳይንሶችን ይመርምሩ እና እውቀትዎን ያሳድጉ።">
-        Explore medical sciences and keep growing your knowledge.
-      </p>
-      <a href="#courses" class="btn"
-         data-en="Browse Courses" data-am="ትምህርቶችን ይመልከቱ">
-        Browse Courses
-      </a>
-    </div>
+<section class="courses" id="courses">
+<div class="container">
+  <h2 class="section-title" data-en="Explore Our Courses" data-am="ትምህርቶቻችንን ይመልከቱ">Explore Our Courses</h2>
+  <p class="section-subtitle" data-en="Build your medical science knowledge step by step." data-am="የሕክምና ሳይንስ እውቀትዎን በደረጃ ይገንቡ።">Build your medical science knowledge step by step.</p>
+  <div class="course-grid">
+    <article class="course"><div class="course-icon">🫀</div><h3>Human Anatomy</h3><p data-en="Explore the structure of the human body." data-am="የሰውነት አወቃቀርን ይማሩ።">Explore the structure of the human body.</p><span class="tag">Free</span><a href="student.html" data-en="Visit Student Portal →" data-am="ወደ ተማሪ መግቢያ →">Visit Student Portal →</a></article>
+    <article class="course"><div class="course-icon">🧠</div><h3>Human Physiology</h3><p data-en="Understand how the body functions." data-am="ሰውነት እንዴት እንደሚሠራ ይረዱ።">Understand how the body functions.</p><span class="tag">Free</span><a href="student.html">Visit Student Portal →</a></article>
+    <article class="course"><div class="course-icon">🧪</div><h3>Biochemistry</h3><p data-en="Discover the chemistry of living systems." data-am="የሕይወት ስርዓቶችን ኬሚስትሪ ይማሩ።">Discover the chemistry of living systems.</p><span class="tag">Free</span><a href="student.html">Visit Student Portal →</a></article>
+    <article class="course"><div class="course-icon">🔬</div><h3>Microbiology</h3><p data-en="Study microorganisms and their role." data-am="ማይክሮኦርጋኒዝሞችን እና ሚናቸውን ይማሩ።">Study microorganisms and their role.</p><span class="tag">Coming soon</span><a href="student.html">Student Portal →</a></article>
+    <article class="course"><div class="course-icon">💊</div><h3>Pharmacology</h3><p data-en="Learn the science of medicines." data-am="የመድኃኒቶችን ሳይንስ ይማሩ።">Learn the science of medicines.</p><span class="tag">Coming soon</span><a href="student.html">Student Portal →</a></article>
+    <article class="course"><div class="course-icon">🩻</div><h3>Pathology</h3><p data-en="Understand disease processes." data-am="የበሽታ ሂደቶችን ይረዱ።">Understand disease processes.</p><span class="tag">Coming soon</span><a href="student.html">Student Portal →</a></article>
   </div>
+</div>
 </section>
 
+<section id="about" class="about">
+<div class="container about-inner">
+  <div class="about-box"><div>🎓</div><h2>AfriMed Academy</h2><p data-en="Medical knowledge made accessible." data-am="የሕክምና እውቀትን ተደራሽ ማድረግ።">Medical knowledge made accessible.</p></div>
+  <div>
+    <h2 data-en="About AfriMed Academy" data-am="ስለ አፍሪሜድ አካዳሚ">About AfriMed Academy</h2>
+    <p data-en="AfriMed Academy is an educational initiative focused on supporting medical and health science learners through accessible learning resources." data-am="አፍሪሜድ አካዳሚ ለሕክምና እና ለጤና ሳይንስ ተማሪዎች ተደራሽ የትምህርት መርጃዎችን ለማቅረብ የተቋቋመ የትምህርት ተነሳሽነት ነው።">AfriMed Academy is an educational initiative focused on supporting medical and health science learners through accessible learning resources.</p>
+    <p data-en="Our goal is to make learning clearer, more engaging and available in both English and Amharic." data-am="ግባችን ትምህርትን ግልጽ፣ አስደሳች እና በእንግሊዝኛም በአማርኛም ተደራሽ ማድረግ ነው።">Our goal is to make learning clearer, more engaging and available in both English and Amharic.</p>
+  </div>
+</div>
+</section>
+
+<section class="courses">
+<div class="container">
+<h2 class="section-title" data-en="Why Learn With AfriMed?" data-am="ለምን በአፍሪሜድ ይማሩ?">Why Learn With AfriMed?</h2>
+<div class="feature-grid">
+  <div class="feature"><h3>📚 Quality Learning</h3><p>Educational resources designed to support medical science learning.</p></div>
+  <div class="feature"><h3>🌍 Accessible Education</h3><p>Learning content in English and Amharic.</p></div>
+  <div class="feature"><h3>🎯 Student Focused</h3><p>Build knowledge step by step at your own pace.</p></div>
+</div>
+</div>
+</section>
+
+<section class="cta" id="contact">
+<div class="container">
+<h2 data-en="Start Your Learning Journey" data-am="የትምህርት ጉዞዎን ይጀምሩ">Start Your Learning Journey</h2>
+<p data-en="Explore medical science learning with AfriMed Academy." data-am="በአፍሪሜድ አካዳሚ የሕክምና ሳይንስ ትምህርትን ይመልከቱ።">Explore medical science learning with AfriMed Academy.</p>
+<a href="student.html" class="btn secondary" data-en="Join AfriMed Academy" data-am="አፍሪሜድን ይቀላቀሉ">Join AfriMed Academy</a>
+</div>
+</section>
 </main>
 
 <footer>
-  <div class="container">
-
-    <div class="footer-grid">
-      <div>
-        <h3>✚ AfriMed Academy</h3>
-        <p data-en="Empowering future healthcare professionals through accessible medical education."
-           data-am="በተደራሽ የሕክምና ትምህርት የወደፊት የጤና ባለሙያዎችን ማብቃት።">
-          Empowering future healthcare professionals through accessible medical education.
-        </p>
-      </div>
-
-      <div>
-        <h3 data-en="Quick Links" data-am="ፈጣን አገናኞች">Quick Links</h3>
-        <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
-        <a href="#courses" data-en="Courses" data-am="ትምህርቶች">Courses</a>
-        <a href="#about" data-en="About Us" data-am="ስለ እኛ">About Us</a>
-      </div>
-
-      <div>
-        <h3 data-en="Learning" data-am="ትምህርት">Learning</h3>
-        <a href="#courses">Anatomy</a>
-        <a href="#courses">Physiology</a>
-        <a href="#courses">Biochemistry</a>
-      </div>
-    </div>
-
-    <div class="copyright">
-      © 2026 AfriMed Academy. All rights reserved.
-      <br>
-      Educational content is for learning purposes and is not a substitute for professional medical advice.
-    </div>
-
-  </div>
+<div class="footer-inner">
+  <div><h3>✚ AfriMed Academy</h3><p>Learn Medicine. Shape the Future.</p></div>
+  <div><a href="#home">Home</a><a href="#courses">Courses</a><a href="#about">About</a><a href="student.html">Student Portal</a></div>
+  <p>© 2026 AfriMed Academy. Educational purposes only.</p>
+</div>
 </footer>
 
 <script>
-  let currentLanguage = "en";
+let currentLanguage = "en";
 
-  function toggleLanguage() {
-    currentLanguage = currentLanguage === "en" ? "am" : "en";
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "en" ? "am" : "en";
 
-    document.querySelectorAll("[data-en]").forEach(element => {
-      element.textContent = element.dataset[currentLanguage];
-    });
+  document.querySelectorAll("[data-en]").forEach(element => {
+    element.textContent = element.dataset[currentLanguage];
+  });
 
-    document.documentElement.lang = currentLanguage;
-    document.getElementById("languageButton").textContent =
-      currentLanguage === "en" ? "አማርኛ" : "English";
-  }
+  document.documentElement.lang = currentLanguage;
 
-  function demoMessage(feature) {
-    alert(
-      feature +
-      " is part of the demonstration homepage. " +
-      "Student accounts and course enrollment will be added in a future version."
-    );
-  }
+  document.getElementById("languageButton").textContent =
+    currentLanguage === "en" ? "አማርኛ" : "English";
+}
 </script>
-
 </body>
 </html>
