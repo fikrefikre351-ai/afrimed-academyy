@@ -2,131 +2,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AfriMed Academy | Founder Admin</title>
-<style>
-* {box-sizing:border-box}
-body {
-  margin:0;
-  padding:25px;
-  font-family:Arial,sans-serif;
-  background:#f0f5fa;
-  color:#193451;
-}
-.container {
-  max-width:480px;
-  margin:50px auto;
-  background:white;
-  padding:30px;
-  border-radius:16px;
-  box-shadow:0 5px 25px #0001;
-}
-h1 {color:#1769aa;font-size:30px}
-h2 {margin-top:30px}
-p {color:#637487}
-input,button {
-  width:100%;
-  padding:14px;
-  margin-top:12px;
-  border-radius:8px;
-  font-size:16px;
-}
-input {border:1px solid #ccd7e1}
-button {
-  background:#1769aa;
-  color:white;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:disabled {opacity:.6}
-#dashboard {display:none}
-#message {font-weight:bold;overflow-wrap:anywhere}
-.small {font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfriMed Academy | Founder Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172554;
+    }
+    header {
+      background: #123b70;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    main { max-width: 950px; margin: 25px auto; padding: 15px; }
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px #00000010;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    textarea { min-height: 90px; }
+    button {
+      background: #1764ad;
+      color: white;
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin: 4px;
+    }
+    button:hover { background: #0e477e; }
+    .danger { background: #b42318; }
+    .secondary { background: #64748b; }
+    .course {
+      border: 1px solid #dbe4ee;
+      border-radius: 9px;
+      padding: 15px;
+      margin: 12px 0;
+    }
+    .hidden { display: none; }
+    #message { margin: 12px 0; font-weight: bold; }
+    label { font-weight: bold; }
+  </style>
 </head>
 <body>
+<header>
+  <h1>AfriMed Academy</h1>
+  <p>Founder Super Admin Dashboard</p>
+</header>
 
-<div class="container">
-  <h1>✚ AfriMed Academy</h1>
-  <h2>Founder Admin Login</h2>
-  <p>Sign in with your authorized administrator account.</p>
-
-  <div id="login">
-    <input id="email" type="email"
-      placeholder="Email address" autocomplete="username">
-
-    <input id="password" type="password"
-      placeholder="Password" autocomplete="current-password">
-
+<main>
+  <section id="loginPanel" class="panel">
+    <h2>Admin Login</h2>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="Admin email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
     <button id="loginButton" onclick="login()">Sign In</button>
-  </div>
+    <p id="loginMessage"></p>
+  </section>
 
-  <div id="dashboard">
-    <h2>Welcome, Founder Admin!</h2>
-    <p>Your administrator role has been verified.</p>
-    <p>AfriMed Academy administration access is active.</p>
-    <button onclick="logout()">Sign Out</button>
-  </div>
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>Welcome, Founder Admin!</h2>
+      <p>Your administrator role has been verified.</p>
+      <button class="secondary" onclick="logout()">Sign Out</button>
+    </div>
 
-  <p id="message" role="status"></p>
-  <p class="small">AfriMed Academy — Founder Administration</p>
-</div>
+    <div class="panel">
+      <h2 id="formTitle">Add New Course</h2>
+      <form id="courseForm">
+        <label>Course title</label>
+        <input id="title" required placeholder="Example: Human Anatomy">
+
+        <label>Description</label>
+        <textarea id="description" placeholder="Describe the course"></textarea>
+
+        <label>Course language</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="am">Amharic</option>
+          <option value="both">Both languages</option>
+        </select>
+
+        <label>Course access</label>
+        <select id="accessType" onchange="updatePrice()">
+          <option value="free">Free</option>
+          <option value="paid">Paid</option>
+        </select>
+
+        <label>Price</label>
+        <input id="price" type="number" min="0" step="0.01" value="0">
+
+        <label>
+          <input id="published" type="checkbox" style="width:auto">
+          Publish course
+        </label>
+        <br><br>
+        <button type="submit">Save Course</button>
+        <button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
+        <p id="courseMessage"></p>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Manage Courses</h2>
+      <div id="courseList">Loading courses...</div>
+    </div>
+  </section>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 
 <script>
+let editingCourseId = null;
+
+function showMessage(id, message) {
+  document.getElementById(id).textContent = message;
+}
+
 async function login() {
-  const message = document.getElementById("message");
-  const button = document.getElementById("loginButton");
-
-  if (typeof supabaseClient === "undefined") {
-    message.textContent =
-      "Connection setup incomplete. Please check supabase.js.";
-    return;
-  }
-
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+  const button = document.getElementById("loginButton");
 
   if (!email || !password) {
-    message.textContent = "Enter your email and password.";
+    showMessage("loginMessage", "Enter your email and password.");
     return;
   }
 
   button.disabled = true;
-  message.textContent = "Checking your account...";
+  showMessage("loginMessage", "Signing in...");
 
   try {
-    const {data, error} =
-      await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email, password
+    });
 
     if (error) throw error;
 
-    const {data: profile, error: profileError} =
-      await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .single();
 
     if (profileError || profile.role !== "admin") {
       await supabaseClient.auth.signOut();
-      message.textContent = "Access denied. Admin account required.";
-      return;
+      throw new Error("Admin access denied.");
     }
 
-    document.getElementById("login").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
-    message.textContent = "";
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    await loadCourses();
 
   } catch (error) {
-    message.textContent = "Login failed. Check your credentials and connection.";
+    showMessage("loginMessage", error.message);
   } finally {
     button.disabled = false;
   }
@@ -134,12 +180,160 @@ async function login() {
 
 async function logout() {
   await supabaseClient.auth.signOut();
-  document.getElementById("dashboard").style.display = "none";
-  document.getElementById("login").style.display = "block";
-  document.getElementById("password").value = "";
-  document.getElementById("message").textContent = "You are signed out.";
+  location.reload();
 }
-</script>
 
+function updatePrice() {
+  if (document.getElementById("accessType").value === "free") {
+    document.getElementById("price").value = 0;
+  }
+}
+
+function resetForm() {
+  editingCourseId = null;
+  document.getElementById("courseForm").reset();
+  document.getElementById("price").value = 0;
+  document.getElementById("formTitle").textContent = "Add New Course";
+  showMessage("courseMessage", "");
+}
+
+document.getElementById("courseForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const accessType = document.getElementById("accessType").value;
+  const course = {
+    title: document.getElementById("title").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    language: document.getElementById("language").value,
+    access_type: accessType,
+    price: accessType === "free" ? 0 : Number(document.getElementById("price").value),
+    is_published: document.getElementById("published").checked
+  };
+
+  if (!course.title || course.price < 0 || !Number.isFinite(course.price)) {
+    showMessage("courseMessage", "Enter a valid title and price.");
+    return;
+  }
+
+  showMessage("courseMessage", "Saving course...");
+
+  let result;
+
+  if (editingCourseId) {
+    result = await supabaseClient.from("courses")
+      .update(course).eq("id", editingCourseId);
+  } else {
+    result = await supabaseClient.from("courses").insert(course);
+  }
+
+  if (result.error) {
+    showMessage("courseMessage", result.error.message);
+    return;
+  }
+
+  showMessage("courseMessage", "Course saved successfully!");
+  resetForm();
+  await loadCourses();
+});
+
+async function loadCourses() {
+  const list = document.getElementById("courseList");
+  list.textContent = "Loading courses...";
+
+  const { data, error } = await supabaseClient
+    .from("courses")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load courses: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = "No courses added yet.";
+    return;
+  }
+
+  data.forEach(course => {
+    const card = document.createElement("div");
+    card.className = "course";
+
+    const heading = document.createElement("h3");
+    heading.textContent = course.title;
+
+    const description = document.createElement("p");
+    description.textContent = course.description || "No description";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Language: " + course.language +
+      " | Access: " + course.access_type +
+      " | Price: " + course.price +
+      " | " + (course.is_published ? "Published" : "Unpublished");
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = () => editCourse(course);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.className = "danger";
+    remove.onclick = () => deleteCourse(course.id);
+
+    card.append(heading, description, details, edit, remove);
+    list.appendChild(card);
+  });
+}
+
+function editCourse(course) {
+  editingCourseId = course.id;
+  document.getElementById("title").value = course.title;
+  document.getElementById("description").value = course.description || "";
+  document.getElementById("language").value = course.language;
+  document.getElementById("accessType").value = course.access_type;
+  document.getElementById("price").value = course.price;
+  document.getElementById("published").checked = course.is_published;
+  document.getElementById("formTitle").textContent = "Edit Course";
+  showMessage("courseMessage", "Editing: " + course.title);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteCourse(id) {
+  if (!confirm("Are you sure you want to delete this course?")) return;
+
+  const { error } = await supabaseClient
+    .from("courses").delete().eq("id", id);
+
+  if (error) {
+    alert("Could not delete course: " + error.message);
+    return;
+  }
+
+  alert("Course deleted.");
+  await loadCourses();
+}
+
+async function restoreSession() {
+  const { data } = await supabaseClient.auth.getSession();
+  if (!data.session) return;
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", data.session.user.id)
+    .single();
+
+  if (!error && profile.role === "admin") {
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    await loadCourses();
+  }
+}
+
+restoreSession();
+</script>
 </body>
 </html>
