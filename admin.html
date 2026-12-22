@@ -4,30 +4,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AfriMed Academy | Admin</title>
+<title>AfriMed Academy | Founder Admin</title>
 <style>
+* {box-sizing:border-box}
 body {
-  font-family:Arial,sans-serif;
-  background:#f1f6fa;
   margin:0;
   padding:25px;
+  font-family:Arial,sans-serif;
+  background:#f0f5fa;
   color:#193451;
 }
 .container {
-  max-width:650px;
-  margin:40px auto;
+  max-width:480px;
+  margin:50px auto;
   background:white;
-  padding:25px;
-  border-radius:14px;
-  box-shadow:0 4px 20px #0001;
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 5px 25px #0001;
 }
-h1 {color:#1769aa}
+h1 {color:#1769aa;font-size:30px}
+h2 {margin-top:30px}
+p {color:#637487}
 input,button {
   width:100%;
-  padding:13px;
-  margin:9px 0;
-  box-sizing:border-box;
-  border-radius:7px;
+  padding:14px;
+  margin-top:12px;
+  border-radius:8px;
+  font-size:16px;
 }
 input {border:1px solid #ccd7e1}
 button {
@@ -35,32 +38,40 @@ button {
   color:white;
   border:0;
   font-weight:bold;
+  cursor:pointer;
 }
+button:disabled {opacity:.6}
 #dashboard {display:none}
-#message {color:#1769aa}
+#message {font-weight:bold;overflow-wrap:anywhere}
+.small {font-size:13px}
 </style>
 </head>
 <body>
 
 <div class="container">
-<h1>✚ AfriMed Academy</h1>
-<h2>Founder Admin Login</h2>
+  <h1>✚ AfriMed Academy</h1>
+  <h2>Founder Admin Login</h2>
+  <p>Sign in with your authorized administrator account.</p>
 
-<div id="login">
-  <p>Sign in with your authorized account.</p>
-  <input id="email" type="email" placeholder="Your email">
-  <input id="password" type="password" placeholder="Your password">
-  <button onclick="login()">Sign In</button>
-</div>
+  <div id="login">
+    <input id="email" type="email"
+      placeholder="Email address" autocomplete="username">
 
-<p id="message"></p>
+    <input id="password" type="password"
+      placeholder="Password" autocomplete="current-password">
 
-<div id="dashboard">
-  <h2>Welcome, Founder Admin!</h2>
-  <p>Your admin role has been verified.</p>
-  <p>You can access the authorized admin area.</p>
-  <button onclick="logout()">Sign Out</button>
-</div>
+    <button id="loginButton" onclick="login()">Sign In</button>
+  </div>
+
+  <div id="dashboard">
+    <h2>Welcome, Founder Admin!</h2>
+    <p>Your administrator role has been verified.</p>
+    <p>AfriMed Academy administration access is active.</p>
+    <button onclick="logout()">Sign Out</button>
+  </div>
+
+  <p id="message" role="status"></p>
+  <p class="small">AfriMed Academy — Founder Administration</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -69,37 +80,56 @@ button {
 <script>
 async function login() {
   const message = document.getElementById("message");
-  message.textContent = "Checking account...";
+  const button = document.getElementById("loginButton");
 
-  const email = document.getElementById("email").value;
+  if (typeof supabaseClient === "undefined") {
+    message.textContent =
+      "Connection setup incomplete. Please check supabase.js.";
+    return;
+  }
+
+  const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  const {data, error} = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = "Login failed. Check your details.";
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
     return;
   }
 
-  const {data: profile, error: profileError} =
-    await supabaseClient
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .single();
+  button.disabled = true;
+  message.textContent = "Checking your account...";
 
-  if (profileError || profile.role !== "admin") {
-    await supabaseClient.auth.signOut();
-    message.textContent = "Access denied. Admin account required.";
-    return;
+  try {
+    const {data, error} =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) throw error;
+
+    const {data: profile, error: profileError} =
+      await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
+
+    if (profileError || profile.role !== "admin") {
+      await supabaseClient.auth.signOut();
+      message.textContent = "Access denied. Admin account required.";
+      return;
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    message.textContent = "";
+
+  } catch (error) {
+    message.textContent = "Login failed. Check your credentials and connection.";
+  } finally {
+    button.disabled = false;
   }
-
-  document.getElementById("login").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
-  message.textContent = "";
 }
 
 async function logout() {
@@ -107,8 +137,9 @@ async function logout() {
   document.getElementById("dashboard").style.display = "none";
   document.getElementById("login").style.display = "block";
   document.getElementById("password").value = "";
-  document.getElementById("message").textContent = "Signed out.";
+  document.getElementById("message").textContent = "You are signed out.";
 }
 </script>
+
 </body>
 </html>
