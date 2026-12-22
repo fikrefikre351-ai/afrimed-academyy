@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal | AfriMed Academy</title>
+<style>
+:root {
+  --navy:#102b46;
+  --blue:#1769aa;
+  --cyan:#22a6b3;
+  --bg:#f3f7fb;
+  --white:#fff;
+  --text:#26384a;
+  --muted:#718096;
+  --border:#e2eaf1;
+  --green:#16866c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer}
+a{text-decoration:none;color:inherit}
+.topbar{
+  background:white;border-bottom:1px solid var(--border);
+  padding:15px 5%;display:flex;align-items:center;
+  justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+.brand{font-size:20px;font-weight:800;color:var(--navy)}
+.brand span{color:var(--cyan)}
+.top-actions{display:flex;gap:10px;align-items:center}
+.btn{
+  border:0;border-radius:8px;padding:10px 15px;
+  font-weight:700
+}
+.primary{background:var(--blue);color:white}
+.outline{background:white;border:1px solid var(--border);color:var(--navy)}
+.layout{
+  max-width:1200px;margin:28px auto;padding:0 20px;
+  display:grid;grid-template-columns:235px 1fr;gap:22px
+}
+.sidebar,.panel{
+  background:white;border:1px solid var(--border);
+  border-radius:13px;padding:20px
+}
+.sidebar h3{color:var(--navy);margin-bottom:20px}
+.menu button{
+  width:100%;text-align:left;background:white;border:0;
+  padding:13px 12px;border-radius:8px;color:var(--text);
+  margin-bottom:5px;font-weight:600
+}
+.menu button:hover,.menu button.active{
+  background:#eaf4fc;color:var(--blue)
+}
+main{min-width:0}
+.welcome{
+  background:linear-gradient(120deg,var(--navy),var(--blue));
+  color:white;padding:28px;border-radius:14px;margin-bottom:22px
+}
+.welcome h1{font-size:27px;margin-bottom:8px}
+.welcome p{color:#e1edf7}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin-bottom:22px
+}
+.stat{
+  background:white;border:1px solid var(--border);
+  padding:19px;border-radius:12px
+}
+.stat strong{font-size:25px;color:var(--blue);display:block}
+.stat small{color:var(--muted)}
+.panel{margin-bottom:22px}
+.panel h2{font-size:20px;color:var(--navy);margin-bottom:17px}
+.courses{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:15px
+}
+.course{
+  border:1px solid var(--border);padding:18px;border-radius:11px
+}
+.course .emoji{font-size:30px;margin-bottom:10px}
+.course h3{color:var(--navy);margin-bottom:6px}
+.course p{font-size:13px;color:var(--muted);margin-bottom:15px}
+.progress{
+  height:8px;background:#e8eef4;border-radius:20px;
+  overflow:hidden;margin:9px 0
+}
+.progress div{height:100%;background:var(--cyan);border-radius:20px}
+.small{font-size:12px;color:var(--muted)}
+.course button{margin-top:12px}
+.notice{
+  padding:13px;background:#eef8f5;border-radius:8px;
+  color:#176c59;font-size:13px;margin-top:12px
+}
+.hidden{display:none}
+.quiz-item{
+  padding:14px 0;border-bottom:1px solid var(--border)
+}
+.quiz-item:last-child{border:0}
+.quiz-item p{margin-bottom:8px;font-weight:600}
+.quiz-item button{margin:4px 5px 4px 0}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:750px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{padding:12px}
+  .menu{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+  .stats{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .courses{grid-template-columns:1fr}
+  .welcome h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">✚ AfriMed <span>Academy</span></a>
+  <div class="top-actions">
+    <button class="btn outline" onclick="toggleLanguage()" id="langBtn">አማርኛ</button>
+    <a class="btn outline" href="index.html" data-en="Home" data-am="መነሻ">Home</a>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <h3 data-en="Student Portal" data-am="የተማሪ መድረክ">Student Portal</h3>
+  <div class="menu">
+    <button class="active" onclick="showPage('dashboard',this)"
+      data-en="🏠 Dashboard" data-am="🏠 ዳሽቦርድ">🏠 Dashboard</button>
+    <button onclick="showPage('courses',this)"
+      data-en="📚 My Courses" data-am="📚 ትምህርቶቼ">📚 My Courses</button>
+    <button onclick="showPage('quizzes',this)"
+      data-en="📝 Practice Quiz" data-am="📝 የልምምድ ፈተና">📝 Practice Quiz</button>
+    <button onclick="showPage('about',this)"
+      data-en="ℹ️ About Portal" data-am="ℹ️ ስለ መድረኩ">ℹ️ About Portal</button>
+  </div>
+  <div class="notice" data-en="Demo student portal. Your sample progress is for display only."
+    data-am="የሙከራ የተማሪ መድረክ ነው። የሚታየው እድገት ለምሳሌ ብቻ ነው።">
+    Demo student portal. Your sample progress is for display only.
+  </div>
+</aside>
+
+<main>
+
+<section id="dashboard" class="page">
+  <div class="welcome">
+    <h1 data-en="Welcome to your learning journey! 👋"
+      data-am="ወደ ትምህርት ጉዞዎ እንኳን በደህና መጡ! 👋">
+      Welcome to your learning journey! 👋
+    </h1>
+    <p data-en="Learn, practice and grow with AfriMed Academy."
+      data-am="ከAfriMed Academy ጋር ይማሩ፣ ይለማመዱ እና ያድጉ።">
+      Learn, practice and grow with AfriMed Academy.
+    </p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>6</strong>
+      <small data-en="Available subjects" data-am="የሚገኙ ትምህርቶች">Available subjects</small>
+    </div>
+    <div class="stat">
+      <strong>3</strong>
+      <small data-en="Sample lessons completed" data-am="የተጠናቀቁ ምሳሌ ትምህርቶች">Sample lessons completed</small>
+    </div>
+    <div class="stat">
+      <strong>50%</strong>
+      <small data-en="Sample learning progress" data-am="ምሳሌ የትምህርት እድገት">Sample learning progress</small>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 data-en="Continue Learning" data-am="ትምህርትዎን ይቀጥሉ">Continue Learning</h2>
+    <div class="courses">
+      <article class="course">
+        <div class="emoji">🫀</div>
+        <h3>Human Anatomy</h3>
+        <p data-en="Introduction to the human body."
+          data-am="የሰው ሰውነት መግቢያ።">Introduction to the human body.</p>
+        <div class="progress"><div style="width:60%"></div></div>
+        <span class="small">60% — Sample progress</span><br>
+        <button class="btn primary" onclick="showPage('courses')"
+          data-en="View Course" data-am="ትምህርቱን ይመልከቱ">View Course</button>
+      </article>
+      <article class="course">
+        <div class="emoji">❤️</div>
+        <h3>Human Physiology</h3>
+        <p data-en="How the human body works."
+          data-am="የሰው ሰውነት አሠራር።">How the human body works.</p>
+        <div class="progress"><div style="width:40%"></div></div>
+        <span class="small">40% — Sample progress</span><br>
+        <button class="btn primary" onclick="showPage('courses')"
+          data-en="View Course" data-am="ትምህርቱን ይመልከቱ">View Course</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="courses" class="page hidden">
+  <div class="panel">
+    <h2 data-en="Medical Courses" data-am="የሕክምና ትምህርቶች">Medical Courses</h2>
+    <div class="courses">
+      <article class="course">
+        <div class="emoji">🫀</div><h3>Human Anatomy</h3>
+        <p>Study the structures of the human body.</p>
+        <button class="btn primary" onclick="lesson('Human Anatomy')">Open lesson</button>
+      </article>
+      <article class="course">
+        <div class="emoji">❤️</div><h3>Human Physiology</h3>
+        <p>Study how organs and systems function.</p>
+        <button class="btn primary" onclick="lesson('Human Physiology')">Open lesson</button>
+      </article>
+      <article class="course">
+        <div class="emoji">🧬</div><h3>Biochemistry</h3>
+        <p>Explore the chemistry of living organisms.</p>
+        <button class="btn primary" onclick="lesson('Biochemistry')">Open lesson</button>
+      </article>
+      <article class="course">
+        <div class="emoji">🦠</div><h3>Microbiology</h3>
+        <p>Learn about microorganisms.</p>
+        <button class="btn primary" onclick="lesson('Microbiology')">Open lesson</button>
+      </article>
+      <article class="course">
+        <div class="emoji">💊</div><h3>Pharmacology</h3>
+        <p>Study medicines and their actions.</p>
+        <button class="btn primary" onclick="lesson('Pharmacology')">Open lesson</button>
+      </article>
+      <article class="course">
+        <div class="emoji">🩻</div><h3>Pathology</h3>
+        <p>Explore disease processes.</p>
+        <button class="btn primary" onclick="lesson('Pathology')">Open lesson</button>
+      </article>
+    </div>
+    <div id="lessonNotice" class="notice hidden"></div>
+  </div>
+</section>
+
+<section id="quizzes" class="page hidden">
+  <div class="panel">
+    <h2 data-en="Practice Quiz" data-am="የልምምድ ፈተና">Practice Quiz</h2>
+    <p class="small">Sample educational question. Choose one answer.</p>
+    <div class="quiz-item">
+      <p>1. Which organ pumps blood around the body?</p>
+      <button class="btn outline" onclick="answer(false,'quiz1')">Lungs</button>
+      <button class="btn outline" onclick="answer(true,'quiz1')">Heart</button>
+      <button class="btn outline" onclick="answer(false,'quiz1')">Kidney</button>
+      <div id="quiz1" class="small"></div>
+    </div>
+    <div class="quiz-item">
+      <p>2. What is the basic structural unit of life?</p>
+      <button class="btn outline" onclick="answer(true,'quiz2')">Cell</button>
+      <button class="btn outline" onclick="answer(false,'quiz2')">Organ</button>
+      <button class="btn outline" onclick="answer(false,'quiz2')">System</button>
+      <div id="quiz2" class="small"></div>
+    </div>
+    <div class="notice">Practice questions are educational examples, not an official examination.</div>
+  </div>
+</section>
+
+<section id="about" class="page hidden">
+  <div class="panel">
+    <h2 data-en="About the Student Portal" data-am="ስለ የተማሪ መድረክ">
+      About the Student Portal
+    </h2>
+    <p>AfriMed Academy is an educational project designed to support medical science learning.</p>
+    <br>
+    <p>Our goal is to make organized learning resources more accessible to students.</p>
+    <br>
+    <p>This version is a demonstration. It does not create real accounts or store student records.</p>
+    <br>
+    <a href="index.html" class="btn primary">Return to Homepage</a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>© 2026 AfriMed Academy | Learn • Discover • Heal</footer>
+
+<script>
+let language = "en";
+
+function toggleLanguage(){
+  language = language === "en" ? "am" : "en";
+  document.querySelectorAll("[data-en]").forEach(el=>{
+    el.textContent = el.dataset[language];
+  });
+  document.documentElement.lang = language;
+  document.getElementById("langBtn").textContent =
+    language === "en" ? "አማርኛ" : "English";
+}
+
+function showPage(id,button){
+  document.querySelectorAll(".page").forEach(page=>{
+    page.classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".menu button").forEach(item=>{
+    item.classList.remove("active");
+  });
+  if(button) button.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function lesson(name){
+  const notice = document.getElementById("lessonNotice");
+  notice.textContent = name +
+    " is listed in this demonstration. Course lessons will be added when the learning content is ready.";
+  notice.classList.remove("hidden");
+}
+
+function answer(correct,id){
+  const result = document.getElementById(id);
+  result.textContent = correct
+    ? "Correct! Well done."
+    : "Not quite. Try again.";
+  result.style.color = correct ? "#16866c" : "#b34b42";
+}
+</script>
+</body>
+</html>
