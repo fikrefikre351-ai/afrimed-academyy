@@ -1,68 +1,114 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AfriMed Academy Admin</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      margin: 0;
-      padding: 25px;
-    }
-    .container {
-      max-width: 750px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-    }
-    h1 { color: #075985; }
-    input, textarea, button {
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0;
-      box-sizing: border-box;
-    }
-    button {
-      background: #075985;
-      color: white;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfriMed Academy | Admin</title>
+<style>
+body {
+  font-family:Arial,sans-serif;
+  background:#f1f6fa;
+  margin:0;
+  padding:25px;
+  color:#193451;
+}
+.container {
+  max-width:650px;
+  margin:40px auto;
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 4px 20px #0001;
+}
+h1 {color:#1769aa}
+input,button {
+  width:100%;
+  padding:13px;
+  margin:9px 0;
+  box-sizing:border-box;
+  border-radius:7px;
+}
+input {border:1px solid #ccd7e1}
+button {
+  background:#1769aa;
+  color:white;
+  border:0;
+  font-weight:bold;
+}
+#dashboard {display:none}
+#message {color:#1769aa}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>AfriMed Academy</h1>
-    <h2>Founder Admin Dashboard</h2>
 
-    <h3>Edit Homepage</h3>
-    <label>Website Title</label>
-    <input id="siteTitle" placeholder="AfriMed Academy">
+<div class="container">
+<h1>✚ AfriMed Academy</h1>
+<h2>Founder Admin Login</h2>
 
-    <label>Homepage Description</label>
-    <textarea id="siteDescription"
-      placeholder="Enter homepage description"></textarea>
+<div id="login">
+  <p>Sign in with your authorized account.</p>
+  <input id="email" type="email" placeholder="Your email">
+  <input id="password" type="password" placeholder="Your password">
+  <button onclick="login()">Sign In</button>
+</div>
 
-    <button onclick="saveContent()">Save Changes</button>
-    <p id="message"></p>
-  </div>
+<p id="message"></p>
 
-  <script>
-    function saveContent() {
-      const content = {
-        title: document.getElementById("siteTitle").value,
-        description: document.getElementById("siteDescription").value
-      };
+<div id="dashboard">
+  <h2>Welcome, Founder Admin!</h2>
+  <p>Your admin role has been verified.</p>
+  <p>You can access the authorized admin area.</p>
+  <button onclick="logout()">Sign Out</button>
+</div>
+</div>
 
-      localStorage.setItem("afrimedContent", JSON.stringify(content));
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 
-      document.getElementById("message").textContent =
-        "Changes saved in this browser!";
-    }
-  </script>
+<script>
+async function login() {
+  const message = document.getElementById("message");
+  message.textContent = "Checking account...";
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const {data, error} = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "Login failed. Check your details.";
+    return;
+  }
+
+  const {data: profile, error: profileError} =
+    await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .single();
+
+  if (profileError || profile.role !== "admin") {
+    await supabaseClient.auth.signOut();
+    message.textContent = "Access denied. Admin account required.";
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  message.textContent = "";
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("login").style.display = "block";
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "Signed out.";
+}
+</script>
 </body>
 </html>
