@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfriMed Academy Admin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 25px;
+    }
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+    h1 { color: #075985; }
+    input, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+    button {
+      background: #075985;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AfriMed Academy</h1>
+    <h2>Founder Admin Dashboard</h2>
+
+    <h3>Edit Homepage</h3>
+    <label>Website Title</label>
+    <input id="siteTitle" placeholder="AfriMed Academy">
+
+    <label>Homepage Description</label>
+    <textarea id="siteDescription"
+      placeholder="Enter homepage description"></textarea>
+
+    <button onclick="saveContent()">Save Changes</button>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    function saveContent() {
+      const content = {
+        title: document.getElementById("siteTitle").value,
+        description: document.getElementById("siteDescription").value
+      };
+
+      localStorage.setItem("afrimedContent", JSON.stringify(content));
+
+      document.getElementById("message").textContent =
+        "Changes saved in this browser!";
+    }
+  </script>
+</body>
+</html>
