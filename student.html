@@ -376,12 +376,13 @@ async function loadMembership() {
   const { data, error } = await db
     .from("memberships")
     .select("*")
-    .eq("user_id", currentUser.id)
+    .eq("student_id", currentUser.id)
     .eq("status", "active");
 
   if (error) {
     console.error("Membership error:", error);
-    $("membershipStatus").textContent = "Unable to check membership.";
+    $("membershipStatus").textContent =
+      "Unable to check membership: " + error.message;
     return;
   }
 
@@ -544,7 +545,7 @@ async function openCourse(course) {
     const { data: memberships, error } = await db
       .from("memberships")
       .select("id, expires_at")
-      .eq("user_id", currentUser.id)
+      .eq("student_id", currentUser.id)
       .eq("status", "active");
 
     if (error) {
