@@ -761,7 +761,7 @@ async function restoreSession() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", $("loginForm").addEventListener("submit", loginStudent);async () => {
   $("logoutButton").classList.add("hidden");
 
   $("loginForm").addEventListener("submit", loginStudent);
