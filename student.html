@@ -4,160 +4,775 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AfriMed Academy | Student Portal</title>
+<title>Student Portal | AfriMed Academy</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+
 <style>
-:root{
---navy:#102b46;--blue:#176b87;--teal:#16b8a6;
---light:#f3f7fb;--muted:#64748b;--border:#e2e8f0
-}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#203247}
-header{background:var(--navy);color:white;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.logo{font-size:23px;font-weight:bold}
-button{border:0;border-radius:8px;padding:11px 15px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#e5edf3;color:var(--navy)}
-.success{background:var(--teal)}
-main{max-width:1150px;margin:auto;padding:22px}
-.hero{background:linear-gradient(120deg,#102b46,#176b87);color:white;padding:30px;border-radius:16px;margin-bottom:20px}
-.card{background:white;padding:21px;border-radius:14px;margin-bottom:19px;box-shadow:0 3px 13px #102b4610}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#243247}
+header{background:#073b65;color:white;padding:20px;text-align:center}
+header h1{margin:0}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{background:#087bba;color:white;border:0;padding:11px 17px;border-radius:7px;cursor:pointer;margin:5px}
+button:hover{background:#055b8c}
+main{max-width:1050px;margin:25px auto;padding:15px}
+section,.card{background:white;padding:22px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px #0000000d}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccd5df;border-radius:6px}
+label{font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
-.course{background:white;border:1px solid var(--border);border-radius:13px;padding:18px}
-.price{font-size:26px;font-weight:bold;color:var(--blue)}
-.muted{color:var(--muted);font-size:14px}
-.status{display:inline-block;padding:5px 10px;border-radius:20px;background:#e2f7f1;color:#08785e;font-size:12px;font-weight:bold}
+.course-card,.module-card,.resource-card{background:#f7faff;border:1px solid #dce6f0;padding:16px;border-radius:9px;margin:10px 0}
+.viewer{width:100%;height:650px;border:0;margin-top:15px}
+.message{padding:12px;margin:10px 0;border-radius:7px;display:none}
+.success{background:#d8f5e2;color:#14532d}
+.error{background:#ffe0e0;color:#991b1b}
+.info{background:#e0efff;color:#174477}
+.notes-content{white-space:pre-wrap;line-height:1.7}
+footer{text-align:center;padding:25px;background:#073b65;color:white;margin-top:40px}
 .hidden{display:none!important}
-.message{padding:12px;border-radius:8px;margin:10px 0}
-.error{background:#fee4e2;color:#912018}
-.info{background:#e1f3fa;color:#14516a}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd7df;border-radius:8px;margin:7px 0 14px;font-size:15px}
-label{font-weight:bold;font-size:14px}
-.resource{border:1px solid var(--border);border-left:4px solid var(--teal);padding:16px;background:#f8fbfd;margin:12px 0;border-radius:9px}
-.module{border:1px solid var(--border);border-radius:12px;padding:17px;margin:14px 0;background:white}
-.learning-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-.learning-toolbar button{flex:1;min-width:120px}
-.viewer{display:block;width:100%;height:min(82vh,850px);min-height:550px;border:1px solid var(--border);border-radius:10px;background:#f8fafc}
-.video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#111}
-.question{padding:17px;background:white;border:1px solid var(--border);border-radius:10px;margin:13px 0}
-.option{display:block;padding:11px;margin:7px 0;background:#f3f7fb;border-radius:8px;cursor:pointer}
-.option input{width:auto;margin:0 8px 0 0}
-.correct{background:#d8f5e5!important;border:1px solid #16a36a}
-.incorrect{background:#fee4e2!important;border:1px solid #d92d20}
-.score-box{background:#e8f7f3;padding:20px;border-radius:12px;margin:15px 0;text-align:center}
-.score-number{font-size:35px;font-weight:bold;color:#08785e}
-footer{text-align:center;background:var(--navy);color:white;padding:22px;margin-top:30px}
-a{color:var(--blue);font-weight:bold}
 @media(max-width:600px){
-main{padding:13px}
-.hero{padding:22px}
-.card{padding:15px}
-.viewer{height:70vh;min-height:420px}
+main{padding:10px}
+section{padding:15px}
+.viewer{height:450px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">AfriMed Academy</div>
-<div>
-<button class="secondary" onclick="setLanguage('en')">English</button>
-<button class="secondary" onclick="setLanguage('am')">አማርኛ</button>
-<button id="logoutBtn" class="hidden" onclick="logout()">Sign Out</button>
-</div>
+<h1>AfriMed Academy</h1>
+<p>Medical Education for Everyone</p>
+<nav>
+<button id="languageButton" type="button">English / አማርኛ</button>
+<button id="logoutButton" type="button">Logout</button>
+</nav>
 </header>
+
 <main>
-<section class="hero">
-<h1 id="welcomeTitle">Welcome to AfriMed Academy</h1>
-<p id="welcomeText">Your journey toward medical knowledge starts here.</p>
-</section>
-<div id="message"></div>
-<section id="authSection" class="card">
-<h2>Student Account</h2>
-<div class="grid">
-<div>
+
+<div id="message" class="message"></div>
+
+<!-- LOGIN AND REGISTRATION -->
+<section id="authSection">
+<h2>Student Portal</h2>
+
+<div class="card">
 <h3>Student Login</h3>
-<label>Email</label><input id="loginEmail" type="email">
-<label>Password</label><input id="loginPassword" type="password">
-<button onclick="login()">Sign In</button>
-<button class="secondary" onclick="resetPassword()">Forgot password?</button>
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" required>
+
+<label>Password</label>
+<input id="loginPassword" type="password" required>
+
+<button type="submit">Login</button>
+</form>
 </div>
-<div>
+
+<div class="card">
 <h3>Create Student Account</h3>
-<label>Full Name</label><input id="fullName">
-<label>Phone Number</label><input id="phone" type="tel">
-<label>Email</label><input id="registerEmail" type="email">
-<label>Password</label><input id="registerPassword" type="password" minlength="8">
-<button class="success" onclick="register()">Register</button>
-</div>
-</div>
-</section>
-<section id="dashboard" class="hidden">
-<section class="card">
-<h2>Student Dashboard</h2>
-<p id="studentName"></p>
-<p class="muted" id="studentEmail"></p>
-<div class="learning-toolbar">
-<button onclick="showDashboardSection('coursesSection')">My Courses</button>
-<button onclick="showDashboardSection('membershipSection')">Membership</button>
-<button onclick="showDashboardSection('paymentHistorySection')">Payments</button>
+<form id="registerForm">
+<label>Full Name</label>
+<input id="registerName" type="text" required>
+
+<label>Email</label>
+<input id="registerEmail" type="email" required>
+
+<label>Phone</label>
+<input id="registerPhone" type="tel">
+
+<label>Password</label>
+<input id="registerPassword" type="password" minlength="6" required>
+
+<button type="submit">Register</button>
+</form>
 </div>
 </section>
-<section id="membershipSection" class="card">
-<h2>Membership Plans</h2>
-<div class="grid">
-<div class="course">
-<h3>Monthly Membership</h3>
-<div class="price">100 ETB</div>
-<p>Access paid courses for one month.</p>
-<button onclick="choosePlan('monthly')">Choose Monthly</button>
+
+<!-- STUDENT DASHBOARD -->
+<section id="dashboardSection" class="hidden">
+<h2>Welcome, <span id="studentName"></span></h2>
+
+<div class="card">
+<h3>Membership</h3>
+<p id="membershipStatus">Checking membership...</p>
 </div>
-<div class="course">
-<h3>Yearly Membership</h3>
-<div class="price">1,000 ETB</div>
-<p>Access paid courses for one year.</p>
-<button onclick="choosePlan('yearly')">Choose Yearly</button>
+
+<div class="card">
+<h3>My Enrollments</h3>
+<div id="myEnrollments"></div>
 </div>
+
+<div class="card">
+<h3>Available Courses</h3>
+<div id="coursesList" class="grid"></div>
 </div>
-<h3>My Membership</h3>
-<div id="membershipInfo">Loading...</div>
-<section id="paymentSection" class="resource hidden">
-<h3>Submit Payment Request</h3>
-<p id="selectedPlan"></p>
-<label>Payment Method</label>
-<select id="paymentMethod">
-<option value="telebirr">Telebirr</option>
-<option value="cbe">Commercial Bank of Ethiopia (CBE)</option>
+
+<div class="card">
+<h3>Membership Payment Request</h3>
+<form id="paymentForm">
+<label>Membership Plan</label>
+<select id="paymentPlan" required>
+<option value="">Select plan</option>
+<option value="monthly">Monthly - 100 ETB</option>
+<option value="yearly">Yearly - 1,000 ETB</option>
 </select>
+
+<label>Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select method</option>
+<option value="telebirr">Telebirr</option>
+<option value="cbe">Commercial Bank of Ethiopia</option>
+</select>
+
 <label>Transaction Reference</label>
-<input id="transactionReference">
-<p>Your membership is activated only after administrator verification.</p>
-<button class="success" onclick="submitPayment()">Submit Request</button>
-<button class="secondary" onclick="closePayment()">Cancel</button>
+<input id="paymentReference" required>
+
+<button type="submit">Submit Payment Request</button>
+</form>
+</div>
 </section>
+
+<!-- COURSE SECTION -->
+<section id="courseSection" class="hidden">
+<button onclick="backToDashboard()">← Back to Dashboard</button>
+<h2 id="courseTitle"></h2>
+<p id="courseDescription"></p>
+<div id="modulesList"></div>
 </section>
-<section id="paymentHistorySection" class="card">
-<h2>My Payment Requests</h2>
-<div id="paymentHistory">Loading...</div>
+
+<!-- MODULE SECTION -->
+<section id="moduleSection" class="hidden">
+<button onclick="backToCourse()">← Back to Course</button>
+<h2 id="moduleTitle"></h2>
+<p id="moduleDescription"></p>
+<div id="resourcesList"></div>
 </section>
-<section id="coursesSection" class="card">
-<h2>Available Courses</h2>
-<div id="courses" class="grid">Loading courses...</div>
-</section>
-<section class="card">
-<h2>My Enrolled Courses</h2>
-<div id="myEnrollments">Loading...</div>
-</section>
-<section id="learningSection" class="card hidden">
-<button class="secondary" onclick="backToDashboard()">← Back to Dashboard</button>
-<h2 id="learningTitle">My Learning</h2>
-<div id="learningContent"></div>
-</section>
-<section id="resourceViewer" class="card hidden">
-<button class="secondary" onclick="backToModules()">← Back to Modules</button>
-<h2 id="resourceTitle">Learning Material</h2>
+
+<!-- RESOURCE SECTION -->
+<section id="resourceSection" class="hidden">
+<button onclick="backToModule()">← Back to Module</button>
+<h2 id="resourceTitle"></h2>
 <div id="resourceBody"></div>
 </section>
-</section>
+
 </main>
-<footer>AfriMed Academy © 2026<p>Medical Education for Everyone</p></footer>
+
+<footer>
+AfriMed Academy © 2026
+<p>Medical Education for Everyone</p>
+</footer>
+</body>
+</html>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const db = window.supabaseClient;
+
+let currentUser = null;
+let currentProfile = null;
+let currentCourse = null;
+let currentModule = null;
+
+function message(text, type = "info") {
+  const box = $("message");
+  box.textContent = text;
+  box.className = "message " + type;
+  box.style.display = "block";
+}
+
+function hideMessage() {
+  $("message").style.display = "none";
+}
+
+function setLanguage(lang) {
+  localStorage.setItem("afrimed-language", lang);
+  document.documentElement.lang = lang;
+}
+
+function toggleLanguage() {
+  const lang = localStorage.getItem("afrimed-language") || "en";
+  setLanguage(lang === "en" ? "am" : "en");
+  message(lang === "en" ? "Language preference saved." : "Language preference saved.");
+}
+
+async function registerStudent(event) {
+  event.preventDefault();
+  hideMessage();
+
+  if (!db) {
+    message("Database connection unavailable.", "error");
+    return;
+  }
+
+  const fullName = $("registerName").value.trim();
+  const email = $("registerEmail").value.trim();
+  const phone = $("registerPhone").value.trim();
+  const password = $("registerPassword").value;
+
+  const { error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
+        phone: phone
+      }
+    }
+  });
+
+  if (error) {
+    message(error.message, "error");
+    return;
+  }
+
+  $("registerForm").reset();
+  message("Registration successful. Check your email if confirmation is required.", "success");
+}
+
+async function loginStudent(event) {
+  event.preventDefault();
+  hideMessage();
+
+  if (!db) {
+    message("Database connection unavailable.", "error");
+    return;
+  }
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message(error.message, "error");
+    return;
+  }
+
+  currentUser = data.user;
+  await loadDashboard();
+}
+
+async function logoutStudent() {
+  if (db) await db.auth.signOut();
+  location.reload();
+}
+
+async function loadDashboard() {
+  if (!currentUser) return;
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error) {
+    message("Unable to load your profile.", "error");
+    return;
+  }
+
+  currentProfile = profile;
+
+  $("authSection").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+  $("logoutButton").classList.remove("hidden");
+
+  $("studentName").textContent =
+    profile.full_name || currentUser.email;
+
+  await loadMembership();
+  await loadCourses();
+  await loadEnrollments();
+}
+
+async function loadMembership() {
+  const { data, error } = await db
+    .from("memberships")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .eq("status", "active");
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const active = (data || []).some(item =>
+    !item.expires_at || new Date(item.expires_at) > new Date()
+  );
+
+  $("membershipStatus").textContent =
+    active ? "Active membership" : "No active membership";
+}
+
+async function loadCourses() {
+  const container = $("coursesList");
+  container.innerHTML = "Loading courses...";
+
+  const { data, error } = await db
+    .from("courses")
+    .select("*")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load courses.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No courses available yet.";
+    return;
+  }
+
+  data.forEach(course => {
+    const card = document.createElement("div");
+    card.className = "course-card";
+
+    const title = document.createElement("h3");
+    title.textContent = course.title;
+
+    const description = document.createElement("p");
+    description.textContent = course.description || "";
+
+    const access = document.createElement("p");
+    access.textContent =
+      course.access_type === "free"
+        ? "Free course"
+        : "Paid course";
+
+    const button = document.createElement("button");
+    button.textContent =
+      course.access_type === "free" ? "Enroll / Open" : "Open course";
+
+    button.onclick = () => openCourse(course);
+
+    card.append(title, description, access, button);
+    container.appendChild(card);
+  });
+}
+
+async function loadEnrollments() {
+  const container = $("myEnrollments");
+  container.innerHTML = "Loading enrollments...";
+
+  const { data, error } = await db
+    .from("enrollments")
+    .select("course_id")
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    container.textContent = "Unable to load enrollments.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No enrolled courses yet.";
+    return;
+  }
+
+  const ids = data.map(item => item.course_id);
+
+  const { data: courses, error: courseError } = await db
+    .from("courses")
+    .select("*")
+    .in("id", ids);
+
+  if (courseError) {
+    container.textContent = "Unable to load enrolled courses.";
+    return;
+  }
+
+  (courses || []).forEach(course => {
+    const button = document.createElement("button");
+    button.textContent = course.title;
+    button.onclick = () => openCourse(course);
+    container.appendChild(button);
+  });
+}
+
+async function enrollFreeCourse(courseId) {
+  const { error } = await db
+    .from("enrollments")
+    .insert({
+      user_id: currentUser.id,
+      course_id: courseId
+    });
+
+  if (error) {
+    message(
+      error.code === "23505"
+        ? "You are already enrolled."
+        : error.message,
+      "error"
+    );
+    return false;
+  }
+
+  message("Enrollment successful.", "success");
+  await loadEnrollments();
+  return true;
+}
+
+async function openCourse(course) {
+  currentCourse = course;
+
+  if (course.access_type === "free") {
+    const { data: enrollment, error } = await db
+      .from("enrollments")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("course_id", course.id)
+      .maybeSingle();
+
+    if (error) {
+      message(error.message, "error");
+      return;
+    }
+
+    if (!enrollment) {
+      const accepted = confirm("Enroll in this free course?");
+      if (!accepted) return;
+
+      const enrolled = await enrollFreeCourse(course.id);
+      if (!enrolled) return;
+    }
+  } else {
+    const { data: memberships, error } = await db
+      .from("memberships")
+      .select("id,expires_at")
+      .eq("user_id", currentUser.id)
+      .eq("status", "active");
+
+    if (error) {
+      message(error.message, "error");
+      return;
+    }
+
+    const active = (memberships || []).some(item =>
+      !item.expires_at || new Date(item.expires_at) > new Date()
+    );
+
+    if (!active) {
+      message("An active membership is required for this paid course.", "error");
+      return;
+    }
+  }
+
+  $("dashboardSection").classList.add("hidden");
+  $("courseSection").classList.remove("hidden");
+
+  $("courseTitle").textContent = course.title;
+  $("courseDescription").textContent = course.description || "";
+
+  await loadModules(course.id);
+}
+</script>
+
+<script>
+async function loadModules(courseId) {
+  const container = $("modulesList");
+  container.innerHTML = "Loading modules...";
+
+  const { data, error } = await db
+    .from("course_modules")
+    .select("*")
+    .eq("course_id", courseId)
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    container.textContent = "Unable to load modules.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No published modules available.";
+    return;
+  }
+
+  data.forEach(module => {
+    const card = document.createElement("div");
+    card.className = "module-card";
+
+    const title = document.createElement("h3");
+    title.textContent = module.title;
+
+    const description = document.createElement("p");
+    description.textContent = module.description || "";
+
+    const button = document.createElement("button");
+    button.textContent = "Open Module";
+    button.onclick = () => openModule(module);
+
+    card.append(title, description, button);
+    container.appendChild(card);
+  });
+}
+
+async function openModule(module) {
+  currentModule = module;
+
+  $("courseSection").classList.add("hidden");
+  $("moduleSection").classList.remove("hidden");
+
+  $("moduleTitle").textContent = module.title;
+  $("moduleDescription").textContent = module.description || "";
+
+  await loadResources(module.id);
+}
+
+async function loadResources(moduleId) {
+  const container = $("resourcesList");
+  container.innerHTML = "Loading learning materials...";
+
+  const { data, error } = await db
+    .from("course_contents")
+    .select("*")
+    .eq("module_id", moduleId)
+    .eq("is_published", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent = "Unable to load learning materials.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    container.textContent = "No learning materials available.";
+    return;
+  }
+
+  data.forEach(resource => {
+    const card = document.createElement("div");
+    card.className = "resource-card";
+
+    const title = document.createElement("h3");
+    title.textContent = resource.title;
+
+    const type = document.createElement("p");
+    type.textContent = resource.resource_type;
+
+    const button = document.createElement("button");
+    button.textContent = "Open Material";
+    button.onclick = () => openResource(resource);
+
+    card.append(title, type, button);
+    container.appendChild(card);
+  });
+}
+
+function safeURL(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (error) {}
+  return null;
+}
+
+function openResource(resource) {
+  $("moduleSection").classList.add("hidden");
+  $("resourceSection").classList.remove("hidden");
+
+  $("resourceTitle").textContent = resource.title;
+  $("resourceBody").innerHTML = "";
+
+  const type = (resource.resource_type || "").toLowerCase();
+
+  if (type === "pdf") {
+    showPDF(resource);
+  } else if (
+    ["ppt", "pptx", "powerpoint", "presentation", "slides"].includes(type)
+  ) {
+    showPresentation(resource);
+  } else if (type === "video" || type === "videos") {
+    showVideo(resource);
+  } else if (type === "mcqs") {
+    showMCQs(resource);
+  } else if (
+    type === "clinical_cases" || type === "clinical case"
+  ) {
+    showClinicalCase(resource);
+  } else {
+    showNotes(resource);
+  }
+}
+
+function showNotes(resource) {
+  const content = document.createElement("div");
+  content.className = "notes-content";
+  content.textContent = resource.content || "No notes available.";
+  $("resourceBody").appendChild(content);
+}
+
+function showPDF(resource) {
+  const url = safeURL(resource.file_url);
+
+  if (!url) {
+    $("resourceBody").textContent = "PDF URL is missing or invalid.";
+    return;
+  }
+
+  const frame = document.createElement("iframe");
+  frame.className = "viewer";
+  frame.title = "PDF Viewer";
+  frame.src =
+    "https://docs.google.com/gview?embedded=1&url=" +
+    encodeURIComponent(url);
+
+  $("resourceBody").appendChild(frame);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Open PDF in a new tab";
+
+  $("resourceBody").appendChild(link);
+}
+
+function showPresentation(resource) {
+  const url = safeURL(resource.file_url);
+
+  if (!url) {
+    $("resourceBody").textContent = "Presentation URL is missing or invalid.";
+    return;
+  }
+
+  const frame = document.createElement("iframe");
+  frame.className = "viewer";
+  frame.title = "PowerPoint Viewer";
+  frame.src =
+    "https://docs.google.com/gview?embedded=1&url=" +
+    encodeURIComponent(url);
+
+  $("resourceBody").appendChild(frame);
+}
+
+function showVideo(resource) {
+  const url = safeURL(resource.video_url || resource.file_url);
+
+  if (!url) {
+    $("resourceBody").textContent = "Video URL is missing or invalid.";
+    return;
+  }
+
+  const video = document.createElement("video");
+  video.controls = true;
+  video.preload = "metadata";
+  video.src = url;
+  video.style.width = "100%";
+
+  $("resourceBody").appendChild(video);
+}
+
+function showClinicalCase(resource) {
+  showNotes(resource);
+}
+
+function showMCQs(resource) {
+  showNotes(resource);
+}
+
+function backToDashboard() {
+  $("courseSection").classList.add("hidden");
+  $("dashboardSection").classList.remove("hidden");
+}
+
+function backToCourse() {
+  $("moduleSection").classList.add("hidden");
+  $("courseSection").classList.remove("hidden");
+}
+
+function backToModule() {
+  $("resourceSection").classList.add("hidden");
+  $("moduleSection").classList.remove("hidden");
+}
+
+async function submitPaymentRequest(event) {
+  event.preventDefault();
+  hideMessage();
+
+  const plan = $("paymentPlan").value;
+  const method = $("paymentMethod").value;
+  const reference = $("paymentReference").value.trim();
+
+  if (!plan || !method || !reference) {
+    message("Please complete all payment request fields.", "error");
+    return;
+  }
+
+  const { error } = await db
+    .from("payment_requests")
+    .insert({
+      user_id: currentUser.id,
+      plan: plan,
+      payment_method: method,
+      transaction_reference: reference,
+      status: "pending"
+    });
+
+  if (error) {
+    message(error.message, "error");
+    return;
+  }
+
+  $("paymentForm").reset();
+  message("Payment request submitted for administrator review.", "success");
+}
+
+async function restoreSession() {
+  if (!db) {
+    message("Supabase connection failed. Check supabase.js.", "error");
+    return;
+  }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    message(error.message, "error");
+    return;
+  }
+
+  if (data.session) {
+    currentUser = data.session.user;
+    await loadDashboard();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  $("logoutButton").classList.add("hidden");
+
+  $("loginForm").addEventListener("submit", loginStudent);
+  $("registerForm").addEventListener("submit", registerStudent);
+  $("paymentForm").addEventListener("submit", submitPaymentRequest);
+  $("logoutButton").addEventListener("click", logoutStudent);
+  $("languageButton").addEventListener("click", toggleLanguage);
+
+  await restoreSession();
+});
+</script>
+
+</body>
+</html>
