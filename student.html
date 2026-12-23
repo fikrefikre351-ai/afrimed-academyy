@@ -363,17 +363,18 @@ async function loadCourses() {
 }
 
 async function loadEnrollments() {
+  async function loadEnrollments() {
   const container = $("myEnrollments");
   container.innerHTML = "Loading enrollments...";
 
   const { data, error } = await db
     .from("enrollments")
     .select("course_id")
-    .eq("user_id", currentUser.id);
+    .eq("student_id", currentUser.id);
 
   if (error) {
-    container.textContent = "Unable to load enrollments.";
-    console.error(error);
+    console.error("Enrollment error:", error);
+    container.textContent = "Unable to load enrollments: " + error.message;
     return;
   }
 
@@ -392,6 +393,7 @@ async function loadEnrollments() {
     .in("id", ids);
 
   if (courseError) {
+    console.error("Course error:", courseError);
     container.textContent = "Unable to load enrolled courses.";
     return;
   }
