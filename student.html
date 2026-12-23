@@ -373,27 +373,31 @@ async function loadDashboard() {
 }
 
 async function loadMembership() {
-  const { data, error } = await db
-    .from("memberships")
-    .select("*")
-    .eq("student_id", currentUser.id)
-    .eq("status", "active");
+  const status = $("membershipStatus");
+  status.textContent = "Checking membership...";
 
-  if (error) {
+  try {
+    const { data, error } = await db
+      .from("memberships")
+      .select("id, student_id, status, expires_at")
+      .eq("student_id", currentUser.id);
+
+    if (error) throw error;
+
+    const active = (data || []).some(item =>
+      item.status === "active" &&
+      (!item.expires_at || new Date(item.expires_at) > new Date())
+    );
+
+    status.textContent = active
+      ? "Active membership"
+      : "No active membership";
+
+  } catch (error) {
     console.error("Membership error:", error);
-    $("membershipStatus").textContent =
-      "Unable to check membership: " + error.message;
-    return;
+    status.textContent = "Membership error: " + error.message;
   }
-
-  const active = (data || []).some(item =>
-    !item.expires_at || new Date(item.expires_at) > new Date()
-  );
-
-  $("membershipStatus").textContent =
-    active ? "Active membership" : "No active membership";
 }
-
 async function loadCourses() {
   const container = $("coursesList");
   container.textContent = "Loading courses...";
