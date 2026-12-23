@@ -1,667 +1,861 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AfriMed Academy | Founder Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172554}
-header{background:#123b70;color:white;padding:20px;text-align:center}
-main{max-width:1000px;margin:25px auto;padding:15px}
-.panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 12px #0001}
-input,textarea,select{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}
-textarea{min-height:90px}
-button{background:#1764ad;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}
-button:hover{background:#0e477e}
-.danger{background:#b42318}
-.secondary{background:#64748b}
-.green{background:#087443}
-.card{border:1px solid #dbe4ee;border-radius:9px;padding:15px;margin:12px 0}
-.hidden{display:none}
-label{font-weight:bold}
-.message{font-weight:bold;margin:10px 0}
-.small{color:#64748b;font-size:14px}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f5f9;
+  color:#172033;
+}
+header{
+  background:#102b46;
+  color:white;
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h1{font-size:21px;margin:0}
+main{max-width:1050px;margin:25px auto;padding:0 14px}
+.panel{
+  background:white;
+  padding:20px;
+  border-radius:13px;
+  margin-bottom:20px;
+  box-shadow:0 3px 14px #0000000b;
+}
+h2{color:#126b72;margin-top:0;font-size:21px}
+h3{margin-bottom:8px}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin:7px 0 13px;
+  border:1px solid #ccd5df;
+  border-radius:7px;
+  font-size:15px;
+}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+button{
+  background:#126b72;
+  color:white;
+  border:0;
+  padding:11px 16px;
+  border-radius:7px;
+  cursor:pointer;
+  margin:4px;
+  font-size:14px;
+}
+button:hover{opacity:.9}
+button.danger{background:#b42318}
+button.green{background:#16834b}
+button.secondary{background:#536579}
+.card{
+  border:1px solid #e0e6ed;
+  border-radius:9px;
+  padding:14px;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+.card p{margin:7px 0}
+.small{font-size:13px;color:#637083;line-height:1.5}
+.hidden{display:none!important}
+.status{font-weight:bold}
+#message{margin:12px 0;color:#b42318}
+hr{border:0;border-top:1px solid #e4e9ef;margin:20px 0}
+@media(max-width:600px){
+  .panel{padding:15px}
+  header{padding:16px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>AfriMed Academy</h1>
-<p>Founder Super Admin Dashboard</p>
+  <h1>AfriMed Academy — Founder Admin</h1>
+  <button id="logoutButton" class="danger hidden" onclick="logout()">Sign Out</button>
 </header>
 
 <main>
 
+<!-- LOGIN -->
 <section id="loginPanel" class="panel">
-<h2>Admin Login</h2>
-<label>Email</label>
-<input id="email" type="email" placeholder="Admin email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Password">
-<button id="loginButton" onclick="login()">Sign In</button>
-<p id="loginMessage" class="message"></p>
+  <h2>Administrator Login</h2>
+  <p class="small">Sign in using your registered administrator account.</p>
+
+  <form onsubmit="login(event)">
+    <label>Email</label>
+    <input id="email" type="email" required autocomplete="username">
+
+    <label>Password</label>
+    <input id="password" type="password" required autocomplete="current-password">
+
+    <button type="submit">Login</button>
+  </form>
+
+  <div id="loginMessage"></div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
 
 <div class="panel">
-<h2>Welcome, Founder Admin!</h2>
-<p>Your administrator role has been verified.</p>
-<button class="secondary" onclick="logout()">Sign Out</button>
+  <h2>Welcome, Founder Admin!</h2>
+  <p>Manage your academy, courses, learning materials and student payments.</p>
+  <p class="small">Only authorized administrators should use this dashboard.</p>
 </div>
 
-<!-- COURSES -->
+<!-- PAYMENT MANAGEMENT -->
 <div class="panel">
-<h2 id="courseFormTitle">Add New Course</h2>
-<form id="courseForm">
+  <h2>Payment Management</h2>
+  <p class="small">
+    Review Telebirr and CBE payment requests. Independently verify that
+    money was received before approving a payment.
+  </p>
 
-<label>Course title</label>
-<input id="courseTitle" required placeholder="Human Anatomy">
-
-<label>Description</label>
-<textarea id="courseDescription"></textarea>
-
-<label>Language</label>
-<select id="courseLanguage">
-<option value="en">English</option>
-<option value="am">Amharic</option>
-<option value="both">Both languages</option>
-</select>
-
-<label>Access</label>
-<select id="courseAccess" onchange="updatePrice()">
-<option value="free">Free</option>
-<option value="paid">Paid</option>
-</select>
-
-<label>Price</label>
-<input id="coursePrice" type="number" min="0" step="0.01" value="0">
-
-<label>
-<input id="coursePublished" type="checkbox" style="width:auto">
-Publish course
-</label>
-
-<br>
-<button type="submit">Save Course</button>
-<button type="button" class="secondary" onclick="resetCourseForm()">Clear</button>
-<p id="courseMessage" class="message"></p>
-</form>
+  <button onclick="loadPaymentRequests()">Refresh Payments</button>
+  <div id="paymentList">Loading payment requests...</div>
 </div>
 
+<!-- COURSE MANAGEMENT -->
 <div class="panel">
-<h2>Manage Courses</h2>
-<div id="courseList">Loading...</div>
+  <h2>Course Management</h2>
+
+  <form onsubmit="saveCourse(event)">
+    <input type="hidden" id="courseId">
+
+    <label>Course Title</label>
+    <input id="courseTitle" required placeholder="Example: Human Anatomy">
+
+    <label>Description</label>
+    <textarea id="courseDescription" placeholder="Course description"></textarea>
+
+    <label>Language</label>
+    <select id="courseLanguage">
+      <option value="en">English</option>
+      <option value="am">Amharic</option>
+      <option value="both">English and Amharic</option>
+    </select>
+
+    <label>Access Type</label>
+    <select id="courseAccess">
+      <option value="free">Free</option>
+      <option value="paid">Paid</option>
+    </select>
+
+    <label>Price (ETB)</label>
+    <input id="coursePrice" type="number" min="0" step="0.01" value="0">
+
+    <label>
+      <input id="coursePublished" type="checkbox" style="width:auto">
+      Publish course
+    </label>
+
+    <br>
+    <button type="submit">Save Course</button>
+    <button type="button" class="secondary" onclick="clearCourseForm()">Clear Form</button>
+  </form>
+
+  <hr>
+  <h3>Existing Courses</h3>
+  <button onclick="loadCourses()">Refresh Courses</button>
+  <div id="courseList">Loading courses...</div>
 </div>
 
-<!-- MODULES -->
+<!-- MODULE MANAGEMENT -->
 <div class="panel">
-<h2>Module Management</h2>
-<label>Select Course</label>
-<select id="moduleCourse" onchange="loadModules()">
-<option value="">Select a course</option>
-</select>
+  <h2>Module Management</h2>
 
-<form id="moduleForm">
-<h3 id="moduleFormTitle">Add Module</h3>
+  <form onsubmit="saveModule(event)">
+    <label>Select Course</label>
+    <select id="moduleCourse" required></select>
 
-<label>Module title</label>
-<input id="moduleTitle" required placeholder="Musculoskeletal System">
+    <label>Module Title</label>
+    <input id="moduleTitle" required placeholder="Example: Introduction to Anatomy">
 
-<label>Description</label>
-<textarea id="moduleDescription"></textarea>
+    <label>Description</label>
+    <textarea id="moduleDescription"></textarea>
 
-<label>Display order</label>
-<input id="moduleOrder" type="number" value="1">
+    <label>Display Order</label>
+    <input id="moduleOrder" type="number" value="1" min="0">
 
-<label>
-<input id="modulePublished" type="checkbox" style="width:auto">
-Publish module
-</label>
+    <label>
+      <input id="modulePublished" type="checkbox" style="width:auto">
+      Publish module
+    </label>
 
-<br>
-<button type="submit">Save Module</button>
-<button type="button" class="secondary" onclick="resetModuleForm()">Clear</button>
-<p id="moduleMessage" class="message"></p>
-</form>
+    <br>
+    <button type="submit">Add Module</button>
+  </form>
 
-<h3>Manage Modules</h3>
-<div id="moduleList">Select a course first.</div>
+  <hr>
+  <h3>Existing Modules</h3>
+  <button onclick="loadModules()">Refresh Modules</button>
+  <div id="moduleList">Select a course to view its modules.</div>
 </div>
 
-<!-- LEARNING RESOURCES -->
+<!-- LEARNING MATERIALS -->
 <div class="panel">
-<h2>Learning Resource Management</h2>
+  <h2>Learning Materials Management</h2>
 
-<label>Select Course</label>
-<select id="resourceCourse" onchange="resourceCourseChanged()">
-<option value="">Select a course</option>
-</select>
+  <form onsubmit="saveResource(event)">
+    <label>Select Course</label>
+    <select id="resourceCourse" required></select>
 
-<label>Select Module</label>
-<select id="resourceModule">
-<option value="">Select a module</option>
-</select>
+    <label>Select Module</label>
+    <select id="resourceModule" required></select>
 
-<form id="resourceForm">
-<h3 id="resourceFormTitle">Add Learning Resource</h3>
+    <label>Resource Type</label>
+    <select id="resourceType">
+      <option value="notes">Notes</option>
+      <option value="mcqs">MCQs</option>
+      <option value="clinical_cases">Clinical Cases</option>
+      <option value="videos">Videos</option>
+      <option value="pdf">PDF</option>
+    </select>
 
-<label>Resource type</label>
-<select id="resourceType">
-<option value="notes">Notes</option>
-<option value="mcqs">MCQs</option>
-<option value="clinical_cases">Clinical Cases</option>
-<option value="videos">Video Lessons</option>
-<option value="pdf">PDF Resources</option>
-</select>
+    <label>Resource Title</label>
+    <input id="resourceTitle" required placeholder="Enter title">
 
-<label>Resource title</label>
-<input id="resourceTitle" required placeholder="Introduction to Anatomy">
+    <label>Text Content</label>
+    <textarea id="resourceContent" placeholder="Write notes, questions or explanations here"></textarea>
 
-<label>Text content</label>
-<textarea id="resourceContent" placeholder="Write notes, questions or case content here"></textarea>
+    <label>File URL (optional)</label>
+    <input id="resourceFile" type="url" placeholder="https://...">
 
-<label>PDF URL (if applicable)</label>
-<input id="resourceFileUrl" type="url" placeholder="https://...">
+    <label>Video URL (optional)</label>
+    <input id="resourceVideo" type="url" placeholder="https://...">
 
-<label>Video URL (if applicable)</label>
-<input id="resourceVideoUrl" type="url" placeholder="https://...">
+    <label>
+      <input id="resourcePublished" type="checkbox" style="width:auto">
+      Publish resource
+    </label>
 
-<label>
-<input id="resourcePublished" type="checkbox" style="width:auto">
-Publish resource
-</label>
+    <br>
+    <button type="submit">Save Learning Material</button>
+  </form>
 
-<br>
-<button type="submit">Save Resource</button>
-<button type="button" class="secondary" onclick="resetResourceForm()">Clear</button>
-<p id="resourceMessage" class="message"></p>
-</form>
-
-<h3>Manage Learning Resources</h3>
-<div id="resourceList">Select a course first.</div>
+  <hr>
+  <h3>Existing Learning Materials</h3>
+  <button onclick="loadResources()">Refresh Materials</button>
+  <div id="resourceList">Select a course to view its materials.</div>
 </div>
 
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-
 <script>
-let editingCourseId=null;
-let editingModuleId=null;
-let editingResourceId=null;
-let modulesCache=[];
+const db = window.supabaseClient;
 
-function msg(id,text){
-document.getElementById(id).textContent=text;
+let coursesCache = [];
+let modulesCache = [];
+
+function showMessage(id,message){
+  document.getElementById(id).textContent=message;
 }
 
-function el(tag,text){
-const node=document.createElement(tag);
-node.textContent=text;
-return node;
+function makeElement(tag,text){
+  const element=document.createElement(tag);
+  element.textContent=text ?? "";
+  return element;
 }
 
-async function login(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-
-if(!email||!password){
-msg("loginMessage","Enter email and password.");
-return;
+function addCardText(card,label,value){
+  const p=document.createElement("p");
+  p.textContent=label+": "+(value ?? "");
+  card.appendChild(p);
 }
 
-const button=document.getElementById("loginButton");
-button.disabled=true;
-msg("loginMessage","Signing in...");
-
-try{
-const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-if(error)throw error;
-
-const {data:profile,error:profileError}=await supabaseClient
-.from("profiles").select("role").eq("id",data.user.id).single();
-
-if(profileError||profile.role!=="admin"){
-await supabaseClient.auth.signOut();
-throw new Error("Admin access denied.");
+function addButton(card,label,callback,className=""){
+  const button=document.createElement("button");
+  button.textContent=label;
+  if(className) button.className=className;
+  button.onclick=callback;
+  card.appendChild(button);
 }
 
-showDashboard();
-}catch(error){
-msg("loginMessage",error.message);
-}finally{
-button.disabled=false;
+function addOption(select,value,label){
+  const option=document.createElement("option");
+  option.value=value;
+  option.textContent=label;
+  select.appendChild(option);
 }
+
+/* AUTHENTICATION */
+
+async function login(event){
+  event.preventDefault();
+
+  showMessage("loginMessage","Signing in...");
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  const {data,error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage("loginMessage","Login failed: "+error.message);
+    return;
+  }
+
+  const {data:profile,error:profileError}=await db
+    .from("profiles")
+    .select("role")
+    .eq("id",data.user.id)
+    .single();
+
+  if(profileError || profile.role!=="admin"){
+    await db.auth.signOut();
+    showMessage("loginMessage","Access denied. Administrator account required.");
+    return;
+  }
+
+  showDashboard();
 }
 
 function showDashboard(){
-document.getElementById("loginPanel").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-loadCourses();
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logoutButton").classList.remove("hidden");
+
+  loadCourses();
+  loadPaymentRequests();
 }
 
 async function logout(){
-await supabaseClient.auth.signOut();
-location.reload();
+  await db.auth.signOut();
+  location.reload();
 }
 
-function updatePrice(){
-if(document.getElementById("courseAccess").value==="free"){
-document.getElementById("coursePrice").value=0;
-}
-}
+async function restoreSession(){
+  const {data,error}=await db.auth.getSession();
 
-/* COURSES */
+  if(error || !data.session) return;
 
-function resetCourseForm(){
-editingCourseId=null;
-document.getElementById("courseForm").reset();
-document.getElementById("coursePrice").value=0;
-document.getElementById("courseFormTitle").textContent="Add New Course";
-msg("courseMessage","");
-}
+  const {data:profile,error:profileError}=await db
+    .from("profiles")
+    .select("role")
+    .eq("id",data.session.user.id)
+    .single();
 
-document.getElementById("courseForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const access=document.getElementById("courseAccess").value;
-const course={
-title:document.getElementById("courseTitle").value.trim(),
-description:document.getElementById("courseDescription").value.trim(),
-language:document.getElementById("courseLanguage").value,
-access_type:access,
-price:access==="free"?0:Number(document.getElementById("coursePrice").value),
-is_published:document.getElementById("coursePublished").checked
-};
-
-if(!course.title||!Number.isFinite(course.price)||course.price<0){
-msg("courseMessage","Enter a valid title and price.");
-return;
+  if(!profileError && profile && profile.role==="admin"){
+    showDashboard();
+  }else{
+    await db.auth.signOut();
+  }
 }
 
-msg("courseMessage","Saving...");
+/* COURSE MANAGEMENT */
 
-const result=editingCourseId
-?await supabaseClient.from("courses").update(course).eq("id",editingCourseId)
-:await supabaseClient.from("courses").insert(course);
-
-if(result.error){
-msg("courseMessage",result.error.message);
-return;
+function clearCourseForm(){
+  document.getElementById("courseId").value="";
+  document.getElementById("courseTitle").value="";
+  document.getElementById("courseDescription").value="";
+  document.getElementById("courseLanguage").value="en";
+  document.getElementById("courseAccess").value="free";
+  document.getElementById("coursePrice").value="0";
+  document.getElementById("coursePublished").checked=false;
 }
 
-msg("courseMessage","Course saved successfully!");
-resetCourseForm();
-await loadCourses();
-});
+async function saveCourse(event){
+  event.preventDefault();
+
+  const id=document.getElementById("courseId").value;
+
+  const course={
+    title:document.getElementById("courseTitle").value.trim(),
+    description:document.getElementById("courseDescription").value.trim(),
+    language:document.getElementById("courseLanguage").value,
+    access_type:document.getElementById("courseAccess").value,
+    price:Number(document.getElementById("coursePrice").value || 0),
+    is_published:document.getElementById("coursePublished").checked
+  };
+
+  if(course.access_type==="free") course.price=0;
+
+  if(course.price<0){
+    alert("Price cannot be negative.");
+    return;
+  }
+
+  let result;
+
+  if(id){
+    result=await db.from("courses").update(course).eq("id",id);
+  }else{
+    result=await db.from("courses").insert(course);
+  }
+
+  if(result.error){
+    alert("Could not save course: "+result.error.message);
+    return;
+  }
+
+  alert("Course saved successfully.");
+  clearCourseForm();
+  await loadCourses();
+}
 
 async function loadCourses(){
-const list=document.getElementById("courseList");
-list.textContent="Loading...";
+  const list=document.getElementById("courseList");
+  list.textContent="Loading courses...";
 
-const {data,error}=await supabaseClient.from("courses")
-.select("*").order("created_at",{ascending:false});
+  const {data,error}=await db
+    .from("courses")
+    .select("*")
+    .order("created_at",{ascending:false});
 
-if(error){
-list.textContent="Could not load courses: "+error.message;
-return;
+  if(error){
+    list.textContent="Could not load courses: "+error.message;
+    return;
+  }
+
+  coursesCache=data || [];
+  list.replaceChildren();
+
+  const moduleCourse=document.getElementById("moduleCourse");
+  const resourceCourse=document.getElementById("resourceCourse");
+
+  const oldModuleCourse=moduleCourse.value;
+  const oldResourceCourse=resourceCourse.value;
+
+  moduleCourse.replaceChildren();
+  resourceCourse.replaceChildren();
+
+  addOption(moduleCourse,"","Choose a course");
+  addOption(resourceCourse,"","Choose a course");
+
+  coursesCache.forEach(course=>{
+    addOption(moduleCourse,course.id,course.title);
+    addOption(resourceCourse,course.id,course.title);
+
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.appendChild(makeElement("h3",course.title));
+    addCardText(card,"Description",course.description);
+    addCardText(card,"Language",course.language);
+    addCardText(card,"Access",course.access_type);
+    addCardText(card,"Price",course.price+" ETB");
+    addCardText(card,"Published",course.is_published?"Yes":"No");
+
+    addButton(card,"Edit",()=>editCourse(course));
+    addButton(card,"Delete",()=>deleteCourse(course.id),"danger");
+
+    list.appendChild(card);
+  });
+
+  if(!coursesCache.length){
+    list.textContent="No courses found.";
+  }
+
+  if(coursesCache.some(c=>c.id===oldModuleCourse)){
+    moduleCourse.value=oldModuleCourse;
+  }
+
+  if(coursesCache.some(c=>c.id===oldResourceCourse)){
+    resourceCourse.value=oldResourceCourse;
+  }
+
+  await loadModules();
+  await loadResourceModules();
 }
 
-list.replaceChildren();
+function editCourse(course){
+  document.getElementById("courseId").value=course.id;
+  document.getElementById("courseTitle").value=course.title || "";
+  document.getElementById("courseDescription").value=course.description || "";
+  document.getElementById("courseLanguage").value=course.language || "en";
+  document.getElementById("courseAccess").value=course.access_type || "free";
+  document.getElementById("coursePrice").value=course.price || 0;
+  document.getElementById("coursePublished").checked=!!course.is_published;
 
-if(!data.length){
-list.textContent="No courses added yet.";
-}
-
-const moduleSelect=document.getElementById("moduleCourse");
-const resourceSelect=document.getElementById("resourceCourse");
-
-moduleSelect.replaceChildren(new Option("Select a course",""));
-resourceSelect.replaceChildren(new Option("Select a course",""));
-
-data.forEach(course=>{
-moduleSelect.add(new Option(course.title,course.id));
-resourceSelect.add(new Option(course.title,course.id));
-
-const card=document.createElement("div");
-card.className="card";
-
-card.append(
-el("h3",course.title),
-el("p",course.description||"No description"),
-el("p","Language: "+course.language+" | "+course.access_type+" | Price: "+course.price),
-el("p",course.is_published?"Published":"Unpublished")
-);
-
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>editCourse(course);
-
-const remove=document.createElement("button");
-remove.textContent="Delete";
-remove.className="danger";
-remove.onclick=()=>deleteCourse(course.id);
-
-card.append(edit,remove);
-list.append(card);
-});
-}
-
-function editCourse(c){
-editingCourseId=c.id;
-document.getElementById("courseTitle").value=c.title;
-document.getElementById("courseDescription").value=c.description||"";
-document.getElementById("courseLanguage").value=c.language;
-document.getElementById("courseAccess").value=c.access_type;
-document.getElementById("coursePrice").value=c.price;
-document.getElementById("coursePublished").checked=c.is_published;
-document.getElementById("courseFormTitle").textContent="Edit Course";
-window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function deleteCourse(id){
-if(!confirm("Delete this course and its related modules and learning resources?"))return;
+  if(!confirm("Delete this course? Related modules and materials may also be affected.")) return;
 
-const {error}=await supabaseClient.from("courses").delete().eq("id",id);
-if(error){alert(error.message);return;}
+  const {error}=await db.from("courses").delete().eq("id",id);
 
-alert("Course deleted.");
-resetCourseForm();
-await loadCourses();
-document.getElementById("moduleList").textContent="Select a course first.";
-document.getElementById("resourceList").textContent="Select a course first.";
+  if(error){
+    alert("Could not delete course: "+error.message);
+    return;
+  }
+
+  alert("Course deleted.");
+  await loadCourses();
 }
 
-/* MODULES */
+/* MODULE MANAGEMENT */
 
-function resetModuleForm(){
-editingModuleId=null;
-document.getElementById("moduleForm").reset();
-document.getElementById("moduleOrder").value=1;
-document.getElementById("moduleFormTitle").textContent="Add Module";
-msg("moduleMessage","");
+async function saveModule(event){
+  event.preventDefault();
+
+  const course_id=document.getElementById("moduleCourse").value;
+
+  if(!course_id){
+    alert("Choose a course first.");
+    return;
+  }
+
+  const moduleData={
+    course_id,
+    title:document.getElementById("moduleTitle").value.trim(),
+    description:document.getElementById("moduleDescription").value.trim(),
+    display_order:Number(document.getElementById("moduleOrder").value || 1),
+    is_published:document.getElementById("modulePublished").checked
+  };
+
+  const {error}=await db.from("course_modules").insert(moduleData);
+
+  if(error){
+    alert("Could not save module: "+error.message);
+    return;
+  }
+
+  alert("Module added successfully.");
+  document.getElementById("moduleTitle").value="";
+  document.getElementById("moduleDescription").value="";
+  document.getElementById("modulePublished").checked=false;
+
+  await loadModules();
+  await loadResourceModules();
 }
-
-document.getElementById("moduleForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const courseId=document.getElementById("moduleCourse").value;
-if(!courseId){
-msg("moduleMessage","Select a course first.");
-return;
-}
-
-const moduleData={
-course_id:courseId,
-title:document.getElementById("moduleTitle").value.trim(),
-description:document.getElementById("moduleDescription").value.trim(),
-display_order:Number(document.getElementById("moduleOrder").value),
-is_published:document.getElementById("modulePublished").checked
-};
-
-msg("moduleMessage","Saving module...");
-
-const result=editingModuleId
-?await supabaseClient.from("course_modules").update(moduleData).eq("id",editingModuleId)
-:await supabaseClient.from("course_modules").insert(moduleData);
-
-if(result.error){
-msg("moduleMessage",result.error.message);
-return;
-}
-
-msg("moduleMessage","Module saved successfully!");
-resetModuleForm();
-await loadModules();
-});
 
 async function loadModules(){
-const courseId=document.getElementById("moduleCourse").value;
-const list=document.getElementById("moduleList");
+  const list=document.getElementById("moduleList");
+  const courseId=document.getElementById("moduleCourse").value;
 
-if(!courseId){
-list.textContent="Select a course first.";
-return;
+  list.replaceChildren();
+
+  if(!courseId){
+    list.textContent="Choose a course to view its modules.";
+    modulesCache=[];
+    return;
+  }
+
+  list.textContent="Loading modules...";
+
+  const {data,error}=await db
+    .from("course_modules")
+    .select("*")
+    .eq("course_id",courseId)
+    .order("display_order",{ascending:true});
+
+  if(error){
+    list.textContent="Could not load modules: "+error.message;
+    return;
+  }
+
+  modulesCache=data || [];
+  list.replaceChildren();
+
+  if(!modulesCache.length){
+    list.textContent="No modules found for this course.";
+    return;
+  }
+
+  modulesCache.forEach(module=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.appendChild(makeElement("h3",module.title));
+    addCardText(card,"Description",module.description);
+    addCardText(card,"Order",module.display_order);
+    addCardText(card,"Published",module.is_published?"Yes":"No");
+
+    addButton(card,"Toggle Publish",()=>toggleModule(module));
+    addButton(card,"Delete",()=>deleteModule(module.id),"danger");
+
+    list.appendChild(card);
+  });
 }
 
-list.textContent="Loading modules...";
+async function toggleModule(module){
+  const {error}=await db
+    .from("course_modules")
+    .update({is_published:!module.is_published})
+    .eq("id",module.id);
 
-const {data,error}=await supabaseClient.from("course_modules")
-.select("*").eq("course_id",courseId)
-.order("display_order",{ascending:true});
+  if(error){
+    alert("Could not update module: "+error.message);
+    return;
+  }
 
-if(error){
-list.textContent="Could not load modules: "+error.message;
-return;
-}
-
-modulesCache=data||[];
-list.replaceChildren();
-
-if(!data.length)list.textContent="No modules added yet.";
-
-data.forEach(m=>{
-const card=document.createElement("div");
-card.className="card";
-card.append(
-el("h3",m.title),
-el("p",m.description||"No description"),
-el("p",m.is_published?"Published":"Unpublished")
-);
-
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>editModule(m);
-
-const remove=document.createElement("button");
-remove.textContent="Delete";
-remove.className="danger";
-remove.onclick=()=>deleteModule(m.id);
-
-card.append(edit,remove);
-list.append(card);
-});
-}
-
-function editModule(m){
-editingModuleId=m.id;
-document.getElementById("moduleTitle").value=m.title;
-document.getElementById("moduleDescription").value=m.description||"";
-document.getElementById("moduleOrder").value=m.display_order||1;
-document.getElementById("modulePublished").checked=m.is_published;
-document.getElementById("moduleFormTitle").textContent="Edit Module";
-window.scrollTo({top:0,behavior:"smooth"});
+  await loadModules();
 }
 
 async function deleteModule(id){
-if(!confirm("Delete this module and its related learning resources?"))return;
+  if(!confirm("Delete this module?")) return;
 
-const {error}=await supabaseClient.from("course_modules").delete().eq("id",id);
-if(error){alert(error.message);return;}
+  const {error}=await db.from("course_modules").delete().eq("id",id);
 
-alert("Module deleted.");
-resetModuleForm();
-await loadModules();
-await loadResources();
+  if(error){
+    alert("Could not delete module: "+error.message);
+    return;
+  }
+
+  alert("Module deleted.");
+  await loadModules();
+  await loadResourceModules();
 }
 
-/* LEARNING RESOURCES */
+/* RESOURCE MANAGEMENT */
 
-async function resourceCourseChanged(){
-const courseId=document.getElementById("resourceCourse").value;
-const select=document.getElementById("resourceModule");
+async function loadResourceModules(){
+  const courseId=document.getElementById("resourceCourse").value;
+  const select=document.getElementById("resourceModule");
 
-select.replaceChildren(new Option("Select a module",""));
+  select.replaceChildren();
+  addOption(select,"","Choose a module");
 
-if(!courseId){
-document.getElementById("resourceList").textContent="Select a course first.";
-return;
+  if(!courseId) return;
+
+  const {data,error}=await db
+    .from("course_modules")
+    .select("id,title")
+    .eq("course_id",courseId)
+    .order("display_order",{ascending:true});
+
+  if(error){
+    alert("Could not load modules: "+error.message);
+    return;
+  }
+
+  (data || []).forEach(module=>{
+    addOption(select,module.id,module.title);
+  });
+
+  await loadResources();
 }
 
-const {data,error}=await supabaseClient.from("course_modules")
-.select("id,title").eq("course_id",courseId)
-.order("display_order");
+async function saveResource(event){
+  event.preventDefault();
 
-if(error){
-msg("resourceMessage",error.message);
-return;
+  const course_id=document.getElementById("resourceCourse").value;
+  const module_id=document.getElementById("resourceModule").value;
+
+  if(!course_id || !module_id){
+    alert("Choose both a course and a module.");
+    return;
+  }
+
+  const resource={
+    course_id,
+    module_id,
+    module_title:document.getElementById("resourceModule").selectedOptions[0].textContent,
+    resource_type:document.getElementById("resourceType").value,
+    title:document.getElementById("resourceTitle").value.trim(),
+    content:document.getElementById("resourceContent").value,
+    file_url:document.getElementById("resourceFile").value.trim() || null,
+    video_url:document.getElementById("resourceVideo").value.trim() || null,
+    is_published:document.getElementById("resourcePublished").checked
+  };
+
+  const {error}=await db.from("course_contents").insert(resource);
+
+  if(error){
+    alert("Could not save learning material: "+error.message);
+    return;
+  }
+
+  alert("Learning material saved successfully.");
+
+  document.getElementById("resourceTitle").value="";
+  document.getElementById("resourceContent").value="";
+  document.getElementById("resourceFile").value="";
+  document.getElementById("resourceVideo").value="";
+  document.getElementById("resourcePublished").checked=false;
+
+  await loadResources();
 }
-
-(data||[]).forEach(m=>select.add(new Option(m.title,m.id)));
-await loadResources();
-}
-
-function resetResourceForm(){
-editingResourceId=null;
-document.getElementById("resourceForm").reset();
-document.getElementById("resourceFormTitle").textContent="Add Learning Resource";
-msg("resourceMessage","");
-}
-
-document.getElementById("resourceForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const courseId=document.getElementById("resourceCourse").value;
-const moduleId=document.getElementById("resourceModule").value;
-
-if(!courseId||!moduleId){
-msg("resourceMessage","Select a course and module.");
-return;
-}
-
-const module=modulesCache.find(m=>m.id===moduleId);
-let moduleTitle=module?module.title:"";
-
-if(!moduleTitle){
-const {data,error}=await supabaseClient.from("course_modules")
-.select("title").eq("id",moduleId).single();
-if(error){msg("resourceMessage",error.message);return;}
-moduleTitle=data.title;
-}
-
-const resource={
-course_id:courseId,
-module_id:moduleId,
-module_title:moduleTitle,
-resource_type:document.getElementById("resourceType").value,
-title:document.getElementById("resourceTitle").value.trim(),
-content:document.getElementById("resourceContent").value.trim(),
-file_url:document.getElementById("resourceFileUrl").value.trim()||null,
-video_url:document.getElementById("resourceVideoUrl").value.trim()||null,
-is_published:document.getElementById("resourcePublished").checked
-};
-
-msg("resourceMessage","Saving resource...");
-
-const result=editingResourceId
-?await supabaseClient.from("course_contents").update(resource).eq("id",editingResourceId)
-:await supabaseClient.from("course_contents").insert(resource);
-
-if(result.error){
-msg("resourceMessage",result.error.message);
-return;
-}
-
-msg("resourceMessage","Resource saved successfully!");
-resetResourceForm();
-await loadResources();
-});
 
 async function loadResources(){
-const courseId=document.getElementById("resourceCourse").value;
-const list=document.getElementById("resourceList");
+  const list=document.getElementById("resourceList");
+  const courseId=document.getElementById("resourceCourse").value;
 
-if(!courseId){
-list.textContent="Select a course first.";
-return;
+  list.replaceChildren();
+
+  if(!courseId){
+    list.textContent="Choose a course to view its materials.";
+    return;
+  }
+
+  list.textContent="Loading materials...";
+
+  const {data,error}=await db
+    .from("course_contents")
+    .select("*")
+    .eq("course_id",courseId)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent="Could not load materials: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || !data.length){
+    list.textContent="No learning materials found.";
+    return;
+  }
+
+  data.forEach(resource=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.appendChild(makeElement("h3",resource.title));
+    addCardText(card,"Type",resource.resource_type);
+    addCardText(card,"Module",resource.module_title);
+    addCardText(card,"Published",resource.is_published?"Yes":"No");
+
+    addButton(card,"Toggle Publish",()=>toggleResource(resource));
+    addButton(card,"Delete",()=>deleteResource(resource.id),"danger");
+
+    list.appendChild(card);
+  });
 }
 
-list.textContent="Loading resources...";
+async function toggleResource(resource){
+  const {error}=await db
+    .from("course_contents")
+    .update({is_published:!resource.is_published})
+    .eq("id",resource.id);
 
-const {data,error}=await supabaseClient.from("course_contents")
-.select("*").eq("course_id",courseId)
-.order("created_at",{ascending:false});
+  if(error){
+    alert("Could not update material: "+error.message);
+    return;
+  }
 
-if(error){
-list.textContent="Could not load resources: "+error.message;
-return;
-}
-
-list.replaceChildren();
-if(!data.length)list.textContent="No learning resources added yet.";
-
-data.forEach(r=>{
-const card=document.createElement("div");
-card.className="card";
-card.append(
-el("h3",r.title),
-el("p","Type: "+r.resource_type),
-el("p","Module: "+(r.module_title||"Not assigned")),
-el("p",r.is_published?"Published":"Unpublished")
-);
-
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>editResource(r);
-
-const remove=document.createElement("button");
-remove.textContent="Delete";
-remove.className="danger";
-remove.onclick=()=>deleteResource(r.id);
-
-card.append(edit,remove);
-list.append(card);
-});
-}
-
-async function editResource(r){
-editingResourceId=r.id;
-
-document.getElementById("resourceCourse").value=r.course_id;
-await resourceCourseChanged();
-
-document.getElementById("resourceModule").value=r.module_id||"";
-document.getElementById("resourceType").value=r.resource_type;
-document.getElementById("resourceTitle").value=r.title;
-document.getElementById("resourceContent").value=r.content||"";
-document.getElementById("resourceFileUrl").value=r.file_url||"";
-document.getElementById("resourceVideoUrl").value=r.video_url||"";
-document.getElementById("resourcePublished").checked=r.is_published;
-
-document.getElementById("resourceFormTitle").textContent="Edit Learning Resource";
-window.scrollTo({top:0,behavior:"smooth"});
+  await loadResources();
 }
 
 async function deleteResource(id){
-if(!confirm("Are you sure you want to delete this learning resource?"))return;
+  if(!confirm("Delete this learning material?")) return;
 
-const {error}=await supabaseClient.from("course_contents").delete().eq("id",id);
-if(error){alert(error.message);return;}
+  const {error}=await db.from("course_contents").delete().eq("id",id);
 
-alert("Learning resource deleted.");
-resetResourceForm();
-await loadResources();
+  if(error){
+    alert("Could not delete material: "+error.message);
+    return;
+  }
+
+  alert("Learning material deleted.");
+  await loadResources();
 }
+
+/* PAYMENT MANAGEMENT */
+
+async function loadPaymentRequests(){
+  const list=document.getElementById("paymentList");
+  list.textContent="Loading payment requests...";
+
+  const {data,error}=await db
+    .from("payment_requests")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent="Could not load payments: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || !data.length){
+    list.textContent="No payment requests yet.";
+    return;
+  }
+
+  data.forEach(payment=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.appendChild(makeElement("h3","Payment: "+payment.plan));
+    addCardText(card,"Student ID",payment.student_id);
+    addCardText(card,"Amount",payment.amount+" ETB");
+    addCardText(card,"Method",payment.payment_method);
+    addCardText(card,"Transaction reference",payment.transaction_reference);
+    addCardText(card,"Status",payment.status.toUpperCase());
+    addCardText(card,"Submitted",new Date(payment.created_at).toLocaleString());
+
+    if(payment.status==="pending"){
+      addButton(card,"Approve Payment",()=>approvePayment(payment.id),"green");
+      addButton(card,"Reject Payment",()=>rejectPayment(payment.id),"danger");
+    }
+
+    list.appendChild(card);
+  });
+}
+
+async function approvePayment(id){
+  const verified=confirm(
+    "Have you independently verified that the money was actually received through Telebirr or CBE?"
+  );
+
+  if(!verified) return;
+
+  const {data,error}=await db.rpc(
+    "approve_payment_request",
+    {request_id:id}
+  );
+
+  if(error){
+    alert("Approval failed: "+error.message);
+    return;
+  }
+
+  alert(data || "Payment approved and membership activated.");
+  await loadPaymentRequests();
+}
+
+async function rejectPayment(id){
+  const confirmed=confirm("Are you sure you want to reject this payment request?");
+
+  if(!confirmed) return;
+
+  const {error}=await db
+    .from("payment_requests")
+    .update({status:"rejected"})
+    .eq("id",id)
+    .eq("status","pending");
+
+  if(error){
+    alert("Rejection failed: "+error.message);
+    return;
+  }
+
+  alert("Payment request rejected.");
+  await loadPaymentRequests();
+}
+
+/* COURSE AND MODULE SELECTORS */
+
+document.getElementById("moduleCourse").addEventListener("change",loadModules);
+document.getElementById("resourceCourse").addEventListener("change",loadResourceModules);
 
 /* RESTORE ADMIN SESSION */
 
-async function restoreSession(){
-const {data}=await supabaseClient.auth.getSession();
-if(!data.session)return;
-
-const {data:profile,error}=await supabaseClient.from("profiles")
-.select("role").eq("id",data.session.user.id).single();
-
-if(!error&&profile.role==="admin"){
-showDashboard();
-}
-}
-
 restoreSession();
+
 </script>
 </body>
 </html>
