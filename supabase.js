@@ -1,7 +1,7 @@
 
-const SUPABASE_URL = "https://lojwjqpsrsnrggvsjjyt.supabase.co";
+const SUPABASE_URL = "https://igtsvxnytysykspzwnvf.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_8nvieIrSQKh8GkJWZ0qHYg_8U2wX0at";
+const SUPABASE_KEY = "sb_publishable_uQCR8PfsaEfn-juhV77ezw_2sSZJxE9";
 
 if (!window.supabase) {
   console.error("Supabase library failed to load.");
