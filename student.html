@@ -66,6 +66,7 @@ input:focus,select:focus{outline:2px solid #087db533}
   background:var(--blue);color:white;font-weight:600
 }
 .btn:hover{filter:brightness(.94)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .secondary{background:var(--light);color:var(--dark)}
 .full{width:100%}
 .hidden{display:none!important}
@@ -94,7 +95,7 @@ input:focus,select:focus{outline:2px solid #087db533}
 .tag{
   display:inline-block;padding:5px 10px;border-radius:20px;
   background:var(--light);color:var(--dark);font-size:12px;
-  margin-bottom:10px
+  margin:5px 0
 }
 .message{
   padding:13px;border-radius:9px;margin-bottom:15px;
@@ -142,7 +143,6 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 <main class="container">
   <div id="messages" aria-live="polite"></div>
 
-  <!-- LOGIN -->
   <section id="authSection" class="card auth-card">
     <h2 id="authTitle" class="heading">Welcome to AfriMed Academy</h2>
     <p class="muted" id="authDescription">Sign in or create your student account.</p>
@@ -155,27 +155,32 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     <form id="loginForm">
       <label>Email</label>
       <input id="loginEmail" type="email" required autocomplete="email">
+
       <label>Password</label>
       <input id="loginPassword" type="password" required autocomplete="current-password">
+
       <br><br>
       <button class="btn full" type="submit">Login</button>
     </form>
 
     <form id="registerForm" class="hidden">
       <label>Full name</label>
-      <input id="regName" required>
+      <input id="regName" required autocomplete="name">
+
       <label>Email</label>
-      <input id="regEmail" type="email" required>
+      <input id="regEmail" type="email" required autocomplete="email">
+
       <label>Phone number</label>
       <input id="regPhone" type="tel">
+
       <label>Password</label>
-      <input id="regPassword" type="password" minlength="6" required>
+      <input id="regPassword" type="password" minlength="6" required autocomplete="new-password">
+
       <br><br>
       <button class="btn full" type="submit">Create account</button>
     </form>
   </section>
 
-  <!-- DASHBOARD -->
   <section id="dashboard" class="hidden">
     <div class="welcome">
       <h2>Hello, <span id="studentName">Student</span>!</h2>
@@ -230,7 +235,6 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     </section>
   </section>
 
-  <!-- SUBJECT MATERIALS -->
   <section id="materialsSection" class="hidden">
     <button class="btn secondary" id="backDashboard">← Dashboard</button>
     <div class="card">
@@ -240,7 +244,6 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     </div>
   </section>
 
-  <!-- RESOURCE VIEWER -->
   <section id="resourceSection" class="hidden">
     <button class="btn secondary" id="backMaterials">← Back to materials</button>
     <div class="card">
@@ -265,18 +268,15 @@ let activeSubscription = false;
 let subjectsData = [];
 let plansData = [];
 let currentSubject = null;
-let currentResource = null;
 let language = localStorage.getItem("afrimed-language") || "en";
 
 const translations = {
   en: {
-    tagline:"Medical Education for Everyone",
     login:"Login",
     register:"Register",
     logout:"Logout",
     welcome:"Welcome to AfriMed Academy",
     description:"Sign in or create your student account.",
-    hello:"Hello",
     active:"Active Subscription",
     inactive:"No active subscription",
     loading:"Loading...",
@@ -289,20 +289,15 @@ const translations = {
     approved:"Approved",
     rejected:"Rejected",
     open:"Open material",
-    notes:"Notes",
-    pdf:"PDF",
-    video:"Video",
     back:"← Dashboard",
     backMaterials:"← Back to materials"
   },
   am: {
-    tagline:"ለሁሉም የሕክምና ትምህርት",
     login:"ግባ",
     register:"ይመዝገቡ",
     logout:"ውጣ",
     welcome:"ወደ AfriMed Academy እንኳን በደህና መጡ",
     description:"ይግቡ ወይም አዲስ መለያ ይፍጠሩ።",
-    hello:"ሰላም",
     active:"ንቁ የአባልነት ጊዜ",
     inactive:"ንቁ አባልነት የለም",
     loading:"በመጫን ላይ...",
@@ -315,9 +310,6 @@ const translations = {
     approved:"ጸድቋል",
     rejected:"ውድቅ ተደርጓል",
     open:"ማቴሪያሉን ክፈት",
-    notes:"ማስታወሻ",
-    pdf:"PDF",
-    video:"ቪዲዮ",
     back:"← ዳሽቦርድ",
     backMaterials:"← ወደ ማቴሪያሎች ተመለስ"
   }
@@ -405,7 +397,7 @@ async function login(event) {
 async function register(event) {
   event.preventDefault();
 
-  const {error} = await db.auth.signUp({
+  const {data,error} = await db.auth.signUp({
     email:$("regEmail").value.trim(),
     password:$("regPassword").value,
     options:{
@@ -422,13 +414,21 @@ async function register(event) {
   }
 
   $("registerForm").reset();
-  message("Account created. Check your email if confirmation is required.","success");
-  $("loginForm").classList.remove("hidden");
-  $("registerForm").classList.add("hidden");
+
+  if(data.session) {
+    currentUser = data.user;
+    message("Account created successfully.","success");
+    await loadDashboard();
+  } else {
+    message("Account created. Check your email to confirm your account, then log in.","success");
+    $("loginForm").classList.remove("hidden");
+    $("registerForm").classList.add("hidden");
+  }
 }
 
 async function logout() {
   const {error} = await db.auth.signOut();
+
   if(error) {
     message(error.message,"error");
     return;
@@ -442,12 +442,8 @@ async function logout() {
 }
 
 async function restoreSession() {
-  if(!db) {
-    message("Supabase connection unavailable. Check supabase.js.","error");
-    return;
-  }
-
   const {data,error} = await db.auth.getSession();
+
   if(error) {
     message(error.message,"error");
     return;
@@ -506,7 +502,7 @@ async function checkSubscription() {
 
   if(error) {
     status.textContent = "Unable to verify subscription";
-    console.error(error);
+    console.error("Subscription error:",error);
     return;
   }
 
@@ -528,12 +524,14 @@ async function checkSubscription() {
 
 async function loadSubjects() {
   const container = $("subjects");
-  container.textContent = "";
+  container.textContent = tr("loading");
 
   const {data,error} = await db
     .from("subjects")
     .select("id,name,description")
     .order("name");
+
+  container.textContent = "";
 
   if(error) {
     container.appendChild(empty("Unable to load subjects: " + error.message));
@@ -585,8 +583,8 @@ async function openSubject(subject) {
   $("subjectTitle").textContent = subject.name;
   $("subjectDescription").textContent = subject.description || "";
 
-  await loadResources(subject.id);
   showSection("materialsSection");
+  await loadResources(subject.id);
 }
 
 async function loadResources(subjectId) {
@@ -626,7 +624,6 @@ async function loadResources(subjectId) {
     description.textContent = resource.description || resource.resource_type;
 
     info.append(title,description);
-
     card.append(info,button(tr("open"),()=>openResource(resource)));
     container.appendChild(card);
   });
@@ -640,7 +637,6 @@ async function openResource(resource) {
     return;
   }
 
-  currentResource = resource;
   $("resourceTitle").textContent = resource.title;
   const viewer = $("resourceViewer");
   viewer.textContent = "Checking access...";
@@ -649,7 +645,7 @@ async function openResource(resource) {
 
   const type = (resource.resource_type || "notes").toLowerCase();
 
-  // Text notes are read through the subscription-protected
+  // Text notes are retrieved through the subscription-protected
   // resources table policy.
   if(type === "notes" && resource.content) {
     viewer.textContent = "";
@@ -662,25 +658,32 @@ async function openResource(resource) {
 
   let fileURL = null;
 
-  // Private Supabase storage files must use the Edge Function.
+  // Private storage files must use the Edge Function.
   if(resource.file_path) {
     const {data,error} = await db.functions.invoke(
       "get-learning-file",
       {body:{resource_id:resource.id}}
     );
 
-    if(error || !data || !data.url) {
+    const signedURL =
+      data?.url ||
+      data?.signedUrl ||
+      data?.signed_url;
+
+    if(error || !signedURL) {
       viewer.textContent = "";
       viewer.appendChild(empty(
         "Unable to open this file. " +
         (data?.error || error?.message || "Please try again.")
       ));
+      console.error("Learning file error:",error,data);
       return;
     }
 
-    fileURL = safeExternalURL(data.url);
+    fileURL = safeExternalURL(signedURL);
+
   } else if(resource.video_url) {
-    // External video links are only displayed after the
+    // External video links are only used after the
     // subscription-protected resource row has been retrieved.
     fileURL = safeExternalURL(resource.video_url);
   }
@@ -698,7 +701,9 @@ async function openResource(resource) {
     frame.className = "viewer";
     frame.title = resource.title;
     frame.src = fileURL;
+    frame.loading = "lazy";
     viewer.appendChild(frame);
+
   } else if(type === "video") {
     const video = document.createElement("video");
     video.controls = true;
@@ -708,6 +713,7 @@ async function openResource(resource) {
     source.src = fileURL;
     video.appendChild(source);
     viewer.appendChild(video);
+
   } else {
     const link = document.createElement("a");
     link.href = fileURL;
@@ -754,16 +760,16 @@ async function loadPlans() {
     title.textContent = plan.name;
 
     const price = document.createElement("p");
-    price.innerHTML = "";
-
     const priceText = document.createElement("strong");
-    priceText.textContent = Number(plan.price_etb).toLocaleString() + " ETB";
+    priceText.textContent =
+      Number(plan.price_etb).toLocaleString() + " ETB";
+    price.appendChild(priceText);
 
     const duration = document.createElement("p");
     duration.className = "muted";
     duration.textContent = plan.duration_days + " days";
 
-    card.append(title,priceText,duration);
+    card.append(title,price,duration);
     container.appendChild(card);
 
     const option = document.createElement("option");
@@ -771,6 +777,7 @@ async function loadPlans() {
     option.textContent =
       plan.name + " — " +
       Number(plan.price_etb).toLocaleString() + " ETB";
+
     select.appendChild(option);
   });
 }
@@ -789,7 +796,7 @@ async function submitPayment(event) {
   const method = $("paymentMethod").value;
   const reference = $("paymentReference").value.trim();
 
-  const plan = plansData.find(p => p.id === planId);
+  const plan = plansData.find(p => String(p.id) === String(planId));
 
   if(!plan) {
     message("Please select a valid subscription plan.","error");
@@ -821,6 +828,7 @@ async function submitPayment(event) {
 
   if(error) {
     message("Unable to submit payment request: " + error.message,"error");
+    console.error("Payment request error:",error);
     return;
   }
 
@@ -831,7 +839,7 @@ async function submitPayment(event) {
 
 async function loadPaymentHistory() {
   const container = $("paymentHistory");
-  container.textContent = "Loading...";
+  container.textContent = tr("loading");
 
   const {data,error} = await db
     .from("payment_requests")
@@ -858,21 +866,29 @@ async function loadPaymentHistory() {
     const info = document.createElement("div");
 
     const title = document.createElement("h3");
-    title.textContent = request.amount_etb + " ETB — " + request.payment_method;
+    title.textContent =
+      Number(request.amount_etb).toLocaleString() +
+      " ETB — " + request.payment_method;
 
     const reference = document.createElement("p");
     reference.className = "muted";
-    reference.textContent = "Reference: " + request.transaction_reference;
+    reference.textContent =
+      "Reference: " + request.transaction_reference;
 
     const date = document.createElement("p");
     date.className = "muted";
-    date.textContent = new Date(request.created_at).toLocaleDateString();
+    date.textContent =
+      new Date(request.created_at).toLocaleDateString();
 
     const status = document.createElement("span");
     status.className = "tag";
+
+    const requestStatus = String(request.status || "").toLowerCase();
+
     status.textContent =
-      request.status === "approved" ? tr("approved") :
-      request.status === "rejected" ? tr("rejected") : tr("pending");
+      requestStatus === "approved" ? tr("approved") :
+      requestStatus === "rejected" ? tr("rejected") :
+      tr("pending");
 
     info.append(title,reference,date,status);
     item.appendChild(info);
@@ -887,8 +903,11 @@ function backToDashboard() {
 }
 
 function backToMaterials() {
-  if(currentSubject) showSection("materialsSection");
-  else backToDashboard();
+  if(currentSubject) {
+    showSection("materialsSection");
+  } else {
+    backToDashboard();
+  }
 }
 
 // EVENTS
@@ -907,11 +926,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
   $("loginTab").addEventListener("click",()=>{
     $("loginForm").classList.remove("hidden");
     $("registerForm").classList.add("hidden");
+    clearMessage();
   });
 
   $("registerTab").addEventListener("click",()=>{
     $("registerForm").classList.remove("hidden");
     $("loginForm").classList.add("hidden");
+    clearMessage();
   });
 
   $("loginForm").addEventListener("submit",login);
@@ -929,5 +950,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
   await restoreSession();
 });
 </script>
+
 </body>
 </html>
