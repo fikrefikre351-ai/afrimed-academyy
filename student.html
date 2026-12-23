@@ -10,31 +10,97 @@
 <script src="supabase.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#243247}
-header{background:#073b65;color:white;padding:20px;text-align:center}
-header h1{margin:0}
-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-button{background:#087bba;color:white;border:0;padding:11px 17px;border-radius:7px;cursor:pointer;margin:5px}
-button:hover{background:#055b8c}
-main{max-width:1050px;margin:25px auto;padding:15px}
-section,.card{background:white;padding:22px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 12px #0000000d}
-input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccd5df;border-radius:6px}
-label{font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
-.course-card,.module-card,.resource-card{background:#f7faff;border:1px solid #dce6f0;padding:16px;border-radius:9px;margin:10px 0}
-.viewer{width:100%;height:650px;border:0;margin-top:15px}
-.message{padding:12px;margin:10px 0;border-radius:7px;display:none}
-.success{background:#d8f5e2;color:#14532d}
-.error{background:#ffe0e0;color:#991b1b}
-.info{background:#e0efff;color:#174477}
-.notes-content{white-space:pre-wrap;line-height:1.7}
-footer{text-align:center;padding:25px;background:#073b65;color:white;margin-top:40px}
-.hidden{display:none!important}
-@media(max-width:600px){
-main{padding:10px}
-section{padding:15px}
-.viewer{height:450px}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  color: #243247;
+}
+header {
+  background: #073b65;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+header h1 { margin: 0; }
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+button {
+  background: #087bba;
+  color: white;
+  border: 0;
+  padding: 11px 17px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 5px;
+}
+button:hover { background: #055b8c; }
+main {
+  max-width: 1050px;
+  margin: 25px auto;
+  padding: 15px;
+}
+section, .card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0000000d;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccd5df;
+  border-radius: 6px;
+}
+label { font-weight: bold; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 15px;
+}
+.course-card, .module-card, .resource-card {
+  background: #f7faff;
+  border: 1px solid #dce6f0;
+  padding: 16px;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+.viewer {
+  width: 100%;
+  height: 650px;
+  border: 0;
+  margin-top: 15px;
+}
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 7px;
+  display: none;
+}
+.success { background: #d8f5e2; color: #14532d; }
+.error { background: #ffe0e0; color: #991b1b; }
+.info { background: #e0efff; color: #174477; }
+.notes-content { white-space: pre-wrap; line-height: 1.7; }
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #073b65;
+  color: white;
+  margin-top: 40px;
+}
+.hidden { display: none !important; }
+@media(max-width:600px) {
+  main { padding: 10px; }
+  section { padding: 15px; }
+  .viewer { height: 450px; }
 }
 </style>
 </head>
@@ -42,134 +108,128 @@ section{padding:15px}
 <body>
 
 <header>
-<h1>AfriMed Academy</h1>
-<p>Medical Education for Everyone</p>
-<nav>
-<button id="languageButton" type="button">English / አማርኛ</button>
-<button id="logoutButton" type="button">Logout</button>
-</nav>
+  <h1>AfriMed Academy</h1>
+  <p>Medical Education for Everyone</p>
+  <nav>
+    <button id="languageButton" type="button">English / አማርኛ</button>
+    <button id="logoutButton" type="button">Logout</button>
+  </nav>
 </header>
 
 <main>
 
 <div id="message" class="message"></div>
 
-<!-- LOGIN AND REGISTRATION -->
 <section id="authSection">
-<h2>Student Portal</h2>
+  <h2>Student Portal</h2>
 
-<div class="card">
-<h3>Student Login</h3>
-<form id="loginForm">
-<label>Email</label>
-<input id="loginEmail" type="email" required>
+  <div class="card">
+    <h3>Student Login</h3>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email" required>
 
-<label>Password</label>
-<input id="loginPassword" type="password" required>
+      <label>Password</label>
+      <input id="loginPassword" type="password" required>
 
-<button type="submit">Login</button>
-</form>
-</div>
+      <button type="submit">Login</button>
+    </form>
+  </div>
 
-<div class="card">
-<h3>Create Student Account</h3>
-<form id="registerForm">
-<label>Full Name</label>
-<input id="registerName" type="text" required>
+  <div class="card">
+    <h3>Create Student Account</h3>
+    <form id="registerForm">
+      <label>Full Name</label>
+      <input id="registerName" type="text" required>
 
-<label>Email</label>
-<input id="registerEmail" type="email" required>
+      <label>Email</label>
+      <input id="registerEmail" type="email" required>
 
-<label>Phone</label>
-<input id="registerPhone" type="tel">
+      <label>Phone</label>
+      <input id="registerPhone" type="tel">
 
-<label>Password</label>
-<input id="registerPassword" type="password" minlength="6" required>
+      <label>Password</label>
+      <input id="registerPassword" type="password" minlength="6" required>
 
-<button type="submit">Register</button>
-</form>
-</div>
+      <button type="submit">Register</button>
+    </form>
+  </div>
 </section>
 
-<!-- STUDENT DASHBOARD -->
 <section id="dashboardSection" class="hidden">
-<h2>Welcome, <span id="studentName"></span></h2>
+  <h2>Welcome, <span id="studentName"></span></h2>
 
-<div class="card">
-<h3>Membership</h3>
-<p id="membershipStatus">Checking membership...</p>
-</div>
+  <div class="card">
+    <h3>Membership</h3>
+    <p id="membershipStatus">Checking membership...</p>
+  </div>
 
-<div class="card">
-<h3>My Enrollments</h3>
-<div id="myEnrollments"></div>
-</div>
+  <div class="card">
+    <h3>My Enrollments</h3>
+    <div id="myEnrollments"></div>
+  </div>
 
-<div class="card">
-<h3>Available Courses</h3>
-<div id="coursesList" class="grid"></div>
-</div>
+  <div class="card">
+    <h3>Available Courses</h3>
+    <div id="coursesList" class="grid"></div>
+  </div>
 
-<div class="card">
-<h3>Membership Payment Request</h3>
-<form id="paymentForm">
-<label>Membership Plan</label>
-<select id="paymentPlan" required>
-<option value="">Select plan</option>
-<option value="monthly">Monthly - 100 ETB</option>
-<option value="yearly">Yearly - 1,000 ETB</option>
-</select>
+  <div class="card">
+    <h3>Membership Payment Request</h3>
+    <form id="paymentForm">
+      <label>Membership Plan</label>
+      <select id="paymentPlan" required>
+        <option value="">Select plan</option>
+        <option value="monthly">Monthly - 100 ETB</option>
+        <option value="yearly">Yearly - 1,000 ETB</option>
+      </select>
 
-<label>Payment Method</label>
-<select id="paymentMethod" required>
-<option value="">Select method</option>
-<option value="telebirr">Telebirr</option>
-<option value="cbe">Commercial Bank of Ethiopia</option>
-</select>
+      <label>Payment Method</label>
+      <select id="paymentMethod" required>
+        <option value="">Select method</option>
+        <option value="telebirr">Telebirr</option>
+        <option value="cbe">Commercial Bank of Ethiopia</option>
+      </select>
 
-<label>Transaction Reference</label>
-<input id="paymentReference" required>
+      <label>Transaction Reference</label>
+      <input id="paymentReference" required>
 
-<button type="submit">Submit Payment Request</button>
-</form>
-</div>
+      <button type="submit">Submit Payment Request</button>
+    </form>
+  </div>
 </section>
 
-<!-- COURSE SECTION -->
 <section id="courseSection" class="hidden">
-<button onclick="backToDashboard()">← Back to Dashboard</button>
-<h2 id="courseTitle"></h2>
-<p id="courseDescription"></p>
-<div id="modulesList"></div>
+  <button type="button" onclick="backToDashboard()">← Back to Dashboard</button>
+  <h2 id="courseTitle"></h2>
+  <p id="courseDescription"></p>
+  <div id="modulesList"></div>
 </section>
 
-<!-- MODULE SECTION -->
 <section id="moduleSection" class="hidden">
-<button onclick="backToCourse()">← Back to Course</button>
-<h2 id="moduleTitle"></h2>
-<p id="moduleDescription"></p>
-<div id="resourcesList"></div>
+  <button type="button" onclick="backToCourse()">← Back to Course</button>
+  <h2 id="moduleTitle"></h2>
+  <p id="moduleDescription"></p>
+  <div id="resourcesList"></div>
 </section>
 
-<!-- RESOURCE SECTION -->
 <section id="resourceSection" class="hidden">
-<button onclick="backToModule()">← Back to Module</button>
-<h2 id="resourceTitle"></h2>
-<div id="resourceBody"></div>
+  <button type="button" onclick="backToModule()">← Back to Module</button>
+  <h2 id="resourceTitle"></h2>
+  <div id="resourceBody"></div>
 </section>
 
 </main>
 
 <footer>
-AfriMed Academy © 2026
-<p>Medical Education for Everyone</p>
+  AfriMed Academy © 2026
+  <p>Medical Education for Everyone</p>
 </footer>
-</body>
-</html>
 
 <script>
-const $ = id => document.getElementById(id);
+"use strict";
 
+const $ = id => document.getElementById(id);
 const db = window.supabaseClient;
 
 let currentUser = null;
@@ -196,7 +256,7 @@ function setLanguage(lang) {
 function toggleLanguage() {
   const lang = localStorage.getItem("afrimed-language") || "en";
   setLanguage(lang === "en" ? "am" : "en");
-  message(lang === "en" ? "Language preference saved." : "Language preference saved.");
+  message("Language preference saved.");
 }
 
 async function registerStudent(event) {
@@ -208,29 +268,34 @@ async function registerStudent(event) {
     return;
   }
 
-  const fullName = $("registerName").value.trim();
-  const email = $("registerEmail").value.trim();
-  const phone = $("registerPhone").value.trim();
-  const password = $("registerPassword").value;
+  try {
+    const fullName = $("registerName").value.trim();
+    const email = $("registerEmail").value.trim();
+    const phone = $("registerPhone").value.trim();
+    const password = $("registerPassword").value;
 
-  const { error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-        phone: phone
+    const { error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        }
       }
-    }
-  });
+    });
 
-  if (error) {
-    message(error.message, "error");
-    return;
+    if (error) throw error;
+
+    $("registerForm").reset();
+    message(
+      "Registration successful. Check your email if confirmation is required.",
+      "success"
+    );
+  } catch (error) {
+    console.error(error);
+    message(error.message || "Registration failed.", "error");
   }
-
-  $("registerForm").reset();
-  message("Registration successful. Check your email if confirmation is required.", "success");
 }
 
 async function loginStudent(event) {
@@ -238,58 +303,73 @@ async function loginStudent(event) {
   hideMessage();
 
   if (!db) {
-    message("Database connection unavailable.", "error");
+    message("Database connection unavailable. Check supabase.js.", "error");
     return;
   }
 
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
+  try {
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  if (error) {
-    message(error.message, "error");
-    return;
+    if (error) throw error;
+
+    currentUser = data.user;
+    await loadDashboard();
+
+  } catch (error) {
+    console.error("Login error:", error);
+    message(error.message || "Login failed.", "error");
   }
-
-  currentUser = data.user;
-  await loadDashboard();
 }
 
 async function logoutStudent() {
-  if (db) await db.auth.signOut();
+  if (db) {
+    const { error } = await db.auth.signOut();
+    if (error) {
+      message(error.message, "error");
+      return;
+    }
+  }
   location.reload();
 }
 
 async function loadDashboard() {
   if (!currentUser) return;
 
-  const { data: profile, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .single();
+  try {
+    const { data: profile, error } = await db
+      .from("profiles")
+      .select("*")
+      .eq("id", currentUser.id)
+      .single();
 
-  if (error) {
-    message("Unable to load your profile.", "error");
-    return;
+    if (error) throw error;
+
+    currentProfile = profile;
+
+    $("authSection").classList.add("hidden");
+    $("courseSection").classList.add("hidden");
+    $("moduleSection").classList.add("hidden");
+    $("resourceSection").classList.add("hidden");
+    $("dashboardSection").classList.remove("hidden");
+    $("logoutButton").classList.remove("hidden");
+
+    $("studentName").textContent =
+      profile.full_name || currentUser.email;
+
+    await loadMembership();
+    await loadCourses();
+    await loadEnrollments();
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+    message("Unable to load dashboard: " + error.message, "error");
   }
-
-  currentProfile = profile;
-
-  $("authSection").classList.add("hidden");
-  $("dashboardSection").classList.remove("hidden");
-  $("logoutButton").classList.remove("hidden");
-
-  $("studentName").textContent =
-    profile.full_name || currentUser.email;
-
-  await loadMembership();
-  await loadCourses();
-  await loadEnrollments();
 }
 
 async function loadMembership() {
@@ -300,7 +380,8 @@ async function loadMembership() {
     .eq("status", "active");
 
   if (error) {
-    console.error(error);
+    console.error("Membership error:", error);
+    $("membershipStatus").textContent = "Unable to check membership.";
     return;
   }
 
@@ -314,7 +395,7 @@ async function loadMembership() {
 
 async function loadCourses() {
   const container = $("coursesList");
-  container.innerHTML = "Loading courses...";
+  container.textContent = "Loading courses...";
 
   const { data, error } = await db
     .from("courses")
@@ -323,8 +404,8 @@ async function loadCourses() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Unable to load courses.";
-    console.error(error);
+    console.error("Courses error:", error);
+    container.textContent = "Unable to load courses: " + error.message;
     return;
   }
 
@@ -347,14 +428,12 @@ async function loadCourses() {
 
     const access = document.createElement("p");
     access.textContent =
-      course.access_type === "free"
-        ? "Free course"
-        : "Paid course";
+      course.access_type === "free" ? "Free course" : "Paid course";
 
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent =
       course.access_type === "free" ? "Enroll / Open" : "Open course";
-
     button.onclick = () => openCourse(course);
 
     card.append(title, description, access, button);
@@ -363,9 +442,8 @@ async function loadCourses() {
 }
 
 async function loadEnrollments() {
-  async function loadEnrollments() {
   const container = $("myEnrollments");
-  container.innerHTML = "Loading enrollments...";
+  container.textContent = "Loading enrollments...";
 
   const { data, error } = await db
     .from("enrollments")
@@ -385,7 +463,7 @@ async function loadEnrollments() {
     return;
   }
 
-  const ids = data.map(item => item.course_id);
+  const ids = [...new Set(data.map(item => item.course_id))];
 
   const { data: courses, error: courseError } = await db
     .from("courses")
@@ -393,13 +471,14 @@ async function loadEnrollments() {
     .in("id", ids);
 
   if (courseError) {
-    console.error("Course error:", courseError);
+    console.error("Enrolled courses error:", courseError);
     container.textContent = "Unable to load enrolled courses.";
     return;
   }
 
   (courses || []).forEach(course => {
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent = course.title;
     button.onclick = () => openCourse(course);
     container.appendChild(button);
@@ -410,17 +489,19 @@ async function enrollFreeCourse(courseId) {
   const { error } = await db
     .from("enrollments")
     .insert({
-      user_id: currentUser.id,
-      course_id: courseId
+      student_id: currentUser.id,
+      course_id: courseId,
+      status: "active"
     });
 
   if (error) {
-    message(
-      error.code === "23505"
-        ? "You are already enrolled."
-        : error.message,
-      "error"
-    );
+    console.error("Enrollment insert error:", error);
+
+    if (error.code === "23505") {
+      message("You are already enrolled.", "info");
+    } else {
+      message("Enrollment failed: " + error.message, "error");
+    }
     return false;
   }
 
@@ -430,18 +511,24 @@ async function enrollFreeCourse(courseId) {
 }
 
 async function openCourse(course) {
+  if (!currentUser) {
+    message("Please log in first.", "error");
+    return;
+  }
+
   currentCourse = course;
 
   if (course.access_type === "free") {
     const { data: enrollment, error } = await db
       .from("enrollments")
       .select("id")
-      .eq("user_id", currentUser.id)
+      .eq("student_id", currentUser.id)
       .eq("course_id", course.id)
       .maybeSingle();
 
     if (error) {
-      message(error.message, "error");
+      console.error(error);
+      message("Unable to check enrollment: " + error.message, "error");
       return;
     }
 
@@ -452,10 +539,11 @@ async function openCourse(course) {
       const enrolled = await enrollFreeCourse(course.id);
       if (!enrolled) return;
     }
+
   } else {
     const { data: memberships, error } = await db
       .from("memberships")
-      .select("id,expires_at")
+      .select("id, expires_at")
       .eq("user_id", currentUser.id)
       .eq("status", "active");
 
@@ -482,12 +570,10 @@ async function openCourse(course) {
 
   await loadModules(course.id);
 }
-</script>
 
-<script>
 async function loadModules(courseId) {
   const container = $("modulesList");
-  container.innerHTML = "Loading modules...";
+  container.textContent = "Loading modules...";
 
   const { data, error } = await db
     .from("course_modules")
@@ -497,8 +583,8 @@ async function loadModules(courseId) {
     .order("display_order", { ascending: true });
 
   if (error) {
-    container.textContent = "Unable to load modules.";
     console.error(error);
+    container.textContent = "Unable to load modules: " + error.message;
     return;
   }
 
@@ -520,6 +606,7 @@ async function loadModules(courseId) {
     description.textContent = module.description || "";
 
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent = "Open Module";
     button.onclick = () => openModule(module);
 
@@ -542,7 +629,7 @@ async function openModule(module) {
 
 async function loadResources(moduleId) {
   const container = $("resourcesList");
-  container.innerHTML = "Loading learning materials...";
+  container.textContent = "Loading learning materials...";
 
   const { data, error } = await db
     .from("course_contents")
@@ -552,8 +639,8 @@ async function loadResources(moduleId) {
     .order("created_at", { ascending: true });
 
   if (error) {
-    container.textContent = "Unable to load learning materials.";
     console.error(error);
+    container.textContent = "Unable to load learning materials: " + error.message;
     return;
   }
 
@@ -575,6 +662,7 @@ async function loadResources(moduleId) {
     type.textContent = resource.resource_type;
 
     const button = document.createElement("button");
+    button.type = "button";
     button.textContent = "Open Material";
     button.onclick = () => openResource(resource);
 
@@ -589,7 +677,9 @@ function safeURL(value) {
     if (url.protocol === "https:" || url.protocol === "http:") {
       return url.href;
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error("Invalid URL:", error);
+  }
   return null;
 }
 
@@ -699,11 +789,13 @@ function showMCQs(resource) {
 
 function backToDashboard() {
   $("courseSection").classList.add("hidden");
+  $("moduleSection").classList.add("hidden");
   $("dashboardSection").classList.remove("hidden");
 }
 
 function backToCourse() {
   $("moduleSection").classList.add("hidden");
+  $("resourceSection").classList.add("hidden");
   $("courseSection").classList.remove("hidden");
 }
 
@@ -715,6 +807,11 @@ function backToModule() {
 async function submitPaymentRequest(event) {
   event.preventDefault();
   hideMessage();
+
+  if (!db || !currentUser) {
+    message("Please log in first.", "error");
+    return;
+  }
 
   const plan = $("paymentPlan").value;
   const method = $("paymentMethod").value;
@@ -736,6 +833,7 @@ async function submitPaymentRequest(event) {
     });
 
   if (error) {
+    console.error(error);
     message(error.message, "error");
     return;
   }
@@ -763,7 +861,7 @@ async function restoreSession() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", $("loginForm").addEventListener("submit", loginStudent);async () => {
+document.addEventListener("DOMContentLoaded", async () => {
   $("logoutButton").classList.add("hidden");
 
   $("loginForm").addEventListener("submit", loginStudent);
