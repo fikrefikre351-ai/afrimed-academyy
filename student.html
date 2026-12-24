@@ -115,22 +115,13 @@ input:focus,select:focus{outline:2px solid #087db533}
 video{width:100%;max-height:550px;background:#111;border-radius:10px}
 .content{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
 .payment-details{
-  background:#eaf6fc;
-  border:1px solid #cce9f7;
-  border-radius:12px;
-  padding:18px;
-  margin:16px 0;
-  line-height:1.7
+  background:#eaf6fc;border:1px solid #cce9f7;
+  border-radius:12px;padding:18px;margin:16px 0;line-height:1.7
 }
 .payment-details h3{margin-top:0}
-.payment-details p{margin:7px 0}
 .payment-instruction{
-  background:#fff8e8;
-  border:1px solid #f2dfad;
-  border-radius:10px;
-  padding:14px;
-  line-height:1.7;
-  margin:15px 0
+  background:#fff8e8;border:1px solid #f2dfad;
+  border-radius:10px;padding:14px;line-height:1.7;margin:15px 0
 }
 .footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 hr{border:0;border-top:1px solid var(--border);margin:20px 0}
@@ -202,7 +193,7 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     <div class="welcome">
       <h2>Hello, <span id="studentName">Student</span>!</h2>
       <p class="muted">Welcome to your medical learning dashboard.</p>
-      <span id="subscriptionStatus" class="status inactive">Checking subscription...</span>
+      <span id="subscriptionStatus" class="status inactive">Checking access...</span>
       <p id="subscriptionExpiry" class="muted"></p>
     </div>
 
@@ -214,7 +205,7 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 
     <section class="card">
       <h2 class="heading">Subscription Plans</h2>
-      <p class="muted">All learning materials require an active subscription.</p>
+      <p class="muted">Anatomy has a 7-day free trial. Other learning materials require an active subscription.</p>
       <div id="plans" class="grid">Loading plans...</div>
     </section>
 
@@ -253,13 +244,8 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
         </div>
 
         <label>Transaction reference</label>
-        <input
-          id="paymentReference"
-          type="text"
-          maxlength="150"
-          required
-          placeholder="Enter transaction reference"
-        >
+        <input id="paymentReference" type="text" maxlength="150"
+          required placeholder="Enter transaction reference">
 
         <br><br>
         <button class="btn" type="submit">Submit payment request</button>
@@ -302,10 +288,22 @@ const db = window.supabaseClient;
 
 let currentUser = null;
 let activeSubscription = false;
+let activeAnatomyTrial = false;
+let anatomyTrialExpiry = null;
 let subjectsData = [];
 let plansData = [];
 let currentSubject = null;
 let language = localStorage.getItem("afrimed-language") || "en";
+
+const subjectOrder = [
+  "anatomy",
+  "physiology",
+  "biochemistry",
+  "pathology",
+  "microbiology",
+  "parasitology",
+  "pharmacology"
+];
 
 const translations = {
   en: {
@@ -319,7 +317,7 @@ const translations = {
     loading:"Loading...",
     noSubjects:"No subjects available yet.",
     noMaterials:"No learning materials available yet.",
-    locked:"An active subscription is required to open learning materials.",
+    locked:"An active subscription is required to open these learning materials.",
     submit:"Submit payment request",
     success:"Your payment request was submitted successfully.",
     pending:"Pending",
@@ -340,7 +338,7 @@ const translations = {
     loading:"በመጫን ላይ...",
     noSubjects:"ምንም የትምህርት ዘርፎች የሉም።",
     noMaterials:"ምንም የትምህርት ማቴሪያሎች የሉም።",
-    locked:"የትምህርት ማቴሪያሎችን ለመክፈት ንቁ አባልነት ያስፈልጋል።",
+    locked:"እነዚህን የትምህርት ማቴሪያሎች ለመክፈት ንቁ አባልነት ያስፈልጋል።",
     submit:"የክፍያ ጥያቄ አስገባ",
     success:"የክፍያ ጥያቄዎ ተልኳል።",
     pending:"በመጠባበቅ ላይ",
@@ -411,6 +409,16 @@ function safeExternalURL(value) {
   }
 }
 
+function canAccessSubject(subject) {
+  if(activeSubscription) return true;
+
+  return (
+    subject &&
+    subject.name.trim().toLowerCase() === "anatomy" &&
+    activeAnatomyTrial
+  );
+}
+
 // AUTHENTICATION
 
 async function login(event) {
@@ -457,7 +465,10 @@ async function register(event) {
     message("Account created successfully.","success");
     await loadDashboard();
   } else {
-    message("Account created. Check your email to confirm your account, then log in.","success");
+    message(
+      "Account created. Check your email to confirm your account, then log in.",
+      "success"
+    );
     $("loginForm").classList.remove("hidden");
     $("registerForm").classList.add("hidden");
   }
@@ -473,6 +484,10 @@ async function logout() {
 
   currentUser = null;
   activeSubscription = false;
+  activeAnatomyTrial = false;
+  anatomyTrialExpiry = null;
+  currentSubject = null;
+
   $("logoutBtn").classList.add("hidden");
   showSection("authSection");
   message("You have logged out.","success");
@@ -517,41 +532,71 @@ async function loadDashboard() {
   ]);
 }
 
-// SUBSCRIPTION CHECK
+// SUBSCRIPTION AND ANATOMY TRIAL CHECK
 
 async function checkSubscription() {
   activeSubscription = false;
+  activeAnatomyTrial = false;
+  anatomyTrialExpiry = null;
 
   const status = $("subscriptionStatus");
-  status.textContent = "Checking subscription...";
+  status.textContent = "Checking access...";
   status.classList.add("inactive");
   $("subscriptionExpiry").textContent = "";
 
   const now = new Date().toISOString();
 
-  const {data,error} = await db
-    .from("subscriptions")
-    .select("starts_at,expires_at")
-    .eq("user_id",currentUser.id)
-    .lte("starts_at",now)
-    .gt("expires_at",now)
-    .order("expires_at",{ascending:false})
-    .limit(1);
+  const [subscriptionResult,trialResult] = await Promise.all([
+    db
+      .from("subscriptions")
+      .select("starts_at,expires_at")
+      .eq("user_id",currentUser.id)
+      .lte("starts_at",now)
+      .gt("expires_at",now)
+      .order("expires_at",{ascending:false})
+      .limit(1),
 
-  if(error) {
-    status.textContent = "Unable to verify subscription";
-    console.error("Subscription error:",error);
+    db
+      .from("anatomy_trials")
+      .select("starts_at,expires_at")
+      .eq("user_id",currentUser.id)
+      .lte("starts_at",now)
+      .gt("expires_at",now)
+      .limit(1)
+  ]);
+
+  if(subscriptionResult.error || trialResult.error) {
+    status.textContent = "Unable to verify access";
+    console.error(
+      "Access check error:",
+      subscriptionResult.error,
+      trialResult.error
+    );
     return;
   }
 
-  if(data && data.length) {
-    activeSubscription = true;
+  activeSubscription = !!subscriptionResult.data?.length;
+  activeAnatomyTrial = !!trialResult.data?.length;
+
+  if(activeSubscription) {
     status.textContent = tr("active");
     status.classList.remove("inactive");
 
-    const expiry = new Date(data[0].expires_at);
     $("subscriptionExpiry").textContent =
-      "Expires: " + expiry.toLocaleDateString();
+      "Subscription expires: " +
+      new Date(subscriptionResult.data[0].expires_at)
+        .toLocaleDateString();
+
+  } else if(activeAnatomyTrial) {
+    anatomyTrialExpiry = trialResult.data[0].expires_at;
+
+    status.textContent = "Free Anatomy Trial";
+    status.classList.remove("inactive");
+
+    $("subscriptionExpiry").textContent =
+      "Anatomy trial expires: " +
+      new Date(anatomyTrialExpiry).toLocaleDateString();
+
   } else {
     status.textContent = tr("inactive");
     status.classList.add("inactive");
@@ -566,17 +611,43 @@ async function loadSubjects() {
 
   const {data,error} = await db
     .from("subjects")
-    .select("id,name,description")
-    .order("name");
+    .select("id,name,description");
 
   container.textContent = "";
 
   if(error) {
-    container.appendChild(empty("Unable to load subjects: " + error.message));
+    container.appendChild(
+      empty("Unable to load subjects: " + error.message)
+    );
     return;
   }
 
-  subjectsData = data || [];
+  const allSubjects = data || [];
+
+  // Sort subjects into the requested order.
+  allSubjects.sort((a,b) => {
+    const aIndex = subjectOrder.indexOf(
+      a.name.trim().toLowerCase()
+    );
+    const bIndex = subjectOrder.indexOf(
+      b.name.trim().toLowerCase()
+    );
+
+    return (aIndex === -1 ? 999 : aIndex) -
+           (bIndex === -1 ? 999 : bIndex);
+  });
+
+  // Hide duplicate names without deleting database records.
+  const seenNames = new Set();
+
+  subjectsData = allSubjects.filter(subject => {
+    const key = subject.name.trim().toLowerCase();
+
+    if(seenNames.has(key)) return false;
+
+    seenNames.add(key);
+    return true;
+  });
 
   if(!subjectsData.length) {
     container.appendChild(empty(tr("noSubjects")));
@@ -596,8 +667,22 @@ async function loadSubjects() {
 
     card.append(title,description);
 
-    if(activeSubscription) {
-      card.appendChild(button(tr("open"),()=>openSubject(subject)));
+    if(canAccessSubject(subject)) {
+      if(
+        subject.name.trim().toLowerCase() === "anatomy" &&
+        !activeSubscription &&
+        activeAnatomyTrial
+      ) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "7-day free trial";
+        card.appendChild(tag);
+      }
+
+      card.appendChild(
+        button(tr("open"),() => openSubject(subject))
+      );
+
     } else {
       const tag = document.createElement("span");
       tag.className = "tag";
@@ -612,7 +697,7 @@ async function loadSubjects() {
 // LEARNING MATERIALS
 
 async function openSubject(subject) {
-  if(!activeSubscription) {
+  if(!canAccessSubject(subject)) {
     message(tr("locked"),"error");
     return;
   }
@@ -639,7 +724,9 @@ async function loadResources(subjectId) {
   container.textContent = "";
 
   if(error) {
-    container.appendChild(empty("Unable to load materials: " + error.message));
+    container.appendChild(
+      empty("Unable to load materials: " + error.message)
+    );
     return;
   }
 
@@ -659,10 +746,16 @@ async function loadResources(subjectId) {
 
     const description = document.createElement("p");
     description.className = "muted";
-    description.textContent = resource.description || resource.resource_type;
+    description.textContent =
+      resource.description || resource.resource_type;
 
     info.append(title,description);
-    card.append(info,button(tr("open"),()=>openResource(resource)));
+
+    card.append(
+      info,
+      button(tr("open"),() => openResource(resource))
+    );
+
     container.appendChild(card);
   });
 }
@@ -670,12 +763,13 @@ async function loadResources(subjectId) {
 // SECURE RESOURCE ACCESS
 
 async function openResource(resource) {
-  if(!activeSubscription) {
+  if(!currentSubject || !canAccessSubject(currentSubject)) {
     message(tr("locked"),"error");
     return;
   }
 
   $("resourceTitle").textContent = resource.title;
+
   const viewer = $("resourceViewer");
   viewer.textContent = "Checking access...";
 
@@ -685,9 +779,11 @@ async function openResource(resource) {
 
   if(type === "notes" && resource.content) {
     viewer.textContent = "";
+
     const content = document.createElement("div");
     content.className = "content";
     content.textContent = resource.content;
+
     viewer.appendChild(content);
     return;
   }
@@ -707,10 +803,12 @@ async function openResource(resource) {
 
     if(error || !signedURL) {
       viewer.textContent = "";
+
       viewer.appendChild(empty(
         "Unable to open this file. " +
         (data?.error || error?.message || "Please try again.")
       ));
+
       console.error("Learning file error:",error,data);
       return;
     }
@@ -723,7 +821,9 @@ async function openResource(resource) {
 
   if(!fileURL) {
     viewer.textContent = "";
-    viewer.appendChild(empty("No valid file or content is available."));
+    viewer.appendChild(
+      empty("No valid file or content is available.")
+    );
     return;
   }
 
@@ -744,6 +844,7 @@ async function openResource(resource) {
 
     const source = document.createElement("source");
     source.src = fileURL;
+
     video.appendChild(source);
     viewer.appendChild(video);
 
@@ -754,6 +855,7 @@ async function openResource(resource) {
     link.rel = "noopener noreferrer";
     link.textContent = "Open learning file";
     link.className = "btn";
+
     viewer.appendChild(link);
   }
 }
@@ -774,14 +876,18 @@ async function loadPlans() {
     .order("duration_days");
 
   if(error) {
-    container.appendChild(empty("Unable to load plans: " + error.message));
+    container.appendChild(
+      empty("Unable to load plans: " + error.message)
+    );
     return;
   }
 
   plansData = data || [];
 
   if(!plansData.length) {
-    container.appendChild(empty("No subscription plans are available."));
+    container.appendChild(
+      empty("No subscription plans are available.")
+    );
     return;
   }
 
@@ -794,8 +900,10 @@ async function loadPlans() {
 
     const price = document.createElement("p");
     const priceText = document.createElement("strong");
+
     priceText.textContent =
       Number(plan.price_etb).toLocaleString() + " ETB";
+
     price.appendChild(priceText);
 
     const duration = document.createElement("p");
@@ -831,18 +939,29 @@ function updatePaymentDetails() {
 
   if(method === "Telebirr") {
     heading.textContent = "Telebirr Payment Details";
+
     accountName.innerHTML = "<strong>Account name:</strong> ";
-    accountName.appendChild(document.createTextNode("Berihun Kassa"));
+    accountName.appendChild(
+      document.createTextNode("Berihun Kassa")
+    );
 
     accountNumber.innerHTML = "<strong>Phone number:</strong> ";
-    accountNumber.appendChild(document.createTextNode("0921622074"));
+    accountNumber.appendChild(
+      document.createTextNode("0921622074")
+    );
+
   } else {
     heading.textContent = "Commercial Bank of Ethiopia (CBE)";
+
     accountName.innerHTML = "<strong>Account name:</strong> ";
-    accountName.appendChild(document.createTextNode("Fikremariam Kassa"));
+    accountName.appendChild(
+      document.createTextNode("Fikremariam Kassa")
+    );
 
     accountNumber.innerHTML = "<strong>Account number:</strong> ";
-    accountNumber.appendChild(document.createTextNode("1000581782137"));
+    accountNumber.appendChild(
+      document.createTextNode("1000581782137")
+    );
   }
 
   details.append(heading,accountName,accountNumber);
@@ -862,7 +981,9 @@ async function submitPayment(event) {
   const method = $("paymentMethod").value;
   const reference = $("paymentReference").value.trim();
 
-  const plan = plansData.find(p => String(p.id) === String(planId));
+  const plan = plansData.find(
+    p => String(p.id) === String(planId)
+  );
 
   if(!plan) {
     message("Please select a valid subscription plan.","error");
@@ -874,7 +995,9 @@ async function submitPayment(event) {
     return;
   }
 
-  const submitButton = $("paymentForm").querySelector("button[type=submit]");
+  const submitButton =
+    $("paymentForm").querySelector("button[type=submit]");
+
   submitButton.disabled = true;
   submitButton.textContent = "Submitting...";
 
@@ -893,13 +1016,17 @@ async function submitPayment(event) {
   submitButton.textContent = tr("submit");
 
   if(error) {
-    message("Unable to submit payment request: " + error.message,"error");
+    message(
+      "Unable to submit payment request: " + error.message,
+      "error"
+    );
     console.error("Payment request error:",error);
     return;
   }
 
   $("paymentForm").reset();
   updatePaymentDetails();
+
   message(tr("success"),"success");
   await loadPaymentHistory();
 }
@@ -917,12 +1044,16 @@ async function loadPaymentHistory() {
   container.textContent = "";
 
   if(error) {
-    container.appendChild(empty("Unable to load payment history: " + error.message));
+    container.appendChild(
+      empty("Unable to load payment history: " + error.message)
+    );
     return;
   }
 
   if(!data || !data.length) {
-    container.appendChild(empty("You have not submitted any payment requests."));
+    container.appendChild(
+      empty("You have not submitted any payment requests.")
+    );
     return;
   }
 
@@ -950,7 +1081,8 @@ async function loadPaymentHistory() {
     const status = document.createElement("span");
     status.className = "tag";
 
-    const requestStatus = String(request.status || "").toLowerCase();
+    const requestStatus =
+      String(request.status || "").toLowerCase();
 
     status.textContent =
       requestStatus === "approved" ? tr("approved") :
@@ -991,7 +1123,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
     applyLanguage();
   });
 
-  $("paymentMethod").addEventListener("change",updatePaymentDetails);
+  $("paymentMethod").addEventListener(
+    "change",
+    updatePaymentDetails
+  );
 
   $("loginTab").addEventListener("click",()=>{
     $("loginForm").classList.remove("hidden");
@@ -1013,7 +1148,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
   $("backMaterials").addEventListener("click",backToMaterials);
 
   if(!db) {
-    message("Supabase client not found. Check supabase.js.","error");
+    message(
+      "Supabase client not found. Check supabase.js.",
+      "error"
+    );
     return;
   }
 
