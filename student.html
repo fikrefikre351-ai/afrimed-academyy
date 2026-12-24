@@ -956,11 +956,26 @@ async function openResource(resource){
 
   let fileURL = null;
 
-  if(resource.file_path){
-    const {data,error} = await db.functions.invoke(
-      "get-learning-file",
-      {body:{resource_id:resource.id}}
-    );
+if (resource.file_path) {
+  const { data, error } = await db.functions.invoke(
+    "get-learning-file",
+    { body: { resource_id: resource.id } }
+  );
+
+  if (error) {
+    console.error("PDF FUNCTION ERROR:", error);
+    alert("PDF Error: " + error.message);
+    return;
+  }
+
+  if (!data || !data.url) {
+    console.error("PDF RESPONSE:", data);
+    alert("PDF link was not returned.");
+    return;
+  }
+
+  fileURL = data.url;
+}
 
     const signedURL = data?.url || data?.signedUrl || data?.signed_url;
 
