@@ -1163,85 +1163,102 @@ el("studentSearch").addEventListener("input",renderStudents);
 
 /* ADMIN ANALYTICS */
 
+
 async function loadAnalytics() {
   const message = el("analyticsMessage");
+  message.classList.remove("success");
   message.textContent = "Loading analytics...";
 
   try {
-    const [studentsResult,subscriptionsResult,paymentsResult,trialsResult] =
+    const [studentsResult, subscriptionsResult, paymentsResult] =
       await Promise.all([
-        db.functions.invoke("admin-students",{body:{}}),
+        db.functions.invoke("admin-students", { body: {} }),
 
         db.from("subscriptions")
           .select("id,user_id,starts_at,expires_at,payment_request_id"),
 
         db.from("payment_requests")
-          .select("id,amount_etb,status"),
-
-        db.from("anatomy_trials")
-          .select("user_id,starts_at,expires_at")
+          .select("id,amount_etb,status")
       ]);
 
-    if(studentsResult.error) throw studentsResult.error;
-    if(subscriptionsResult.error) throw subscriptionsResult.error;
-    if(paymentsResult.error) throw paymentsResult.error;
-    if(trialsResult.error) throw trialsResult.error;
+    if (studentsResult.error) throw studentsResult.error;
+    if (subscriptionsResult.error) throw subscriptionsResult.error;
+    if (paymentsResult.error) throw paymentsResult.error;
 
-    if(!studentsResult.data || studentsResult.data.success===false) {
-      throw new Error(studentsResult.data?.error || "Could not retrieve student records.");
+    const studentData = studentsResult.data;
+
+    if (!studentData || studentData.success === false) {
+      throw new Error(
+        studentData?.error || "Could not retrieve student records."
+      );
     }
 
-    const students = Array.isArray(studentsResult.data.students)
-      ? studentsResult.data.students
-      : Array.isArray(studentsResult.data.data?.students)
-        ? studentsResult.data.data.students
+    const students = Array.isArray(studentData.students)
+      ? studentData.students
+      : Array.isArray(studentData.data?.students)
+        ? studentData.data.students
         : [];
 
     const subscriptions = subscriptionsResult.data || [];
     const payments = paymentsResult.data || [];
-    const trials = trialsResult.data || [];
     const now = new Date();
 
-    const approvedPayments = payments.filter(p=>p.status==="approved");
+    const approvedPayments = payments.filter(
+      p => String(p.status).toLowerCase() === "approved"
+    );
 
     const approvedPaymentIds = new Set(
-      approvedPayments.map(p=>p.id)
+      approvedPayments.map(p => p.id)
     );
 
     const activePaid = subscriptions.filter(s =>
       s.payment_request_id &&
       approvedPaymentIds.has(s.payment_request_id) &&
-      new Date(s.starts_at)<=now &&
-      new Date(s.expires_at)>now
+      new Date(s.starts_at) <= now &&
+      new Date(s.expires_at) > now
     );
 
     const expired = subscriptions.filter(s =>
-      new Date(s.expires_at)<=now
+      new Date(s.expires_at) <= now
     );
 
-    const activeTrials = trials.filter(t =>
-      new Date(t.starts_at)<=now &&
-      new Date(t.expires_at)>now
+    // Count trials using the admin-students Edge Function.
+    const activeTrials = students.filter(student => {
+      const status = String(
+        student.anatomy_trial_status || ""
+      ).trim().toLowerCase();
+
+      const expiry = student.trial_expires_at
+        ? new Date(student.trial_expires_at)
+        : null;
+
+      return status.includes("active") &&
+        expiry &&
+        !Number.isNaN(expiry.getTime()) &&
+        expiry > now;
+    });
+
+    const revenue = approvedPayments.reduce(
+      (total, p) => total + Number(p.amount_etb || 0),
+      0
     );
 
-    const revenue = approvedPayments.reduce((total,p)=>
-      total+Number(p.amount_etb || 0),0
-    );
-
-    setText("analyticsStudents",students.length);
-    setText("analyticsPaid",activePaid.length);
-    setText("analyticsTrials",activeTrials.length);
-    setText("analyticsExpired",expired.length);
-    setText("analyticsRevenue",revenue.toLocaleString()+" ETB");
+    setText("analyticsStudents", students.length);
+    setText("analyticsPaid", activePaid.length);
+    setText("analyticsTrials", activeTrials.length);
+    setText("analyticsExpired", expired.length);
+    setText("analyticsRevenue", revenue.toLocaleString() + " ETB");
 
     message.textContent = "Analytics updated successfully.";
     message.classList.add("success");
 
-  } catch(error) {
+  } catch (error) {
     message.classList.remove("success");
-    message.textContent = "Could not load analytics: "+(error.message || "Unknown error");
+    message.textContent =
+      "Could not load analytics: " + (error.message || "Unknown error");
   }
 }
+
 
 /* START */
 
