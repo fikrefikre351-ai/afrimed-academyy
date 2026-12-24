@@ -828,6 +828,159 @@ function clearMcqForm() {
   el("mcqPublished").checked = false;
 }
 
+function parseMcqCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (char === '"' && quoted && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (char === "," && !quoted) {
+      row.push(cell.trim());
+      cell = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell.trim());
+      if (row.some(value => value !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += char;
+    }
+  }
+
+  row.push(cell.trim());
+  if (row.some(value => value !== "")) rows.push(row);
+
+  return rows;
+}
+
+async function importMcqCsv() {
+  const fileInput = document.getElementById("mcqCsvFile");
+  const status = document.getElementById("mcqImportStatus");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    status.textContent = "Please select a CSV file.";
+    return;
+  }
+
+  try {
+    status.textContent = "Reading CSV file...";
+
+    const text = await file.text();
+    const rows = parseMcqCsv(text);
+
+    if (rows.length < 2) {
+      throw new Error("CSV has no question rows.");
+    }
+
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const required = [
+      "subject", "question", "option_a", "option_b",
+      "option_c", "option_d", "correct_option", "explanation"
+    ];
+
+    for (const header of required) {
+      if (!headers.includes(header)) {
+        throw new Error("Missing CSV column: " + header);
+      }
+    }
+
+    const index = name => headers.indexOf(name);
+    const { data: subjects, error: subjectError } =
+      await db.from("subjects").select("id,name");
+
+    if (subjectError) throw subjectError;
+
+    let imported = 0;
+    let failed = 0;
+    const errors = [];
+
+    for (let r = 1; r < rows.length; r++) {
+      const values = rows[r];
+
+      if (values.length !== headers.length) {
+        failed++;
+        errors.push(`Row ${r + 1}: incorrect number of columns`);
+        continue;
+      }
+
+      const get = name => values[index(name)]?.trim() || "";
+      const subject = subjects.find(
+        s => s.name.toLowerCase() === get("subject").toLowerCase()
+      );
+
+      const options = [
+        get("option_a"), get("option_b"),
+        get("option_c"), get("option_d")
+      ];
+
+      const correct = get("correct_option").toUpperCase();
+
+      if (!subject || !get("question") ||
+          options.some(option => !option) ||
+          !["A", "B", "C", "D"].includes(correct)) {
+        failed++;
+        errors.push(`Row ${r + 1}: invalid subject, question, or options`);
+        continue;
+      }
+
+      const { data: question, error: questionError } = await db
+        .from("mcqs")
+        .insert({
+          subject_id: subject.id,
+          question: get("question"),
+          explanation: get("explanation"),
+          published: false
+        })
+        .select("id")
+        .single();
+
+      if (questionError) {
+        failed++;
+        errors.push(`Row ${r + 1}: ${questionError.message}`);
+        continue;
+      }
+
+      const optionRows = options.map((option, i) => ({
+        mcq_id: question.id,
+        option_text: option,
+        is_correct: i === "ABCD".indexOf(correct)
+      }));
+
+      const { error: optionError } = await db
+        .from("mcq_options")
+        .insert(optionRows);
+
+      if (optionError) {
+        await db.from("mcqs").delete().eq("id", question.id);
+        failed++;
+        errors.push(`Row ${r + 1}: could not save options`);
+        continue;
+      }
+
+      imported++;
+    }
+
+    status.textContent =
+      `Import finished: ${imported} imported, ${failed} failed.` +
+      (errors.length ? " First error: " + errors[0] : "");
+
+    await loadMcqs();
+
+  } catch (error) {
+    status.textContent = "Import failed: " + error.message;
+  }
+}
+
 async function saveMcq(event) {
   event.preventDefault();
 
