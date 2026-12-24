@@ -124,7 +124,10 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
   border-radius:10px;padding:14px;line-height:1.7;margin:15px 0
 }
 .footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+.text-link{
+  color:var(--blue);font-weight:600;text-decoration:none
+}
+.text-link:hover{text-decoration:underline}
 @media(max-width:600px){
   header{padding:15px 4%}
   header h1{font-size:21px}
@@ -155,7 +158,7 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     <h2 id="authTitle" class="heading">Welcome to AfriMed Academy</h2>
     <p class="muted" id="authDescription">Sign in or create your student account.</p>
 
-    <div class="tabs">
+    <div class="tabs" id="authTabs">
       <button class="btn" id="loginTab">Login</button>
       <button class="btn secondary" id="registerTab">Register</button>
     </div>
@@ -169,6 +172,10 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 
       <br><br>
       <button class="btn full" type="submit">Login</button>
+
+      <p style="text-align:center;margin-top:15px">
+        <a href="#" id="forgotPasswordLink" class="text-link">Forgot Password?</a>
+      </p>
     </form>
 
     <form id="registerForm" class="hidden">
@@ -186,6 +193,28 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 
       <br><br>
       <button class="btn full" type="submit">Create account</button>
+    </form>
+
+    <form id="resetPasswordForm" class="hidden">
+      <h3>Reset Your Password</h3>
+      <p class="muted">Enter and confirm your new password.</p>
+
+      <label>New Password</label>
+      <input id="newPassword" type="password" minlength="6"
+        required autocomplete="new-password">
+
+      <label>Confirm New Password</label>
+      <input id="confirmPassword" type="password" minlength="6"
+        required autocomplete="new-password">
+
+      <br><br>
+      <button class="btn full" id="savePasswordBtn" type="submit">
+        Save New Password
+      </button>
+
+      <p style="text-align:center">
+        <a href="#" id="backToLogin" class="text-link">Back to Login</a>
+      </p>
     </form>
   </section>
 
@@ -294,6 +323,7 @@ let subjectsData = [];
 let plansData = [];
 let currentSubject = null;
 let language = localStorage.getItem("afrimed-language") || "en";
+let recoveryInProgress = false;
 
 const subjectOrder = [
   "anatomy",
@@ -323,9 +353,7 @@ const translations = {
     pending:"Pending",
     approved:"Approved",
     rejected:"Rejected",
-    open:"Open material",
-    back:"← Dashboard",
-    backMaterials:"← Back to materials"
+    open:"Open material"
   },
   am: {
     login:"ግባ",
@@ -344,9 +372,7 @@ const translations = {
     pending:"በመጠባበቅ ላይ",
     approved:"ጸድቋል",
     rejected:"ውድቅ ተደርጓል",
-    open:"ማቴሪያሉን ክፈት",
-    back:"← ዳሽቦርድ",
-    backMaterials:"← ወደ ማቴሪያሎች ተመለስ"
+    open:"ማቴሪያሉን ክፈት"
   }
 };
 
@@ -419,7 +445,102 @@ function canAccessSubject(subject) {
   );
 }
 
-// AUTHENTICATION
+// AUTHENTICATION AND PASSWORD RECOVERY
+
+function showLoginForm() {
+  showSection("authSection");
+  $("authTabs").classList.remove("hidden");
+  $("loginForm").classList.remove("hidden");
+  $("registerForm").classList.add("hidden");
+  $("resetPasswordForm").classList.add("hidden");
+  $("authTitle").textContent = tr("welcome");
+  $("authDescription").textContent = tr("description");
+}
+
+function showResetForm() {
+  recoveryInProgress = true;
+  showSection("authSection");
+  $("authTabs").classList.add("hidden");
+  $("loginForm").classList.add("hidden");
+  $("registerForm").classList.add("hidden");
+  $("resetPasswordForm").classList.remove("hidden");
+  $("authTitle").textContent = "Reset Your Password";
+  $("authDescription").textContent =
+    "Enter and confirm your new password.";
+}
+
+async function sendPasswordReset(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+
+  if(!email) {
+    message("Enter your email address in the login email field first.","error");
+    $("loginEmail").focus();
+    return;
+  }
+
+  const link = $("forgotPasswordLink");
+  link.textContent = "Sending...";
+  link.style.pointerEvents = "none";
+
+  const {error} = await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin + window.location.pathname
+  });
+
+  link.textContent = "Forgot Password?";
+  link.style.pointerEvents = "";
+
+  if(error) {
+    message("Password reset failed: " + error.message,"error");
+    return;
+  }
+
+  message(
+    "Password reset email sent. Check your inbox and Spam folder.",
+    "success"
+  );
+}
+
+async function saveNewPassword(event) {
+  event.preventDefault();
+
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if(password.length < 6) {
+    message("Password must contain at least 6 characters.","error");
+    return;
+  }
+
+  if(password !== confirm) {
+    message("Passwords do not match.","error");
+    return;
+  }
+
+  const saveButton = $("savePasswordBtn");
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
+
+  const {error} = await db.auth.updateUser({password});
+
+  saveButton.disabled = false;
+  saveButton.textContent = "Save New Password";
+
+  if(error) {
+    message("Unable to update password: " + error.message,"error");
+    return;
+  }
+
+  $("resetPasswordForm").reset();
+  recoveryInProgress = false;
+
+  await db.auth.signOut();
+  currentUser = null;
+
+  showLoginForm();
+  message("Password changed successfully! Please log in with your new password.","success");
+}
 
 async function login(event) {
   event.preventDefault();
@@ -465,12 +586,11 @@ async function register(event) {
     message("Account created successfully.","success");
     await loadDashboard();
   } else {
+    showLoginForm();
     message(
       "Account created. Check your email to confirm your account, then log in.",
       "success"
     );
-    $("loginForm").classList.remove("hidden");
-    $("registerForm").classList.add("hidden");
   }
 }
 
@@ -489,7 +609,7 @@ async function logout() {
   currentSubject = null;
 
   $("logoutBtn").classList.add("hidden");
-  showSection("authSection");
+  showLoginForm();
   message("You have logged out.","success");
 }
 
@@ -501,11 +621,20 @@ async function restoreSession() {
     return;
   }
 
+  // Recovery links normally include type=recovery in the URL hash.
+  const recoveryHash =
+    window.location.hash.includes("type=recovery");
+
+  if(recoveryHash || recoveryInProgress) {
+    showResetForm();
+    return;
+  }
+
   if(data.session) {
     currentUser = data.session.user;
     await loadDashboard();
   } else {
-    showSection("authSection");
+    showLoginForm();
   }
 }
 
@@ -584,8 +713,7 @@ async function checkSubscription() {
 
     $("subscriptionExpiry").textContent =
       "Subscription expires: " +
-      new Date(subscriptionResult.data[0].expires_at)
-        .toLocaleDateString();
+      new Date(subscriptionResult.data[0].expires_at).toLocaleDateString();
 
   } else if(activeAnatomyTrial) {
     anatomyTrialExpiry = trialResult.data[0].expires_at;
@@ -616,35 +744,25 @@ async function loadSubjects() {
   container.textContent = "";
 
   if(error) {
-    container.appendChild(
-      empty("Unable to load subjects: " + error.message)
-    );
+    container.appendChild(empty("Unable to load subjects: " + error.message));
     return;
   }
 
   const allSubjects = data || [];
 
-  // Sort subjects into the requested order.
   allSubjects.sort((a,b) => {
-    const aIndex = subjectOrder.indexOf(
-      a.name.trim().toLowerCase()
-    );
-    const bIndex = subjectOrder.indexOf(
-      b.name.trim().toLowerCase()
-    );
+    const aIndex = subjectOrder.indexOf(a.name.trim().toLowerCase());
+    const bIndex = subjectOrder.indexOf(b.name.trim().toLowerCase());
 
     return (aIndex === -1 ? 999 : aIndex) -
            (bIndex === -1 ? 999 : bIndex);
   });
 
-  // Hide duplicate names without deleting database records.
   const seenNames = new Set();
 
   subjectsData = allSubjects.filter(subject => {
     const key = subject.name.trim().toLowerCase();
-
     if(seenNames.has(key)) return false;
-
     seenNames.add(key);
     return true;
   });
@@ -679,10 +797,7 @@ async function loadSubjects() {
         card.appendChild(tag);
       }
 
-      card.appendChild(
-        button(tr("open"),() => openSubject(subject))
-      );
-
+      card.appendChild(button(tr("open"),() => openSubject(subject)));
     } else {
       const tag = document.createElement("span");
       tag.className = "tag";
@@ -724,9 +839,7 @@ async function loadResources(subjectId) {
   container.textContent = "";
 
   if(error) {
-    container.appendChild(
-      empty("Unable to load materials: " + error.message)
-    );
+    container.appendChild(empty("Unable to load materials: " + error.message));
     return;
   }
 
@@ -746,16 +859,11 @@ async function loadResources(subjectId) {
 
     const description = document.createElement("p");
     description.className = "muted";
-    description.textContent =
-      resource.description || resource.resource_type;
+    description.textContent = resource.description || resource.resource_type;
 
     info.append(title,description);
 
-    card.append(
-      info,
-      button(tr("open"),() => openResource(resource))
-    );
-
+    card.append(info,button(tr("open"),() => openResource(resource)));
     container.appendChild(card);
   });
 }
@@ -803,12 +911,10 @@ async function openResource(resource) {
 
     if(error || !signedURL) {
       viewer.textContent = "";
-
       viewer.appendChild(empty(
         "Unable to open this file. " +
         (data?.error || error?.message || "Please try again.")
       ));
-
       console.error("Learning file error:",error,data);
       return;
     }
@@ -821,9 +927,7 @@ async function openResource(resource) {
 
   if(!fileURL) {
     viewer.textContent = "";
-    viewer.appendChild(
-      empty("No valid file or content is available.")
-    );
+    viewer.appendChild(empty("No valid file or content is available."));
     return;
   }
 
@@ -855,7 +959,6 @@ async function openResource(resource) {
     link.rel = "noopener noreferrer";
     link.textContent = "Open learning file";
     link.className = "btn";
-
     viewer.appendChild(link);
   }
 }
@@ -876,18 +979,14 @@ async function loadPlans() {
     .order("duration_days");
 
   if(error) {
-    container.appendChild(
-      empty("Unable to load plans: " + error.message)
-    );
+    container.appendChild(empty("Unable to load plans: " + error.message));
     return;
   }
 
   plansData = data || [];
 
   if(!plansData.length) {
-    container.appendChild(
-      empty("No subscription plans are available.")
-    );
+    container.appendChild(empty("No subscription plans are available."));
     return;
   }
 
@@ -900,10 +999,7 @@ async function loadPlans() {
 
     const price = document.createElement("p");
     const priceText = document.createElement("strong");
-
-    priceText.textContent =
-      Number(plan.price_etb).toLocaleString() + " ETB";
-
+    priceText.textContent = Number(plan.price_etb).toLocaleString() + " ETB";
     price.appendChild(priceText);
 
     const duration = document.createElement("p");
@@ -941,27 +1037,19 @@ function updatePaymentDetails() {
     heading.textContent = "Telebirr Payment Details";
 
     accountName.innerHTML = "<strong>Account name:</strong> ";
-    accountName.appendChild(
-      document.createTextNode("Berihun Kassa")
-    );
+    accountName.appendChild(document.createTextNode("Berihun Kassa"));
 
     accountNumber.innerHTML = "<strong>Phone number:</strong> ";
-    accountNumber.appendChild(
-      document.createTextNode("0921622074")
-    );
+    accountNumber.appendChild(document.createTextNode("0921622074"));
 
   } else {
     heading.textContent = "Commercial Bank of Ethiopia (CBE)";
 
     accountName.innerHTML = "<strong>Account name:</strong> ";
-    accountName.appendChild(
-      document.createTextNode("Fikremariam Kassa")
-    );
+    accountName.appendChild(document.createTextNode("Fikremariam Kassa"));
 
     accountNumber.innerHTML = "<strong>Account number:</strong> ";
-    accountNumber.appendChild(
-      document.createTextNode("1000581782137")
-    );
+    accountNumber.appendChild(document.createTextNode("1000581782137"));
   }
 
   details.append(heading,accountName,accountNumber);
@@ -981,9 +1069,7 @@ async function submitPayment(event) {
   const method = $("paymentMethod").value;
   const reference = $("paymentReference").value.trim();
 
-  const plan = plansData.find(
-    p => String(p.id) === String(planId)
-  );
+  const plan = plansData.find(p => String(p.id) === String(planId));
 
   if(!plan) {
     message("Please select a valid subscription plan.","error");
@@ -1016,10 +1102,7 @@ async function submitPayment(event) {
   submitButton.textContent = tr("submit");
 
   if(error) {
-    message(
-      "Unable to submit payment request: " + error.message,
-      "error"
-    );
+    message("Unable to submit payment request: " + error.message,"error");
     console.error("Payment request error:",error);
     return;
   }
@@ -1044,16 +1127,12 @@ async function loadPaymentHistory() {
   container.textContent = "";
 
   if(error) {
-    container.appendChild(
-      empty("Unable to load payment history: " + error.message)
-    );
+    container.appendChild(empty("Unable to load payment history: " + error.message));
     return;
   }
 
   if(!data || !data.length) {
-    container.appendChild(
-      empty("You have not submitted any payment requests.")
-    );
+    container.appendChild(empty("You have not submitted any payment requests."));
     return;
   }
 
@@ -1070,19 +1149,16 @@ async function loadPaymentHistory() {
 
     const reference = document.createElement("p");
     reference.className = "muted";
-    reference.textContent =
-      "Reference: " + request.transaction_reference;
+    reference.textContent = "Reference: " + request.transaction_reference;
 
     const date = document.createElement("p");
     date.className = "muted";
-    date.textContent =
-      new Date(request.created_at).toLocaleDateString();
+    date.textContent = new Date(request.created_at).toLocaleDateString();
 
     const status = document.createElement("span");
     status.className = "tag";
 
-    const requestStatus =
-      String(request.status || "").toLowerCase();
+    const requestStatus = String(request.status || "").toLowerCase();
 
     status.textContent =
       requestStatus === "approved" ? tr("approved") :
@@ -1123,21 +1199,29 @@ document.addEventListener("DOMContentLoaded",async()=>{
     applyLanguage();
   });
 
-  $("paymentMethod").addEventListener(
-    "change",
-    updatePaymentDetails
-  );
+  $("paymentMethod").addEventListener("change",updatePaymentDetails);
 
   $("loginTab").addEventListener("click",()=>{
     $("loginForm").classList.remove("hidden");
     $("registerForm").classList.add("hidden");
+    $("resetPasswordForm").classList.add("hidden");
     clearMessage();
   });
 
   $("registerTab").addEventListener("click",()=>{
     $("registerForm").classList.remove("hidden");
     $("loginForm").classList.add("hidden");
+    $("resetPasswordForm").classList.add("hidden");
     clearMessage();
+  });
+
+  $("forgotPasswordLink").addEventListener("click",sendPasswordReset);
+  $("resetPasswordForm").addEventListener("submit",saveNewPassword);
+
+  $("backToLogin").addEventListener("click",(event)=>{
+    event.preventDefault();
+    recoveryInProgress = false;
+    showLoginForm();
   });
 
   $("loginForm").addEventListener("submit",login);
@@ -1148,12 +1232,16 @@ document.addEventListener("DOMContentLoaded",async()=>{
   $("backMaterials").addEventListener("click",backToMaterials);
 
   if(!db) {
-    message(
-      "Supabase client not found. Check supabase.js.",
-      "error"
-    );
+    message("Supabase client not found. Check supabase.js.","error");
     return;
   }
+
+  // Listen for Supabase password recovery events.
+  db.auth.onAuthStateChange((event)=>{
+    if(event === "PASSWORD_RECOVERY") {
+      showResetForm();
+    }
+  });
 
   await restoreSession();
 });
