@@ -115,6 +115,24 @@ input:focus,select:focus{outline:2px solid #087db533}
 }
 video{width:100%;max-height:550px;background:#111;border-radius:10px}
 .content{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+.payment-details{
+  background:#eaf6fc;
+  border:1px solid #cce9f7;
+  border-radius:12px;
+  padding:18px;
+  margin:16px 0;
+  line-height:1.7
+}
+.payment-details h3{margin-top:0}
+.payment-details p{margin:7px 0}
+.payment-instruction{
+  background:#fff8e8;
+  border:1px solid #f2dfad;
+  border-radius:10px;
+  padding:14px;
+  line-height:1.7;
+  margin:15px 0
+}
 .footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 @media(max-width:600px){
@@ -204,9 +222,8 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
     <section class="card">
       <h2 class="heading">Submit Payment Reference</h2>
       <p class="muted">
-        Make your payment using the official academy payment instructions.
-        Then submit your transaction reference below. Access is granted
-        only after an administrator verifies the payment.
+        Select your subscription plan and payment method below.
+        The correct payment account details will appear automatically.
       </p>
 
       <form id="paymentForm">
@@ -221,8 +238,29 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
           <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
         </select>
 
+        <div id="paymentDetails" class="payment-details" aria-live="polite">
+          <h3>Telebirr Payment Details</h3>
+          <p><strong>Account name:</strong> Berihun Kassa</p>
+          <p><strong>Phone number:</strong> 091622074</p>
+        </div>
+
+        <div class="payment-instruction">
+          <strong>Payment instruction:</strong>
+          <p>
+            After making payment, enter your transaction reference number
+            and submit your payment request. Your subscription will be
+            activated after administrator verification.
+          </p>
+        </div>
+
         <label>Transaction reference</label>
-        <input id="paymentReference" maxlength="150" required>
+        <input
+          id="paymentReference"
+          type="text"
+          maxlength="150"
+          required
+          placeholder="Enter transaction reference"
+        >
 
         <br><br>
         <button class="btn" type="submit">Submit payment request</button>
@@ -471,8 +509,10 @@ async function loadDashboard() {
   $("logoutBtn").classList.remove("hidden");
   showSection("dashboard");
 
+  // Check subscription before displaying subject access buttons.
+  await checkSubscription();
+
   await Promise.all([
-    checkSubscription(),
     loadSubjects(),
     loadPlans(),
     loadPaymentHistory()
@@ -645,8 +685,6 @@ async function openResource(resource) {
 
   const type = (resource.resource_type || "notes").toLowerCase();
 
-  // Text notes are retrieved through the subscription-protected
-  // resources table policy.
   if(type === "notes" && resource.content) {
     viewer.textContent = "";
     const content = document.createElement("div");
@@ -658,7 +696,6 @@ async function openResource(resource) {
 
   let fileURL = null;
 
-  // Private storage files must use the Edge Function.
   if(resource.file_path) {
     const {data,error} = await db.functions.invoke(
       "get-learning-file",
@@ -683,8 +720,6 @@ async function openResource(resource) {
     fileURL = safeExternalURL(signedURL);
 
   } else if(resource.video_url) {
-    // External video links are only used after the
-    // subscription-protected resource row has been retrieved.
     fileURL = safeExternalURL(resource.video_url);
   }
 
@@ -782,6 +817,39 @@ async function loadPlans() {
   });
 }
 
+// PAYMENT ACCOUNT DETAILS
+
+function updatePaymentDetails() {
+  const method = $("paymentMethod").value;
+  const details = $("paymentDetails");
+
+  details.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.style.marginTop = "0";
+
+  const accountName = document.createElement("p");
+  const accountNumber = document.createElement("p");
+
+  if(method === "Telebirr") {
+    heading.textContent = "Telebirr Payment Details";
+    accountName.innerHTML = "<strong>Account name:</strong> ";
+    accountName.appendChild(document.createTextNode("Berihun Kassa"));
+
+    accountNumber.innerHTML = "<strong>Phone number:</strong> ";
+    accountNumber.appendChild(document.createTextNode("091622074"));
+  } else {
+    heading.textContent = "Commercial Bank of Ethiopia (CBE)";
+    accountName.innerHTML = "<strong>Account name:</strong> ";
+    accountName.appendChild(document.createTextNode("Fikremariam Kassa"));
+
+    accountNumber.innerHTML = "<strong>Account number:</strong> ";
+    accountNumber.appendChild(document.createTextNode("1000581782137"));
+  }
+
+  details.append(heading,accountName,accountNumber);
+}
+
 // PAYMENT REQUESTS
 
 async function submitPayment(event) {
@@ -833,6 +901,7 @@ async function submitPayment(event) {
   }
 
   $("paymentForm").reset();
+  updatePaymentDetails();
   message(tr("success"),"success");
   await loadPaymentHistory();
 }
@@ -916,12 +985,15 @@ document.addEventListener("DOMContentLoaded",async()=>{
   $("year").textContent = new Date().getFullYear();
 
   applyLanguage();
+  updatePaymentDetails();
 
   $("languageBtn").addEventListener("click",()=>{
     language = language === "en" ? "am" : "en";
     localStorage.setItem("afrimed-language",language);
     applyLanguage();
   });
+
+  $("paymentMethod").addEventListener("change",updatePaymentDetails);
 
   $("loginTab").addEventListener("click",()=>{
     $("loginForm").classList.remove("hidden");
