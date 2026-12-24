@@ -216,6 +216,12 @@ hr {
     <div class="stat">Active Anatomy trials<strong id="analyticsTrials">—</strong></div>
     <div class="stat">Expired subscriptions<strong id="analyticsExpired">—</strong></div>
     <div class="stat">Approved revenue<strong id="analyticsRevenue">—</strong></div>
+  </div>   <div class="analytics-chart">
+    <h3>Student Registration Growth</h3>
+    <p class="small">Monthly student registrations</p>
+    <div id="registrationChart">
+      Loading registration chart...
+    </div>
   </div>
 </section>
 
@@ -1161,8 +1167,8 @@ function renderStudents() {
 
 el("studentSearch").addEventListener("input",renderStudents);
 
-/* ADMIN ANALYTICS */
 
+/* ADMIN ANALYTICS */
 
 async function loadAnalytics() {
   const message = el("analyticsMessage");
@@ -1173,10 +1179,8 @@ async function loadAnalytics() {
     const [studentsResult, subscriptionsResult, paymentsResult] =
       await Promise.all([
         db.functions.invoke("admin-students", { body: {} }),
-
         db.from("subscriptions")
           .select("id,user_id,starts_at,expires_at,payment_request_id"),
-
         db.from("payment_requests")
           .select("id,amount_etb,status")
       ]);
@@ -1188,16 +1192,12 @@ async function loadAnalytics() {
     const studentData = studentsResult.data;
 
     if (!studentData || studentData.success === false) {
-      throw new Error(
-        studentData?.error || "Could not retrieve student records."
-      );
+      throw new Error(studentData?.error || "Could not retrieve students.");
     }
 
     const students = Array.isArray(studentData.students)
       ? studentData.students
-      : Array.isArray(studentData.data?.students)
-        ? studentData.data.students
-        : [];
+      : [];
 
     const subscriptions = subscriptionsResult.data || [];
     const payments = paymentsResult.data || [];
@@ -1222,17 +1222,13 @@ async function loadAnalytics() {
       new Date(s.expires_at) <= now
     );
 
-    // Count trials using the admin-students Edge Function.
     const activeTrials = students.filter(student => {
-      const status = String(
-        student.anatomy_trial_status || ""
-      ).trim().toLowerCase();
-
       const expiry = student.trial_expires_at
         ? new Date(student.trial_expires_at)
         : null;
 
-      return status.includes("active") &&
+      return String(student.anatomy_trial_status || "")
+        .trim().toLowerCase() === "active" &&
         expiry &&
         !Number.isNaN(expiry.getTime()) &&
         expiry > now;
@@ -1249,6 +1245,8 @@ async function loadAnalytics() {
     setText("analyticsExpired", expired.length);
     setText("analyticsRevenue", revenue.toLocaleString() + " ETB");
 
+    await loadRegistrationChart();
+
     message.textContent = "Analytics updated successfully.";
     message.classList.add("success");
 
@@ -1259,6 +1257,100 @@ async function loadAnalytics() {
   }
 }
 
+
+/* STUDENT REGISTRATION GROWTH CHART */
+
+async function loadRegistrationChart() {
+  const container = el("registrationChart");
+  container.textContent = "Loading chart...";
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "admin-students",
+      { body: {} }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success === false) {
+      throw new Error("Could not load student registrations.");
+    }
+
+    const students = Array.isArray(data.students)
+      ? data.students
+      : [];
+
+    const months = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() - i);
+
+      months.push({
+        key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+        label: date.toLocaleDateString("en", {
+          month: "short",
+          year: "numeric"
+        }),
+        count: 0
+      });
+    }
+
+    students.forEach(student => {
+      const date = new Date(student.created_at);
+      if (Number.isNaN(date.getTime())) return;
+
+      const key =
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+      const month = months.find(item => item.key === key);
+      if (month) month.count++;
+    });
+
+    const max = Math.max(1, ...months.map(m => m.count));
+
+    container.replaceChildren();
+
+    const chart = document.createElement("div");
+    chart.style.cssText =
+      "display:flex;align-items:end;gap:12px;height:210px;padding:15px 5px;border-bottom:1px solid #ddd";
+
+    months.forEach(month => {
+      const column = document.createElement("div");
+      column.style.cssText =
+        "flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0";
+
+      const number = make("strong", month.count);
+      number.style.color = "var(--navy)";
+
+      const bar = document.createElement("div");
+      bar.style.cssText =
+        `width:70%;max-width:45px;height:${Math.max(4, month.count / max * 125)}px;background:#1677c8;border-radius:6px 6px 0 0`;
+
+      bar.title = `${month.label}: ${month.count} registrations`;
+
+      const label = make("small", month.label);
+      label.style.cssText = "font-size:11px;text-align:center";
+
+      column.append(number, bar, label);
+      chart.appendChild(column);
+    });
+
+    container.appendChild(chart);
+
+    const note = make(
+      "p",
+      "Showing registrations for the last six calendar months."
+    );
+    note.className = "small";
+    container.appendChild(note);
+
+  } catch (error) {
+    container.textContent =
+      "Could not load chart: " + (error.message || "Unknown error");
+  }
+}
 
 /* START */
 
