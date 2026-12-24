@@ -7,8 +7,12 @@
 <title>Student Portal | AfriMed Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-
+<script>
+if (!window.supabase) {
+  console.error("Supabase library failed to load.");
+}
+</script>
+<script src="./supabase.js"></script>
 <style>
 :root {
   --blue:#087db5;
