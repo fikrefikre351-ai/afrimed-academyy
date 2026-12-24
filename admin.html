@@ -177,8 +177,11 @@ hr {
 
 <div class="panel">
   <h2>Welcome, Founder Admin!</h2>
-  <p>Manage subjects, learning materials, MCQs, payments, subscriptions and students.</p>
-  <p class="small">Use this dashboard only from your own trusted device. Never share your administrator password or Supabase secret/service-role key.</p>
+  <p>Manage your AfriMed Academy platform.</p>
+  <p class="small">
+    Use this dashboard only from your trusted device.
+    Never share your administrator password or Supabase secret/service-role key.
+  </p>
 
   <div class="stats">
     <div class="stat">Subjects<strong id="statSubjects">—</strong></div>
@@ -192,12 +195,29 @@ hr {
 
 <nav class="tabs" aria-label="Admin sections">
   <button class="active" data-tab="subjectsTab">Subjects</button>
+  <button data-tab="analyticsTab">Analytics</button>
   <button data-tab="resourcesTab">Learning materials</button>
   <button data-tab="mcqsTab">MCQ manager</button>
   <button data-tab="paymentsTab">Payments</button>
   <button data-tab="subscriptionsTab">Subscriptions</button>
   <button data-tab="studentsTab">Students</button>
 </nav>
+
+<section id="analyticsTab" class="tab panel">
+  <h2>AfriMed Academy Analytics</h2>
+  <p class="small">Overview of student registrations, subscriptions, trials and approved payments.</p>
+
+  <button onclick="loadAnalytics()">Refresh analytics</button>
+  <div id="analyticsMessage" class="small"></div>
+
+  <div class="stats">
+    <div class="stat">Total registered students<strong id="analyticsStudents">—</strong></div>
+    <div class="stat">Active paid subscriptions<strong id="analyticsPaid">—</strong></div>
+    <div class="stat">Active Anatomy trials<strong id="analyticsTrials">—</strong></div>
+    <div class="stat">Expired subscriptions<strong id="analyticsExpired">—</strong></div>
+    <div class="stat">Approved revenue<strong id="analyticsRevenue">—</strong></div>
+  </div>
+</section>
 
 <section id="subjectsTab" class="tab active panel">
   <h2>Subject Management</h2>
@@ -223,10 +243,7 @@ hr {
 <section id="resourcesTab" class="tab panel">
   <h2>Learning Materials</h2>
 
-  <p class="small">
-    Resources use your existing database columns.
-    Uploaded files go to the private afrimed-resources bucket.
-  </p>
+  <p class="small">Resources use your existing database columns. Uploaded files go to the private afrimed-resources bucket.</p>
 
   <form id="resourceForm">
     <input type="hidden" id="resourceId">
@@ -292,22 +309,10 @@ hr {
     <textarea id="mcqExplanation"></textarea>
 
     <div class="row">
-      <div>
-        <label>Option A</label>
-        <input id="optionA" required>
-      </div>
-      <div>
-        <label>Option B</label>
-        <input id="optionB" required>
-      </div>
-      <div>
-        <label>Option C</label>
-        <input id="optionC" required>
-      </div>
-      <div>
-        <label>Option D</label>
-        <input id="optionD" required>
-      </div>
+      <div><label>Option A</label><input id="optionA" required></div>
+      <div><label>Option B</label><input id="optionB" required></div>
+      <div><label>Option C</label><input id="optionC" required></div>
+      <div><label>Option D</label><input id="optionD" required></div>
     </div>
 
     <label>Correct option</label>
@@ -335,41 +340,26 @@ hr {
 
 <section id="paymentsTab" class="tab panel">
   <h2>Payment Management</h2>
-
   <p class="small">
-    Verify the money has actually arrived in your Telebirr or CBE account
-    before approving. Approval activates the selected subscription plan.
+    Verify that the money has actually arrived in your Telebirr or CBE account before approving.
+    Approval activates the selected subscription plan.
   </p>
-
   <button onclick="loadPayments()">Refresh payments</button>
   <div id="paymentList">Loading payment requests…</div>
 </section>
 
 <section id="subscriptionsTab" class="tab panel">
   <h2>Student Subscriptions</h2>
-
-  <p class="small">
-    Review subscription start and expiry dates.
-    Expired subscriptions must not grant access.
-  </p>
-
+  <p class="small">Review subscription start and expiry dates.</p>
   <button onclick="loadSubscriptions()">Refresh subscriptions</button>
   <div id="subscriptionList">Loading subscriptions…</div>
 </section>
 
 <section id="studentsTab" class="tab panel">
   <h2>Student Management</h2>
+  <p class="small">View registered students, subscription status and Anatomy free-trial status.</p>
 
-  <p class="small">
-    View registered students, their subscription status,
-    and their Anatomy free-trial status.
-  </p>
-
-  <input
-    id="studentSearch"
-    type="search"
-    placeholder="Search students by email..."
-  >
+  <input id="studentSearch" type="search" placeholder="Search students by email...">
 
   <button onclick="loadStudents()">Refresh students</button>
   <div id="studentList">Loading students…</div>
@@ -388,6 +378,8 @@ let subjectsCache = [];
 let resourceCache = [];
 let studentsCache = [];
 let plansCache = [];
+let analyticsLoaded = false;
+
 function el(id) {
   return document.getElementById(id);
 }
@@ -447,7 +439,6 @@ function isAdmin(user) {
 
 async function login(event) {
   event.preventDefault();
-
   showError("loginMessage","Signing in…");
 
   if(!db) {
@@ -521,6 +512,10 @@ document.querySelectorAll("[data-tab]").forEach(button => {
     document.querySelectorAll(".tab").forEach(tab =>
       tab.classList.toggle("active",tab.id===button.dataset.tab)
     );
+
+    if(button.dataset.tab==="analyticsTab") {
+      loadAnalytics();
+    }
   });
 });
 
@@ -561,9 +556,7 @@ async function loadSubjects() {
       option(select,subject.id,subject.name)
     );
 
-    if(subjectsCache.some(s=>s.id===old)) {
-      select.value = old;
-    }
+    if(subjectsCache.some(s=>s.id===old)) select.value = old;
   });
 
   el("statSubjects").textContent = subjectsCache.length;
@@ -575,13 +568,10 @@ async function loadSubjects() {
 
   subjectsCache.forEach(subject => {
     const c = card(subject.name);
-
     line(c,"Description",subject.description || "—");
     line(c,"Created",new Date(subject.created_at).toLocaleString());
-
     action(c,"Edit",()=>editSubject(subject));
     action(c,"Delete",()=>deleteSubject(subject.id),"danger");
-
     list.appendChild(c);
   });
 }
@@ -601,7 +591,6 @@ function editSubject(subject) {
 
 async function saveSubject(event) {
   event.preventDefault();
-
   const id = el("subjectId").value;
 
   const row = {
@@ -740,13 +729,7 @@ async function loadResources() {
     line(c,"Video URL",resource.video_url || "—");
 
     action(c,"Edit",()=>editResource(resource));
-
-    action(
-      c,
-      resource.published ? "Unpublish" : "Publish",
-      ()=>toggleResource(resource)
-    );
-
+    action(c,resource.published ? "Unpublish" : "Publish",()=>toggleResource(resource));
     action(c,"Delete",()=>deleteResource(resource.id),"danger");
 
     if(resource.file_path) {
@@ -767,18 +750,12 @@ function editResource(resource) {
   el("resourceVideo").value = resource.video_url || "";
   el("resourcePublished").checked = !!resource.published;
 
-  setText(
-    "existingFile",
-    resource.file_path ? "Current file: " + resource.file_path : "No uploaded file"
-  );
-
+  setText("existingFile",resource.file_path ? "Current file: " + resource.file_path : "No uploaded file");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function adminFileLink(path) {
-  const {data,error} = await db.storage
-    .from(BUCKET)
-    .createSignedUrl(path,120);
+  const {data,error} = await db.storage.from(BUCKET).createSignedUrl(path,120);
 
   if(error) {
     alert(errorText("Could not create temporary link: ",error));
@@ -840,20 +817,15 @@ async function saveMcq(event) {
     published:el("mcqPublished").checked
   };
 
-  const {data,error} = await db
-    .from("mcqs")
-    .insert(row)
-    .select("id")
-    .single();
+  const {data,error} = await db.from("mcqs")
+    .insert(row).select("id").single();
 
   if(error) {
     alert(errorText("Could not save MCQ: ",error));
     return;
   }
 
-  const values = ["A","B","C","D"].map(letter =>
-    el("option"+letter).value.trim()
-  );
+  const values = ["A","B","C","D"].map(letter => el("option"+letter).value.trim());
 
   const options = values.map((value,index)=>({
     mcq_id:data.id,
@@ -861,9 +833,7 @@ async function saveMcq(event) {
     is_correct:index===Number(el("correctOption").value)
   }));
 
-  const {error:optionError} = await db
-    .from("mcq_options")
-    .insert(options);
+  const {error:optionError} = await db.from("mcq_options").insert(options);
 
   if(optionError) {
     await db.from("mcqs").delete().eq("id",data.id);
@@ -880,8 +850,7 @@ async function loadMcqs() {
   const list = el("mcqList");
   list.textContent = "Loading…";
 
-  const {data,error} = await db
-    .from("mcqs")
+  const {data,error} = await db.from("mcqs")
     .select("id,subject_id,question,explanation,published,created_at")
     .order("created_at",{ascending:false});
 
@@ -906,12 +875,7 @@ async function loadMcqs() {
     line(c,"Published",question.published ? "Yes" : "No");
     line(c,"Explanation",question.explanation || "—");
 
-    action(
-      c,
-      question.published ? "Unpublish" : "Publish",
-      ()=>toggleMcq(question)
-    );
-
+    action(c,question.published ? "Unpublish" : "Publish",()=>toggleMcq(question));
     list.appendChild(c);
   });
 }
@@ -937,8 +901,7 @@ async function loadPayments() {
   const list = el("paymentList");
   list.textContent = "Loading…";
 
-  const {data,error} = await db
-    .from("payment_requests")
+  const {data,error} = await db.from("payment_requests")
     .select("id,user_id,plan_id,payment_method,transaction_reference,amount_etb,status,created_at,reviewed_at")
     .order("created_at",{ascending:false});
 
@@ -977,16 +940,10 @@ async function loadPayments() {
 }
 
 async function approvePayment(id) {
-  const verified = confirm(
-    "Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account? Only continue if the money is actually received."
-  );
-
+  const verified = confirm("Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account? Only continue if the money is actually received.");
   if(!verified) return;
 
-  const {data,error} = await db.rpc(
-    "approve_payment_request",
-    {request_id:id}
-  );
+  const {data,error} = await db.rpc("approve_payment_request",{request_id:id});
 
   if(error) {
     alert(errorText("Approval failed: ",error));
@@ -998,17 +955,14 @@ async function approvePayment(id) {
   await loadPayments();
   await loadSubscriptions();
   await loadStudents();
+  await loadAnalytics();
 }
 
 async function rejectPayment(id) {
   if(!confirm("Reject this payment request?")) return;
 
-  const {error} = await db
-    .from("payment_requests")
-    .update({
-      status:"rejected",
-      reviewed_at:new Date().toISOString()
-    })
+  const {error} = await db.from("payment_requests")
+    .update({status:"rejected",reviewed_at:new Date().toISOString()})
     .eq("id",id)
     .eq("status","pending");
 
@@ -1027,8 +981,7 @@ async function loadSubscriptions() {
   const list = el("subscriptionList");
   list.textContent = "Loading…";
 
-  const {data,error} = await db
-    .from("subscriptions")
+  const {data,error} = await db.from("subscriptions")
     .select("id,user_id,plan_id,starts_at,expires_at,payment_request_id,created_at")
     .order("created_at",{ascending:false});
 
@@ -1045,8 +998,7 @@ async function loadSubscriptions() {
   }
 
   data.forEach(subscription => {
-    const active =
-      new Date(subscription.expires_at)>new Date() &&
+    const active = new Date(subscription.expires_at)>new Date() &&
       new Date(subscription.starts_at)<=new Date();
 
     const c = card(active ? "Active subscription" : "Expired / not active");
@@ -1055,7 +1007,7 @@ async function loadSubscriptions() {
     line(c,"Plan ID",subscription.plan_id);
     line(c,"Starts",new Date(subscription.starts_at).toLocaleString());
     line(c,"Expires",new Date(subscription.expires_at).toLocaleString());
-    line(c,"Payment request",subscription.payment_request_id);
+    line(c,"Payment request",subscription.payment_request_id || "—");
 
     list.appendChild(c);
   });
@@ -1064,42 +1016,34 @@ async function loadSubscriptions() {
 /* ADMIN SUBSCRIPTION CONTROLS */
 
 async function loadPlans() {
-  const { data, error } = await db
-    .from("subscription_plans")
+  const {data,error} = await db.from("subscription_plans")
     .select("id,name,duration_days,price_etb,is_active")
-    .eq("is_active", true)
+    .eq("is_active",true)
     .order("price_etb");
 
-  if (error) throw error;
+  if(error) throw error;
   plansCache = data || [];
 }
 
-async function manageStudentSubscription(actionName, student, extra = {}) {
+async function manageStudentSubscription(actionName,student,extra={}) {
   const confirmed = actionName === "activate"
     ? confirm("Activate this student's selected subscription?")
     : actionName === "extend"
       ? confirm("Extend this student's subscription?")
       : confirm("Revoke all subscription records for this student?");
 
-  if (!confirmed) return;
+  if(!confirmed) return;
 
-  const { data, error } = await db.functions.invoke(
-    "admin-manage-subscription",
-    {
-      body: {
-        action: actionName,
-        user_id: student.id,
-        ...extra
-      }
-    }
-  );
+  const {data,error} = await db.functions.invoke("admin-manage-subscription",{
+    body:{action:actionName,user_id:student.id,...extra}
+  });
 
-  if (error) {
-    alert("Subscription operation failed: " + error.message);
+  if(error) {
+    alert("Subscription operation failed: "+error.message);
     return;
   }
 
-  if (!data?.success) {
+  if(!data?.success) {
     alert(data?.error || "Subscription operation failed.");
     return;
   }
@@ -1108,21 +1052,21 @@ async function manageStudentSubscription(actionName, student, extra = {}) {
 
   await loadStudents();
   await loadSubscriptions();
+  await loadAnalytics();
 }
 
 async function extendStudentSubscription(student) {
   const answer = prompt("How many days should be added?");
-
-  if (answer === null) return;
+  if(answer===null) return;
 
   const days = Number(answer);
 
-  if (!Number.isInteger(days) || days < 1 || days > 3650) {
+  if(!Number.isInteger(days) || days<1 || days>3650) {
     alert("Enter a whole number between 1 and 3650.");
     return;
   }
 
-  await manageStudentSubscription("extend", student, { days });
+  await manageStudentSubscription("extend",student,{days});
 }
 
 /* STUDENT MANAGEMENT */
@@ -1131,23 +1075,18 @@ async function loadStudents() {
   const list = el("studentList");
   list.textContent = "Loading students...";
 
- try {
+  try {
     await loadPlans();
 
-    const {data,error} = await db.functions.invoke(
-      "admin-students",
-      {body:{}}
-    );
+    const {data,error} = await db.functions.invoke("admin-students",{body:{}});
 
     if(error) {
-      list.textContent =
-        "Could not load students: " + error.message;
+      list.textContent = "Could not load students: "+error.message;
       return;
     }
 
-    if(!data || data.success === false) {
-      list.textContent =
-        data?.error || "The student function returned an unexpected response.";
+    if(!data || data.success===false) {
+      list.textContent = data?.error || "Unexpected student response.";
       return;
     }
 
@@ -1160,8 +1099,7 @@ async function loadStudents() {
     renderStudents();
 
   } catch(error) {
-    list.textContent =
-      "Student loading failed: " + (error.message || "Unknown error");
+    list.textContent = "Student loading failed: "+(error.message || "Unknown error");
   }
 }
 
@@ -1169,9 +1107,7 @@ function renderStudents() {
   const list = el("studentList");
   list.replaceChildren();
 
-  const search = el("studentSearch").value
-    .trim()
-    .toLowerCase();
+  const search = el("studentSearch").value.trim().toLowerCase();
 
   const filtered = studentsCache.filter(student =>
     String(student.email || "").toLowerCase().includes(search)
@@ -1188,75 +1124,124 @@ function renderStudents() {
     const c = card(student.email || "Student");
 
     line(c,"Student ID",student.id || "—");
-
-    line(
-      c,
-      "Registration date",
-      student.created_at
-        ? new Date(student.created_at).toLocaleString()
-        : "—"
-    );
-
-    line(
-      c,
-      "Subscription",
-      student.subscription_status || "No active subscription"
-    );
-
-    line(
-      c,
-      "Anatomy trial",
-      student.anatomy_trial_status || "No trial"
-    );
+    line(c,"Registration date",student.created_at ? new Date(student.created_at).toLocaleString() : "—");
+    line(c,"Subscription",student.subscription_status || "No active subscription");
+    line(c,"Anatomy trial",student.anatomy_trial_status || "No trial");
 
     if(student.trial_expires_at) {
-      line(
-        c,
-        "Trial expires",
-        new Date(student.trial_expires_at).toLocaleString()
-      );
+      line(c,"Trial expires",new Date(student.trial_expires_at).toLocaleString());
     }
 
     const planSelect = document.createElement("select");
-    planSelect.setAttribute("aria-label", "Subscription plan");
-
-    option(planSelect, "", "Choose subscription plan");
+    planSelect.setAttribute("aria-label","Subscription plan");
+    option(planSelect,"","Choose subscription plan");
 
     plansCache.forEach(plan => {
-      option(
-        planSelect,
-        plan.id,
-        `${plan.name} — ${plan.price_etb} ETB (${plan.duration_days} days)`
-      );
+      option(planSelect,plan.id,`${plan.name} — ${plan.price_etb} ETB (${plan.duration_days} days)`);
     });
 
-    c.appendChild(make("h3", "Subscription controls"));
+    c.appendChild(make("h3","Subscription controls"));
     c.appendChild(planSelect);
 
-    action(c, "Activate subscription", () => {
-      if (!planSelect.value) {
+    action(c,"Activate subscription",()=>{
+      if(!planSelect.value) {
         alert("Please select a subscription plan.");
         return;
       }
+      manageStudentSubscription("activate",student,{plan_id:planSelect.value});
+    },"green");
 
-      manageStudentSubscription("activate", student, {
-        plan_id: planSelect.value
-      });
-    }, "green");
+    action(c,"Extend subscription",()=>extendStudentSubscription(student));
 
-    action(c, "Extend subscription", () => {
-      extendStudentSubscription(student);
-    });
-
-    action(c, "Revoke subscription", () => {
-      manageStudentSubscription("revoke", student);
-    }, "danger");
+    action(c,"Revoke subscription",()=>manageStudentSubscription("revoke",student),"danger");
 
     list.appendChild(c);
   });
 }
 
 el("studentSearch").addEventListener("input",renderStudents);
+
+/* ADMIN ANALYTICS */
+
+async function loadAnalytics() {
+  const message = el("analyticsMessage");
+  message.textContent = "Loading analytics...";
+
+  try {
+    const [studentsResult,subscriptionsResult,paymentsResult,trialsResult] =
+      await Promise.all([
+        db.functions.invoke("admin-students",{body:{}}),
+
+        db.from("subscriptions")
+          .select("id,user_id,starts_at,expires_at,payment_request_id"),
+
+        db.from("payment_requests")
+          .select("id,amount_etb,status"),
+
+        db.from("anatomy_trials")
+          .select("user_id,starts_at,expires_at")
+      ]);
+
+    if(studentsResult.error) throw studentsResult.error;
+    if(subscriptionsResult.error) throw subscriptionsResult.error;
+    if(paymentsResult.error) throw paymentsResult.error;
+    if(trialsResult.error) throw trialsResult.error;
+
+    if(!studentsResult.data || studentsResult.data.success===false) {
+      throw new Error(studentsResult.data?.error || "Could not retrieve student records.");
+    }
+
+    const students = Array.isArray(studentsResult.data.students)
+      ? studentsResult.data.students
+      : Array.isArray(studentsResult.data.data?.students)
+        ? studentsResult.data.data.students
+        : [];
+
+    const subscriptions = subscriptionsResult.data || [];
+    const payments = paymentsResult.data || [];
+    const trials = trialsResult.data || [];
+    const now = new Date();
+
+    const approvedPayments = payments.filter(p=>p.status==="approved");
+
+    const approvedPaymentIds = new Set(
+      approvedPayments.map(p=>p.id)
+    );
+
+    const activePaid = subscriptions.filter(s =>
+      s.payment_request_id &&
+      approvedPaymentIds.has(s.payment_request_id) &&
+      new Date(s.starts_at)<=now &&
+      new Date(s.expires_at)>now
+    );
+
+    const expired = subscriptions.filter(s =>
+      new Date(s.expires_at)<=now
+    );
+
+    const activeTrials = trials.filter(t =>
+      new Date(t.starts_at)<=now &&
+      new Date(t.expires_at)>now
+    );
+
+    const revenue = approvedPayments.reduce((total,p)=>
+      total+Number(p.amount_etb || 0),0
+    );
+
+    setText("analyticsStudents",students.length);
+    setText("analyticsPaid",activePaid.length);
+    setText("analyticsTrials",activeTrials.length);
+    setText("analyticsExpired",expired.length);
+    setText("analyticsRevenue",revenue.toLocaleString()+" ETB");
+
+    message.textContent = "Analytics updated successfully.";
+    message.classList.add("success");
+
+  } catch(error) {
+    message.classList.remove("success");
+    message.textContent = "Could not load analytics: "+(error.message || "Unknown error");
+  }
+}
 
 /* START */
 
