@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075985">
 <title>Student Portal | AfriMed Academy</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 
@@ -26,7 +23,9 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--bg);color:var(--text);
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
   font-family:Fredoka,'Noto Sans Ethiopic',sans-serif;
 }
 html[lang="am"] body{font-family:'Noto Sans Ethiopic',sans-serif}
@@ -34,22 +33,32 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 header{
   background:linear-gradient(120deg,#073b65,#087db5);
-  color:white;padding:18px 5%;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap
+  color:white;
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
 }
 header h1{margin:0;font-size:25px}
 header p{margin:4px 0 0;font-size:13px}
 .top-actions{display:flex;gap:10px}
 .top-button{
-  border:1px solid #ffffff88;color:white;
-  background:#ffffff18;border-radius:9px;padding:9px 13px
+  border:1px solid #ffffff88;
+  color:white;
+  background:#ffffff18;
+  border-radius:9px;
+  padding:9px 13px;
 }
 .container{width:min(1100px,94%);margin:28px auto 55px}
 .card{
-  background:white;border:1px solid var(--border);
-  border-radius:16px;padding:23px;margin-bottom:20px;
-  box-shadow:0 8px 28px #073b650b
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:23px;
+  margin-bottom:20px;
+  box-shadow:0 8px 28px #073b650b;
 }
 .auth-card{max-width:510px;margin:40px auto}
 h2,h3{color:var(--dark)}
@@ -57,13 +66,21 @@ h2,h3{color:var(--dark)}
 .muted{color:var(--muted);line-height:1.6}
 label{display:block;margin:14px 0 7px;font-weight:500}
 input,select{
-  width:100%;padding:12px;border:1px solid var(--border);
-  border-radius:9px;background:white;color:var(--text)
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:white;
+  color:var(--text);
 }
 input:focus,select:focus{outline:2px solid #087db533}
 .btn{
-  border:0;border-radius:9px;padding:11px 17px;
-  background:var(--blue);color:white;font-weight:600
+  border:0;
+  border-radius:9px;
+  padding:11px 17px;
+  background:var(--blue);
+  color:white;
+  font-weight:600;
 }
 .btn:hover{filter:brightness(.94)}
 .btn:disabled{opacity:.6;cursor:not-allowed}
@@ -74,58 +91,109 @@ input:focus,select:focus{outline:2px solid #087db533}
 .tabs button{flex:1}
 .welcome{
   background:linear-gradient(120deg,#e6f5fc,#f4fbff);
-  border:1px solid #cce9f7;border-radius:15px;
-  padding:22px;margin-bottom:20px
+  border:1px solid #cce9f7;
+  border-radius:15px;
+  padding:22px;
+  margin-bottom:20px;
 }
 .welcome h2{margin:0 0 8px}
 .status{
-  display:inline-block;padding:6px 12px;border-radius:20px;
-  background:#e7f7ef;color:var(--green);font-size:13px
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:20px;
+  background:#e7f7ef;
+  color:var(--green);
+  font-size:13px;
 }
 .status.inactive{background:#fff2e5;color:#a65a12}
 .grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:15px
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
 }
 .item{
-  border:1px solid var(--border);border-radius:13px;
-  padding:18px;background:white;text-align:left
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:18px;
+  background:white;
+  text-align:left;
 }
 .item h3{margin:0 0 8px}
 .item:hover{border-color:var(--blue);background:#f8fcff}
 .tag{
-  display:inline-block;padding:5px 10px;border-radius:20px;
-  background:var(--light);color:var(--dark);font-size:12px;
-  margin:5px 0
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:var(--light);
+  color:var(--dark);
+  font-size:12px;
+  margin:5px 0;
 }
 .message{
-  padding:13px;border-radius:9px;margin-bottom:15px;
-  background:var(--light);color:var(--dark)
+  padding:13px;
+  border-radius:9px;
+  margin-bottom:15px;
+  background:var(--light);
+  color:var(--dark);
 }
 .message.error{background:#fff0ef;color:var(--red)}
 .message.success{background:#e8f7ef;color:var(--green)}
 .resource{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;flex-wrap:wrap;border:1px solid var(--border);
-  border-radius:12px;padding:15px;margin:10px 0
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  margin:10px 0;
 }
 .viewer{
-  width:100%;height:650px;border:1px solid var(--border);
-  border-radius:10px
+  width:100%;
+  height:650px;
+  border:1px solid var(--border);
+  border-radius:10px;
 }
-video{width:100%;max-height:550px;background:#111;border-radius:10px}
-.content{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+video{
+  width:100%;
+  max-height:550px;
+  background:#111;
+  border-radius:10px;
+}
+.content{
+  white-space:pre-wrap;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
 .payment-details{
-  background:#eaf6fc;border:1px solid #cce9f7;
-  border-radius:12px;padding:18px;margin:16px 0;line-height:1.7
+  background:#eaf6fc;
+  border:1px solid #cce9f7;
+  border-radius:12px;
+  padding:18px;
+  margin:16px 0;
+  line-height:1.7;
 }
 .payment-details h3{margin-top:0}
 .payment-instruction{
-  background:#fff8e8;border:1px solid #f2dfad;
-  border-radius:10px;padding:14px;line-height:1.7;margin:15px 0
+  background:#fff8e8;
+  border:1px solid #f2dfad;
+  border-radius:10px;
+  padding:14px;
+  line-height:1.7;
+  margin:15px 0;
 }
-.footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-.text-link{color:var(--blue);font-weight:600;text-decoration:none}
+.footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:13px;
+}
+.text-link{
+  color:var(--blue);
+  font-weight:600;
+  text-decoration:none;
+}
 .text-link:hover{text-decoration:underline}
 .category-card{min-height:130px}
 .category-icon{font-size:30px;display:block;margin-bottom:10px}
@@ -148,12 +216,13 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
     <p>Medical Education for Everyone</p>
   </div>
   <div class="top-actions">
-    <button class="top-button" id="languageBtn">አማርኛ</button>
-    <button class="top-button hidden" id="logoutBtn">Logout</button>
+    <button class="top-button" id="languageBtn" type="button">አማርኛ</button>
+    <button class="top-button hidden" id="logoutBtn" type="button">Logout</button>
   </div>
 </header>
 
 <main class="container">
+
   <div id="messages" aria-live="polite"></div>
 
   <section id="authSection" class="card auth-card">
@@ -161,38 +230,36 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
     <p class="muted" id="authDescription">Sign in or create your student account.</p>
 
     <div class="tabs" id="authTabs">
-      <button class="btn" id="loginTab">Login</button>
-      <button class="btn secondary" id="registerTab">Register</button>
+      <button class="btn" id="loginTab" type="button">Login</button>
+      <button class="btn secondary" id="registerTab" type="button">Register</button>
     </div>
 
-  <form id="loginForm">
-  <label>Email</label>
-  <input id="loginEmail" type="email" required autocomplete="email">
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" required autocomplete="email">
 
-  <label>Password</label>
-  <input id="loginPassword" type="password" required autocomplete="current-password">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password">
 
-  <br><br>
-  <button class="btn full" type="submit">Login</button>
+      <br><br>
+      <button class="btn full" type="submit">Login</button>
 
-  <p style="text-align:center;margin-top:15px">
-    <a href="#" id="forgotPasswordLink" class="text-link">
-      Forgot Password?
-    </a>
-  </p>
-</form>
+      <p style="text-align:center;margin-top:15px">
+        <a href="#" id="forgotPasswordLink" class="text-link">Forgot Password?</a>
+      </p>
+    </form>
 
     <form id="registerForm" class="hidden">
-      <label>Full name</label>
+      <label for="regName">Full name</label>
       <input id="regName" required autocomplete="name">
 
-      <label>Email</label>
+      <label for="regEmail">Email</label>
       <input id="regEmail" type="email" required autocomplete="email">
 
-      <label>Phone number</label>
+      <label for="regPhone">Phone number</label>
       <input id="regPhone" type="tel">
 
-      <label>Password</label>
+      <label for="regPassword">Password</label>
       <input id="regPassword" type="password" minlength="6" required autocomplete="new-password">
 
       <br><br>
@@ -203,10 +270,10 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
       <h3>Reset Your Password</h3>
       <p class="muted">Enter and confirm your new password.</p>
 
-      <label>New Password</label>
+      <label for="newPassword">New Password</label>
       <input id="newPassword" type="password" minlength="6" required autocomplete="new-password">
 
-      <label>Confirm New Password</label>
+      <label for="confirmPassword">Confirm New Password</label>
       <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
 
       <br><br>
@@ -219,6 +286,7 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
   </section>
 
   <section id="dashboard" class="hidden">
+
     <div class="welcome">
       <h2>Hello, <span id="studentName">Student</span>!</h2>
       <p class="muted">Welcome to your medical learning dashboard.</p>
@@ -243,12 +311,12 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
       <p class="muted">Select your subscription plan and payment method below.</p>
 
       <form id="paymentForm">
-        <label>Subscription plan</label>
+        <label for="planSelect">Subscription plan</label>
         <select id="planSelect" required>
           <option value="">Loading plans...</option>
         </select>
 
-        <label>Payment method</label>
+        <label for="paymentMethod">Payment method</label>
         <select id="paymentMethod" required>
           <option value="Telebirr">Telebirr</option>
           <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
@@ -265,7 +333,7 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
           </p>
         </div>
 
-        <label>Transaction reference</label>
+        <label for="paymentReference">Transaction reference</label>
         <input id="paymentReference" type="text" maxlength="150" required placeholder="Enter transaction reference">
 
         <br><br>
@@ -277,17 +345,18 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
       <h2 class="heading">My Payment Requests</h2>
       <div id="paymentHistory">Loading...</div>
     </section>
+
   </section>
 
-  <!-- SUBJECT LEARNING CENTER -->
   <section id="materialsSection" class="hidden">
-    <button class="btn secondary back-button" id="backDashboard">← Dashboard</button>
+    <button class="btn secondary back-button" id="backDashboard" type="button">← Dashboard</button>
 
     <div class="card">
       <h2 id="subjectTitle" class="heading"></h2>
       <p id="subjectDescription" class="muted"></p>
 
       <div id="learningCategories" class="grid">
+
         <button class="item category-card" type="button" data-type="notes">
           <span class="category-icon">📖</span>
           <h3>Notes</h3>
@@ -311,24 +380,25 @@ video{width:100%;max-height:550px;background:#111;border-radius:10px}
           <h3>Video Lessons</h3>
           <p class="muted">Watch video lessons.</p>
         </button>
+
       </div>
 
       <div id="materialsList" class="hidden">
-        <button class="btn secondary back-button" id="backToCategories">← Learning Categories</button>
+        <button class="btn secondary back-button" id="backToCategories" type="button">← Learning Categories</button>
         <h3 id="categoryTitle"></h3>
         <div id="resourceItems"></div>
       </div>
     </div>
   </section>
 
-  <!-- RESOURCE VIEWER -->
   <section id="resourceSection" class="hidden">
-    <button class="btn secondary back-button" id="backMaterials">← Back to materials</button>
+    <button class="btn secondary back-button" id="backMaterials" type="button">← Back to materials</button>
     <div class="card">
       <h2 id="resourceTitle" class="heading"></h2>
       <div id="resourceViewer"></div>
     </div>
   </section>
+
 </main>
 
 <footer class="footer">
@@ -480,7 +550,7 @@ function canAccessSubject(subject){
     activeAnatomyTrial;
 }
 
-// AUTHENTICATION
+/* AUTHENTICATION */
 
 function showLoginForm(){
   showSection("authSection");
@@ -506,7 +576,13 @@ function showResetForm(){
 async function sendPasswordReset(event){
   event.preventDefault();
 
+  if(!db){
+    message("Supabase client not found. Check supabase.js.","error");
+    return;
+  }
+
   const email = $("loginEmail").value.trim();
+
   if(!email){
     message("Enter your email address in the login email field first.","error");
     $("loginEmail").focus();
@@ -517,19 +593,22 @@ async function sendPasswordReset(event){
   link.textContent = "Sending...";
   link.style.pointerEvents = "none";
 
-  const {error} = await db.auth.resetPasswordForEmail(email,{
-    redirectTo:"https://fikrefikre351-ai.github.io/afrimed-academyy/student.html"
-  });
+  try{
+    const {error} = await db.auth.resetPasswordForEmail(email,{
+      redirectTo:"https://fikrefikre351-ai.github.io/afrimed-academyy/student.html"
+    });
 
-  link.textContent = "Forgot Password?";
-  link.style.pointerEvents = "";
+    if(error) throw error;
 
-  if(error){
+    message("Password reset email sent. Check your inbox and Spam folder.","success");
+
+  }catch(error){
     message("Password reset failed: " + error.message,"error");
-    return;
-  }
 
-  message("Password reset email sent. Check your inbox and Spam folder.","success");
+  }finally{
+    link.textContent = "Forgot Password?";
+    link.style.pointerEvents = "";
+  }
 }
 
 async function saveNewPassword(event){
@@ -552,121 +631,142 @@ async function saveNewPassword(event){
   saveButton.disabled = true;
   saveButton.textContent = "Saving...";
 
-  const {error} = await db.auth.updateUser({password});
+  try{
+    const {error} = await db.auth.updateUser({password});
 
-  saveButton.disabled = false;
-  saveButton.textContent = "Save New Password";
+    if(error) throw error;
 
-  if(error){
+    $("resetPasswordForm").reset();
+    recoveryInProgress = false;
+    await db.auth.signOut();
+    currentUser = null;
+
+    showLoginForm();
+    message("Password changed successfully! Please log in with your new password.","success");
+
+  }catch(error){
     message("Unable to update password: " + error.message,"error");
-    return;
+
+  }finally{
+    saveButton.disabled = false;
+    saveButton.textContent = "Save New Password";
   }
-
-  $("resetPasswordForm").reset();
-  recoveryInProgress = false;
-  await db.auth.signOut();
-  currentUser = null;
-
-  showLoginForm();
-  message("Password changed successfully! Please log in with your new password.","success");
 }
 
 async function login(event){
   event.preventDefault();
-  clearMessage();
 
-  const {data,error} = await db.auth.signInWithPassword({
-    email:$("loginEmail").value.trim(),
-    password:$("loginPassword").value
-  });
-
-  if(error){
-    message("Login failed: " + error.message,"error");
+  if(!db){
+    message("Supabase client not found. Check supabase.js.","error");
     return;
   }
 
-  currentUser = data.user;
-  await loadDashboard();
+  clearMessage();
+
+  try{
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$("loginEmail").value.trim(),
+      password:$("loginPassword").value
+    });
+
+    if(error) throw error;
+
+    currentUser = data.user;
+    await loadDashboard();
+
+  }catch(error){
+    message("Login failed: " + error.message,"error");
+  }
 }
 
 async function register(event){
   event.preventDefault();
-  clearMessage();
 
-  const {data,error} = await db.auth.signUp({
-    email:$("regEmail").value.trim(),
-    password:$("regPassword").value,
-    options:{
-      data:{
-        full_name:$("regName").value.trim(),
-        phone:$("regPhone").value.trim()
-      },
-      emailRedirectTo:"https://fikrefikre351-ai.github.io/afrimed-academyy/student.html"
-    }
-  });
-
-  if(error){
-    message("Registration failed: " + error.message,"error");
+  if(!db){
+    message("Supabase client not found. Check supabase.js.","error");
     return;
   }
 
-  $("registerForm").reset();
+  clearMessage();
 
-  if(data.session){
-    currentUser = data.user;
-    await loadDashboard();
-    message("Account created successfully.","success");
-  }else{
-    showLoginForm();
-    message("Account created. Check your email to confirm your account, then log in.","success");
+  try{
+    const {data,error} = await db.auth.signUp({
+      email:$("regEmail").value.trim(),
+      password:$("regPassword").value,
+      options:{
+        data:{
+          full_name:$("regName").value.trim(),
+          phone:$("regPhone").value.trim()
+        },
+        emailRedirectTo:"https://fikrefikre351-ai.github.io/afrimed-academyy/student.html"
+      }
+    });
+
+    if(error) throw error;
+
+    $("registerForm").reset();
+
+    if(data.session){
+      currentUser = data.user;
+      await loadDashboard();
+      message("Account created successfully.","success");
+    }else{
+      showLoginForm();
+      message("Account created. Check your email to confirm your account, then log in.","success");
+    }
+
+  }catch(error){
+    message("Registration failed: " + error.message,"error");
   }
 }
 
 async function logout(){
-  const {error} = await db.auth.signOut();
+  try{
+    const {error} = await db.auth.signOut();
 
-  if(error){
+    if(error) throw error;
+
+    currentUser = null;
+    activeSubscription = false;
+    activeAnatomyTrial = false;
+    anatomyTrialExpiry = null;
+    currentSubject = null;
+    currentResources = [];
+    currentResourceType = null;
+
+    $("logoutBtn").classList.add("hidden");
+    showLoginForm();
+    message("You have logged out.","success");
+
+  }catch(error){
     message(error.message,"error");
-    return;
   }
-
-  currentUser = null;
-  activeSubscription = false;
-  activeAnatomyTrial = false;
-  anatomyTrialExpiry = null;
-  currentSubject = null;
-  currentResources = [];
-  currentResourceType = null;
-
-  $("logoutBtn").classList.add("hidden");
-  showLoginForm();
-  message("You have logged out.","success");
 }
 
 async function restoreSession(){
-  const {data,error} = await db.auth.getSession();
+  try{
+    const {data,error} = await db.auth.getSession();
 
-  if(error){
-    message(error.message,"error");
-    return;
-  }
+    if(error) throw error;
 
-  const recoveryHash = window.location.hash.includes("type=recovery");
+    if(window.location.hash.includes("type=recovery") || recoveryInProgress){
+      showResetForm();
+      return;
+    }
 
-  if(recoveryHash || recoveryInProgress){
-    showResetForm();
-    return;
-  }
+    if(data.session){
+      currentUser = data.session.user;
+      await loadDashboard();
+    }else{
+      showLoginForm();
+    }
 
-  if(data.session){
-    currentUser = data.session.user;
-    await loadDashboard();
-  }else{
-    showLoginForm();
+  }catch(error){
+    message("Unable to restore session: " + error.message,"error");
   }
 }
 
-// DASHBOARD
+/* DASHBOARD */
 
 async function loadDashboard(){
   if(!currentUser) return;
@@ -688,7 +788,7 @@ async function loadDashboard(){
   ]);
 }
 
-// SUBSCRIPTION AND TRIAL
+/* SUBSCRIPTION AND TRIAL */
 
 async function checkSubscription(){
   activeSubscription = false;
@@ -702,124 +802,141 @@ async function checkSubscription(){
 
   const now = new Date().toISOString();
 
-  const [subscriptionResult,trialResult] = await Promise.all([
-    db.from("subscriptions")
-      .select("starts_at,expires_at")
-      .eq("user_id",currentUser.id)
-      .lte("starts_at",now)
-      .gt("expires_at",now)
-      .order("expires_at",{ascending:false})
-      .limit(1),
+  try{
+    const [subscriptionResult,trialResult] = await Promise.all([
+      db.from("subscriptions")
+        .select("starts_at,expires_at")
+        .eq("user_id",currentUser.id)
+        .lte("starts_at",now)
+        .gt("expires_at",now)
+        .order("expires_at",{ascending:false})
+        .limit(1),
 
-    db.from("anatomy_trials")
-      .select("starts_at,expires_at")
-      .eq("user_id",currentUser.id)
-      .lte("starts_at",now)
-      .gt("expires_at",now)
-      .limit(1)
-  ]);
+      db.from("anatomy_trials")
+        .select("starts_at,expires_at")
+        .eq("user_id",currentUser.id)
+        .lte("starts_at",now)
+        .gt("expires_at",now)
+        .limit(1)
+    ]);
 
-  if(subscriptionResult.error || trialResult.error){
+    if(subscriptionResult.error) throw subscriptionResult.error;
+    if(trialResult.error) throw trialResult.error;
+
+    activeSubscription = !!subscriptionResult.data?.length;
+    activeAnatomyTrial = !!trialResult.data?.length;
+
+    if(activeSubscription){
+      status.textContent = tr("active");
+      status.classList.remove("inactive");
+      $("subscriptionExpiry").textContent =
+        "Subscription expires: " +
+        new Date(subscriptionResult.data[0].expires_at).toLocaleDateString();
+
+    }else if(activeAnatomyTrial){
+      anatomyTrialExpiry = trialResult.data[0].expires_at;
+      status.textContent = "Free Anatomy Trial";
+      status.classList.remove("inactive");
+      $("subscriptionExpiry").textContent =
+        "Anatomy trial expires: " +
+        new Date(anatomyTrialExpiry).toLocaleDateString();
+
+    }else{
+      status.textContent = tr("inactive");
+    }
+
+  }catch(error){
     status.textContent = "Unable to verify access";
-    console.error("Access check error:",subscriptionResult.error,trialResult.error);
-    return;
-  }
-
-  activeSubscription = !!subscriptionResult.data?.length;
-  activeAnatomyTrial = !!trialResult.data?.length;
-
-  if(activeSubscription){
-    status.textContent = tr("active");
-    status.classList.remove("inactive");
-    $("subscriptionExpiry").textContent =
-      "Subscription expires: " +
-      new Date(subscriptionResult.data[0].expires_at).toLocaleDateString();
-  }else if(activeAnatomyTrial){
-    anatomyTrialExpiry = trialResult.data[0].expires_at;
-    status.textContent = "Free Anatomy Trial";
-    status.classList.remove("inactive");
-    $("subscriptionExpiry").textContent =
-      "Anatomy trial expires: " +
-      new Date(anatomyTrialExpiry).toLocaleDateString();
-  }else{
-    status.textContent = tr("inactive");
-    status.classList.add("inactive");
+    console.error("Access check error:",error);
+    message("Unable to verify subscription: " + error.message,"error");
   }
 }
 
-// SUBJECTS
+/* SUBJECTS */
 
 async function loadSubjects(){
   const container = $("subjects");
   container.textContent = tr("loading");
 
-  const {data,error} = await db
-    .from("subjects")
-    .select("id,name,description");
+  try{
+    const {data,error} = await db
+      .from("subjects")
+      .select("id,name,description");
 
-  container.textContent = "";
+    if(error) throw error;
 
-  if(error){
-    container.appendChild(empty("Unable to load subjects: " + error.message));
-    return;
-  }
+    container.textContent = "";
 
-  const allSubjects = data || [];
+    const allSubjects = data || [];
 
-  allSubjects.sort((a,b)=>{
-    const ai = subjectOrder.indexOf(a.name.trim().toLowerCase());
-    const bi = subjectOrder.indexOf(b.name.trim().toLowerCase());
-    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-  });
+    allSubjects.sort((a,b)=>{
+      const ai = subjectOrder.indexOf(a.name.trim().toLowerCase());
+      const bi = subjectOrder.indexOf(b.name.trim().toLowerCase());
 
-  const seen = new Set();
-  subjectsData = allSubjects.filter(subject=>{
-    const key = subject.name.trim().toLowerCase();
-    if(seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
 
-  if(!subjectsData.length){
-    container.appendChild(empty(tr("noSubjects")));
-    return;
-  }
+    const seen = new Set();
 
-  subjectsData.forEach(subject=>{
-    const card = document.createElement("article");
-    card.className = "item";
+    subjectsData = allSubjects.filter(subject=>{
+      const key = subject.name.trim().toLowerCase();
 
-    const title = document.createElement("h3");
-    title.textContent = subject.name;
+      if(seen.has(key)) return false;
 
-    const description = document.createElement("p");
-    description.className = "muted";
-    description.textContent = subject.description || "";
+      seen.add(key);
+      return true;
+    });
 
-    card.append(title,description);
+    if(!subjectsData.length){
+      container.appendChild(empty(tr("noSubjects")));
+      return;
+    }
 
-    if(canAccessSubject(subject)){
-      if(subject.name.trim().toLowerCase() === "anatomy" &&
-         !activeSubscription && activeAnatomyTrial){
+    subjectsData.forEach(subject=>{
+      const card = document.createElement("article");
+      card.className = "item";
+
+      const title = document.createElement("h3");
+      title.textContent = subject.name;
+
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = subject.description || "";
+
+      card.append(title,description);
+
+      if(canAccessSubject(subject)){
+
+        if(
+          subject.name.trim().toLowerCase() === "anatomy" &&
+          !activeSubscription &&
+          activeAnatomyTrial
+        ){
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "7-day free trial";
+          card.appendChild(tag);
+        }
+
+        card.appendChild(button(tr("open"),()=>openSubject(subject)));
+
+      }else{
         const tag = document.createElement("span");
         tag.className = "tag";
-        tag.textContent = "7-day free trial";
+        tag.textContent = "Subscription required";
         card.appendChild(tag);
       }
 
-      card.appendChild(button(tr("open"),()=>openSubject(subject)));
-    }else{
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = "Subscription required";
-      card.appendChild(tag);
-    }
+      container.appendChild(card);
+    });
 
-    container.appendChild(card);
-  });
+  }catch(error){
+    container.textContent = "";
+    container.appendChild(empty("Unable to load subjects: " + error.message));
+  }
 }
 
-// SUBJECT LEARNING CENTER
+/* SUBJECT LEARNING CENTER */
 
 async function openSubject(subject){
   if(!canAccessSubject(subject)){
@@ -885,50 +1002,56 @@ async function loadResources(subjectId,type){
   const container = $("resourceItems");
   container.textContent = tr("loading");
 
-  const {data,error} = await db
-    .from("resources")
-    .select("id,subject_id,title,description,resource_type,file_path,video_url,content,published,created_at")
-    .eq("subject_id",subjectId)
-    .eq("published",true)
-    .eq("resource_type",type)
-    .order("created_at",{ascending:true});
+  try{
+    const {data,error} = await db
+      .from("resources")
+      .select("id,subject_id,title,description,resource_type,file_path,video_url,content,published,created_at")
+      .eq("subject_id",subjectId)
+      .eq("published",true)
+      .eq("resource_type",type)
+      .order("created_at",{ascending:true});
 
-  container.textContent = "";
+    if(error) throw error;
 
-  if(error){
+    container.textContent = "";
+    currentResources = data || [];
+
+    if(!currentResources.length){
+      container.appendChild(empty("No " + type + " materials available for this subject yet."));
+      return;
+    }
+
+    currentResources.forEach(resource=>{
+      const card = document.createElement("div");
+      card.className = "resource";
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("h3");
+      title.textContent = resource.title;
+
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = resource.description || resource.resource_type;
+
+      info.append(title,description);
+
+      card.append(
+        info,
+        button(tr("open"),()=>openResource(resource))
+      );
+
+      container.appendChild(card);
+    });
+
+  }catch(error){
+    container.textContent = "";
     container.appendChild(empty("Unable to load materials: " + error.message));
     console.error("Resource loading error:",error);
-    return;
   }
-
-  currentResources = data || [];
-
-  if(!currentResources.length){
-    container.appendChild(empty("No " + type + " materials available for this subject yet."));
-    return;
-  }
-
-  currentResources.forEach(resource=>{
-    const card = document.createElement("div");
-    card.className = "resource";
-
-    const info = document.createElement("div");
-
-    const title = document.createElement("h3");
-    title.textContent = resource.title;
-
-    const description = document.createElement("p");
-    description.className = "muted";
-    description.textContent = resource.description || resource.resource_type;
-
-    info.append(title,description);
-    card.append(info,button(tr("open"),()=>openResource(resource)));
-
-    container.appendChild(card);
-  });
 }
 
-// SECURE RESOURCE VIEWER
+/* SECURE RESOURCE VIEWER */
 
 async function openResource(resource){
   if(!currentSubject || !canAccessSubject(currentSubject)){
@@ -958,83 +1081,75 @@ async function openResource(resource){
 
   let fileURL = null;
 
-if (resource.file_path) {
-  const { data, error } = await db.functions.invoke(
-    "get-learning-file",
-    { body: { resource_id: resource.id } }
-  );
+  try{
+    if(resource.file_path){
 
-  if (error) {
-    console.error("PDF FUNCTION ERROR:", error);
-    alert("PDF Error: " + error.message);
-    return;
-  }
+      const {data,error} = await db.functions.invoke(
+        "get-learning-file",
+        {body:{resource_id:resource.id}}
+      );
 
-  if (!data || !data.url) {
-    console.error("PDF RESPONSE:", data);
-    alert("PDF link was not returned.");
-    return;
-  }
+      if(error) throw error;
 
-  fileURL = data.url;
-}
+      if(!data || !data.url){
+        throw new Error(data?.error || "PDF link was not returned.");
+      }
 
-    const signedURL = data?.url || data?.signedUrl || data?.signed_url;
+      fileURL = safeExternalURL(data.url);
 
-    if(error || !signedURL){
-      viewer.textContent = "";
-      viewer.appendChild(empty(
-        "Unable to open this file. " +
-        (data?.error || error?.message || "Please try again.")
-      ));
-      console.error("Learning file error:",error,data);
-      return;
+    }else if(resource.video_url){
+
+      fileURL = safeExternalURL(resource.video_url);
     }
 
-    fileURL = safeExternalURL(signedURL);
-  }else if(resource.video_url){
-    fileURL = safeExternalURL(resource.video_url);
-  }
+    if(!fileURL){
+      throw new Error("No valid file or content is available.");
+    }
 
-  if(!fileURL){
     viewer.textContent = "";
-    viewer.appendChild(empty("No valid file or content is available."));
-    return;
-  }
 
-  viewer.textContent = "";
+    if(type === "pdf"){
 
-  if(type === "pdf"){
-    const frame = document.createElement("iframe");
-    frame.className = "viewer";
-    frame.title = resource.title;
-    frame.src = fileURL;
-    frame.loading = "lazy";
-    viewer.appendChild(frame);
+      const frame = document.createElement("iframe");
+      frame.className = "viewer";
+      frame.title = resource.title;
+      frame.src = fileURL;
+      frame.loading = "lazy";
 
-  }else if(type === "video"){
-    const video = document.createElement("video");
-    video.controls = true;
-    video.preload = "metadata";
+      viewer.appendChild(frame);
 
-    const source = document.createElement("source");
-    source.src = fileURL;
+    }else if(type === "video"){
 
-    video.appendChild(source);
-    viewer.appendChild(video);
+      const video = document.createElement("video");
+      video.controls = true;
+      video.preload = "metadata";
 
-  }else{
-    const link = document.createElement("a");
-    link.href = fileURL;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Open learning file";
-    link.className = "btn";
-    viewer.appendChild(link);
+      const source = document.createElement("source");
+      source.src = fileURL;
+
+      video.appendChild(source);
+      viewer.appendChild(video);
+
+    }else{
+
+      const link = document.createElement("a");
+      link.href = fileURL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open learning file";
+      link.className = "btn";
+
+      viewer.appendChild(link);
+    }
+
+  }catch(error){
+    console.error("Learning file error:",error);
+    viewer.textContent = "";
+    viewer.appendChild(empty("Unable to open this file: " + error.message));
   }
 }
 
-// SUBSCRIPTION PLANS
+/* SUBSCRIPTION PLANS */
 
 async function loadPlans(){
   const container = $("plans");
@@ -1043,57 +1158,64 @@ async function loadPlans(){
   container.textContent = "";
   select.innerHTML = '<option value="">Select a plan</option>';
 
-  const {data,error} = await db
-    .from("subscription_plans")
-    .select("id,name,duration_days,price_etb,is_active")
-    .eq("is_active",true)
-    .order("duration_days");
+  try{
+    const {data,error} = await db
+      .from("subscription_plans")
+      .select("id,name,duration_days,price_etb,is_active")
+      .eq("is_active",true)
+      .order("duration_days");
 
-  if(error){
+    if(error) throw error;
+
+    plansData = data || [];
+
+    if(!plansData.length){
+      container.appendChild(empty("No subscription plans are available."));
+      return;
+    }
+
+    plansData.forEach(plan=>{
+      const card = document.createElement("article");
+      card.className = "item";
+
+      const title = document.createElement("h3");
+      title.textContent = plan.name;
+
+      const price = document.createElement("p");
+      const strong = document.createElement("strong");
+
+      strong.textContent =
+        Number(plan.price_etb).toLocaleString() + " ETB";
+
+      price.appendChild(strong);
+
+      const duration = document.createElement("p");
+      duration.className = "muted";
+      duration.textContent = plan.duration_days + " days";
+
+      card.append(title,price,duration);
+      container.appendChild(card);
+
+      const option = document.createElement("option");
+      option.value = plan.id;
+      option.textContent =
+        plan.name + " — " +
+        Number(plan.price_etb).toLocaleString() + " ETB";
+
+      select.appendChild(option);
+    });
+
+  }catch(error){
     container.appendChild(empty("Unable to load plans: " + error.message));
-    return;
   }
-
-  plansData = data || [];
-
-  if(!plansData.length){
-    container.appendChild(empty("No subscription plans are available."));
-    return;
-  }
-
-  plansData.forEach(plan=>{
-    const card = document.createElement("article");
-    card.className = "item";
-
-    const title = document.createElement("h3");
-    title.textContent = plan.name;
-
-    const price = document.createElement("p");
-    const strong = document.createElement("strong");
-    strong.textContent = Number(plan.price_etb).toLocaleString() + " ETB";
-    price.appendChild(strong);
-
-    const duration = document.createElement("p");
-    duration.className = "muted";
-    duration.textContent = plan.duration_days + " days";
-
-    card.append(title,price,duration);
-    container.appendChild(card);
-
-    const option = document.createElement("option");
-    option.value = plan.id;
-    option.textContent = plan.name + " — " +
-      Number(plan.price_etb).toLocaleString() + " ETB";
-
-    select.appendChild(option);
-  });
 }
 
-// PAYMENT DETAILS
+/* PAYMENT DETAILS */
 
 function updatePaymentDetails(){
   const method = $("paymentMethod").value;
   const details = $("paymentDetails");
+
   details.replaceChildren();
 
   const heading = document.createElement("h3");
@@ -1106,6 +1228,7 @@ function updatePaymentDetails(){
     heading.textContent = "Telebirr Payment Details";
     accountName.textContent = "Account name: Berihun Kassa";
     accountNumber.textContent = "Phone number: 0921622074";
+
   }else{
     heading.textContent = "Commercial Bank of Ethiopia (CBE)";
     accountName.textContent = "Account name: Fikremariam Kassa";
@@ -1115,7 +1238,7 @@ function updatePaymentDetails(){
   details.append(heading,accountName,accountNumber);
 }
 
-// PAYMENT SUBMISSION
+/* PAYMENT SUBMISSION */
 
 async function submitPayment(event){
   event.preventDefault();
@@ -1129,7 +1252,9 @@ async function submitPayment(event){
   const method = $("paymentMethod").value;
   const reference = $("paymentReference").value.trim();
 
-  const plan = plansData.find(p=>String(p.id) === String(planId));
+  const plan = plansData.find(
+    p => String(p.id) === String(planId)
+  );
 
   if(!plan){
     message("Please select a valid subscription plan.","error");
@@ -1142,90 +1267,101 @@ async function submitPayment(event){
   }
 
   const submitButton = $("paymentForm").querySelector("button[type=submit]");
+
   submitButton.disabled = true;
   submitButton.textContent = "Submitting...";
 
-  const {error} = await db.from("payment_requests").insert({
-    user_id:currentUser.id,
-    plan_id:plan.id,
-    payment_method:method,
-    transaction_reference:reference,
-    amount_etb:plan.price_etb,
-    status:"pending"
-  });
+  try{
+    const {error} = await db.from("payment_requests").insert({
+      user_id:currentUser.id,
+      plan_id:plan.id,
+      payment_method:method,
+      transaction_reference:reference,
+      amount_etb:plan.price_etb,
+      status:"pending"
+    });
 
-  submitButton.disabled = false;
-  submitButton.textContent = tr("submit");
+    if(error) throw error;
 
-  if(error){
+    $("paymentForm").reset();
+    updatePaymentDetails();
+
+    message(tr("success"),"success");
+    await loadPaymentHistory();
+
+  }catch(error){
     message("Unable to submit payment request: " + error.message,"error");
     console.error("Payment request error:",error);
-    return;
+
+  }finally{
+    submitButton.disabled = false;
+    submitButton.textContent = tr("submit");
   }
-
-  $("paymentForm").reset();
-  updatePaymentDetails();
-
-  message(tr("success"),"success");
-  await loadPaymentHistory();
 }
 
 async function loadPaymentHistory(){
   const container = $("paymentHistory");
   container.textContent = tr("loading");
 
-  const {data,error} = await db
-    .from("payment_requests")
-    .select("id,payment_method,transaction_reference,amount_etb,status,created_at")
-    .eq("user_id",currentUser.id)
-    .order("created_at",{ascending:false});
+  try{
+    const {data,error} = await db
+      .from("payment_requests")
+      .select("id,payment_method,transaction_reference,amount_etb,status,created_at")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false});
 
-  container.textContent = "";
+    if(error) throw error;
 
-  if(error){
+    container.textContent = "";
+
+    if(!data || !data.length){
+      container.appendChild(empty("You have not submitted any payment requests."));
+      return;
+    }
+
+    data.forEach(request=>{
+      const item = document.createElement("div");
+      item.className = "resource";
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("h3");
+      title.textContent =
+        Number(request.amount_etb).toLocaleString() +
+        " ETB — " + request.payment_method;
+
+      const reference = document.createElement("p");
+      reference.className = "muted";
+      reference.textContent =
+        "Reference: " + request.transaction_reference;
+
+      const date = document.createElement("p");
+      date.className = "muted";
+      date.textContent =
+        new Date(request.created_at).toLocaleDateString();
+
+      const status = document.createElement("span");
+      status.className = "tag";
+
+      const state = String(request.status || "").toLowerCase();
+
+      status.textContent =
+        state === "approved" ? tr("approved") :
+        state === "rejected" ? tr("rejected") :
+        tr("pending");
+
+      info.append(title,reference,date,status);
+      item.appendChild(info);
+      container.appendChild(item);
+    });
+
+  }catch(error){
+    container.textContent = "";
     container.appendChild(empty("Unable to load payment history: " + error.message));
-    return;
   }
-
-  if(!data || !data.length){
-    container.appendChild(empty("You have not submitted any payment requests."));
-    return;
-  }
-
-  data.forEach(request=>{
-    const item = document.createElement("div");
-    item.className = "resource";
-
-    const info = document.createElement("div");
-
-    const title = document.createElement("h3");
-    title.textContent = Number(request.amount_etb).toLocaleString() +
-      " ETB — " + request.payment_method;
-
-    const reference = document.createElement("p");
-    reference.className = "muted";
-    reference.textContent = "Reference: " + request.transaction_reference;
-
-    const date = document.createElement("p");
-    date.className = "muted";
-    date.textContent = new Date(request.created_at).toLocaleDateString();
-
-    const status = document.createElement("span");
-    status.className = "tag";
-
-    const state = String(request.status || "").toLowerCase();
-    status.textContent =
-      state === "approved" ? tr("approved") :
-      state === "rejected" ? tr("rejected") :
-      tr("pending");
-
-    info.append(title,reference,date,status);
-    item.appendChild(info);
-    container.appendChild(item);
-  });
 }
 
-// NAVIGATION
+/* NAVIGATION */
 
 function backToDashboard(){
   currentSubject = null;
@@ -1250,9 +1386,10 @@ function backToMaterials(){
   showSection("materialsSection");
 }
 
-// EVENTS
+/* EVENTS */
 
 document.addEventListener("DOMContentLoaded",async()=>{
+
   $("year").textContent = new Date().getFullYear();
 
   applyLanguage();
@@ -1317,12 +1454,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   });
 
   await restoreSession();
-}); document.querySelectorAll(".category-card").forEach(button => {
-  button.addEventListener("click", function () {
-    openCategory(this.dataset.type);
-  });
-}); document.getElementById("loginForm").addEventListener("submit", login);
-</script>
+
+});
 </script>
 
 </body>
