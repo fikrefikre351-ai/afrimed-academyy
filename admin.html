@@ -387,7 +387,7 @@ const BUCKET = "afrimed-resources";
 let subjectsCache = [];
 let resourceCache = [];
 let studentsCache = [];
-
+let plansCache = [];
 function el(id) {
   return document.getElementById(id);
 }
@@ -1061,13 +1061,79 @@ async function loadSubscriptions() {
   });
 }
 
+/* ADMIN SUBSCRIPTION CONTROLS */
+
+async function loadPlans() {
+  const { data, error } = await db
+    .from("subscription_plans")
+    .select("id,name,duration_days,price_etb,is_active")
+    .eq("is_active", true)
+    .order("price_etb");
+
+  if (error) throw error;
+  plansCache = data || [];
+}
+
+async function manageStudentSubscription(actionName, student, extra = {}) {
+  const confirmed = actionName === "activate"
+    ? confirm("Activate this student's selected subscription?")
+    : actionName === "extend"
+      ? confirm("Extend this student's subscription?")
+      : confirm("Revoke all subscription records for this student?");
+
+  if (!confirmed) return;
+
+  const { data, error } = await db.functions.invoke(
+    "admin-manage-subscription",
+    {
+      body: {
+        action: actionName,
+        user_id: student.id,
+        ...extra
+      }
+    }
+  );
+
+  if (error) {
+    alert("Subscription operation failed: " + error.message);
+    return;
+  }
+
+  if (!data?.success) {
+    alert(data?.error || "Subscription operation failed.");
+    return;
+  }
+
+  alert(data.message || "Subscription updated.");
+
+  await loadStudents();
+  await loadSubscriptions();
+}
+
+async function extendStudentSubscription(student) {
+  const answer = prompt("How many days should be added?");
+
+  if (answer === null) return;
+
+  const days = Number(answer);
+
+  if (!Number.isInteger(days) || days < 1 || days > 3650) {
+    alert("Enter a whole number between 1 and 3650.");
+    return;
+  }
+
+  await manageStudentSubscription("extend", student, { days });
+}
+
 /* STUDENT MANAGEMENT */
 
 async function loadStudents() {
   const list = el("studentList");
   list.textContent = "Loading students...";
 
-  try {
+ try {
+    await loadPlans();
+
     const {data,error} = await db.functions.invoke(
       "admin-students",
       {body:{}}
@@ -1150,6 +1216,41 @@ function renderStudents() {
         new Date(student.trial_expires_at).toLocaleString()
       );
     }
+
+    const planSelect = document.createElement("select");
+    planSelect.setAttribute("aria-label", "Subscription plan");
+
+    option(planSelect, "", "Choose subscription plan");
+
+    plansCache.forEach(plan => {
+      option(
+        planSelect,
+        plan.id,
+        `${plan.name} — ${plan.price_etb} ETB (${plan.duration_days} days)`
+      );
+    });
+
+    c.appendChild(make("h3", "Subscription controls"));
+    c.appendChild(planSelect);
+
+    action(c, "Activate subscription", () => {
+      if (!planSelect.value) {
+        alert("Please select a subscription plan.");
+        return;
+      }
+
+      manageStudentSubscription("activate", student, {
+        plan_id: planSelect.value
+      });
+    }, "green");
+
+    action(c, "Extend subscription", () => {
+      extendStudentSubscription(student);
+    });
+
+    action(c, "Revoke subscription", () => {
+      manageStudentSubscription("revoke", student);
+    }, "danger");
 
     list.appendChild(c);
   });
