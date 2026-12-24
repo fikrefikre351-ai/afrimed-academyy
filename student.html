@@ -1300,7 +1300,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
   });
 
   await restoreSession();
+}); document.querySelectorAll(".category-card").forEach(button => {
+  button.addEventListener("click", function () {
+    openCategory(this.dataset.type);
+  });
 });
+</script>
 </script>
 
 </body>
