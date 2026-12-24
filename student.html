@@ -1058,6 +1058,7 @@ async function loadResources(subjectId,type){
 /* SECURE RESOURCE VIEWER */
 
 
+
 async function openResource(resource) {
   if (!currentSubject || !canAccessSubject(currentSubject)) {
     message(tr("locked"), "error");
@@ -1151,7 +1152,6 @@ async function openResource(resource) {
     );
   }
 }
-
 
 /* SUBSCRIPTION PLANS */
 
