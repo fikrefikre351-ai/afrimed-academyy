@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -176,7 +177,7 @@ hr {
 
 <div class="panel">
   <h2>Welcome, Founder Admin!</h2>
-  <p>Manage subjects, learning materials, MCQs, payments and subscriptions.</p>
+  <p>Manage subjects, learning materials, MCQs, payments, subscriptions and students.</p>
   <p class="small">Use this dashboard only from your own trusted device. Never share your administrator password or Supabase secret/service-role key.</p>
 
   <div class="stats">
@@ -195,6 +196,7 @@ hr {
   <button data-tab="mcqsTab">MCQ manager</button>
   <button data-tab="paymentsTab">Payments</button>
   <button data-tab="subscriptionsTab">Subscriptions</button>
+  <button data-tab="studentsTab">Students</button>
 </nav>
 
 <section id="subjectsTab" class="tab active panel">
@@ -280,7 +282,6 @@ hr {
   </p>
 
   <form id="mcqForm">
-
     <label>Subject</label>
     <select id="mcqSubject" required></select>
 
@@ -356,6 +357,24 @@ hr {
   <div id="subscriptionList">Loading subscriptions…</div>
 </section>
 
+<section id="studentsTab" class="tab panel">
+  <h2>Student Management</h2>
+
+  <p class="small">
+    View registered students, their subscription status,
+    and their Anatomy free-trial status.
+  </p>
+
+  <input
+    id="studentSearch"
+    type="search"
+    placeholder="Search students by email..."
+  >
+
+  <button onclick="loadStudents()">Refresh students</button>
+  <div id="studentList">Loading students…</div>
+</section>
+
 </section>
 </main>
 
@@ -367,6 +386,7 @@ const BUCKET = "afrimed-resources";
 
 let subjectsCache = [];
 let resourceCache = [];
+let studentsCache = [];
 
 function el(id) {
   return document.getElementById(id);
@@ -510,6 +530,7 @@ async function refreshAll() {
   await loadMcqs();
   await loadPayments();
   await loadSubscriptions();
+  await loadStudents();
 }
 
 /* SUBJECT MANAGEMENT */
@@ -976,6 +997,7 @@ async function approvePayment(id) {
 
   await loadPayments();
   await loadSubscriptions();
+  await loadStudents();
 }
 
 async function rejectPayment(id) {
@@ -1038,6 +1060,102 @@ async function loadSubscriptions() {
     list.appendChild(c);
   });
 }
+
+/* STUDENT MANAGEMENT */
+
+async function loadStudents() {
+  const list = el("studentList");
+  list.textContent = "Loading students...";
+
+  try {
+    const {data,error} = await db.functions.invoke(
+      "admin-students",
+      {body:{}}
+    );
+
+    if(error) {
+      list.textContent =
+        "Could not load students: " + error.message;
+      return;
+    }
+
+    if(!data || data.success === false) {
+      list.textContent =
+        data?.error || "The student function returned an unexpected response.";
+      return;
+    }
+
+    studentsCache = Array.isArray(data.students)
+      ? data.students
+      : Array.isArray(data.data?.students)
+        ? data.data.students
+        : [];
+
+    renderStudents();
+
+  } catch(error) {
+    list.textContent =
+      "Student loading failed: " + (error.message || "Unknown error");
+  }
+}
+
+function renderStudents() {
+  const list = el("studentList");
+  list.replaceChildren();
+
+  const search = el("studentSearch").value
+    .trim()
+    .toLowerCase();
+
+  const filtered = studentsCache.filter(student =>
+    String(student.email || "").toLowerCase().includes(search)
+  );
+
+  if(!filtered.length) {
+    list.textContent = studentsCache.length
+      ? "No students match your search."
+      : "No registered students found.";
+    return;
+  }
+
+  filtered.forEach(student => {
+    const c = card(student.email || "Student");
+
+    line(c,"Student ID",student.id || "—");
+
+    line(
+      c,
+      "Registration date",
+      student.created_at
+        ? new Date(student.created_at).toLocaleString()
+        : "—"
+    );
+
+    line(
+      c,
+      "Subscription",
+      student.subscription_status || "No active subscription"
+    );
+
+    line(
+      c,
+      "Anatomy trial",
+      student.anatomy_trial_status || "No trial"
+    );
+
+    if(student.trial_expires_at) {
+      line(
+        c,
+        "Trial expires",
+        new Date(student.trial_expires_at).toLocaleString()
+      );
+    }
+
+    list.appendChild(c);
+  });
+}
+
+el("studentSearch").addEventListener("input",renderStudents);
 
 /* START */
 
