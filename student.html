@@ -1057,9 +1057,10 @@ async function loadResources(subjectId,type){
 
 /* SECURE RESOURCE VIEWER */
 
-async function openResource(resource){
-  if(!currentSubject || !canAccessSubject(currentSubject)){
-    message(tr("locked"),"error");
+
+async function openResource(resource) {
+  if (!currentSubject || !canAccessSubject(currentSubject)) {
+    message(tr("locked"), "error");
     return;
   }
 
@@ -1067,12 +1068,11 @@ async function openResource(resource){
 
   const viewer = $("resourceViewer");
   viewer.textContent = "Checking access...";
-
   showSection("resourceSection");
 
   const type = (resource.resource_type || "notes").toLowerCase();
 
-  if(type === "notes" && resource.content){
+  if (type === "notes" && resource.content) {
     viewer.textContent = "";
 
     const content = document.createElement("div");
@@ -1083,50 +1083,48 @@ async function openResource(resource){
     return;
   }
 
-  let fileURL = null;
+  try {
+    let fileURL = null;
 
-  try{
-    if(resource.file_path){
-
-      const {data,error} = await db.functions.invoke(
+    if (resource.file_path) {
+      const { data, error } = await db.functions.invoke(
         "get-learning-file",
-        {body:{resource_id:resource.id}}
+        { body: { resource_id: resource.id } }
       );
 
-      if(error) throw error;
-
-      if(!data || !data.url){
-        throw new Error(data?.error || "PDF link was not returned.");
-      }
+      if (error) throw error;
+      if (!data?.url) throw new Error("File link was not returned.");
 
       fileURL = safeExternalURL(data.url);
-
-    }else if(resource.video_url){
-
+    } else if (resource.video_url) {
       fileURL = safeExternalURL(resource.video_url);
     }
 
-    if(!fileURL){
-      throw new Error("No valid file or content is available.");
+    if (!fileURL) {
+      throw new Error("No valid file is available.");
     }
 
     viewer.textContent = "";
 
-    if(type === "pdf"){
-
+    if (type === "pdf") {
       const frame = document.createElement("iframe");
+
       frame.className = "viewer";
       frame.title = resource.title;
-      frame.src = fileURL;
-      frame.loading = "lazy";
+      frame.src = fileURL + "#toolbar=1&navpanes=1&scrollbar=1";
+      frame.setAttribute("allow", "fullscreen");
+      frame.style.width = "100%";
+      frame.style.height = "80vh";
+      frame.style.minHeight = "600px";
+      frame.style.border = "none";
 
       viewer.appendChild(frame);
 
-    }else if(type === "video"){
-
+    } else if (type === "video") {
       const video = document.createElement("video");
       video.controls = true;
       video.preload = "metadata";
+      video.style.width = "100%";
 
       const source = document.createElement("source");
       source.src = fileURL;
@@ -1134,8 +1132,7 @@ async function openResource(resource){
       video.appendChild(source);
       viewer.appendChild(video);
 
-    }else{
-
+    } else {
       const link = document.createElement("a");
       link.href = fileURL;
       link.target = "_blank";
@@ -1146,12 +1143,15 @@ async function openResource(resource){
       viewer.appendChild(link);
     }
 
-  }catch(error){
-    console.error("Learning file error:",error);
+  } catch (error) {
+    console.error("Learning file error:", error);
     viewer.textContent = "";
-    viewer.appendChild(empty("Unable to open this file: " + error.message));
+    viewer.appendChild(
+      empty("Unable to open this file: " + error.message)
+    );
   }
 }
+
 
 /* SUBSCRIPTION PLANS */
 
