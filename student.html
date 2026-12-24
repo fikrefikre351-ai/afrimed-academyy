@@ -560,17 +560,24 @@ async function login(event) {
   await loadDashboard();
 }
 
+
 async function register(event) {
   event.preventDefault();
+  clearMessage();
+
+  const email = $("regEmail").value.trim();
+  const password = $("regPassword").value;
 
   const {data,error} = await db.auth.signUp({
-    email:$("regEmail").value.trim(),
-    password:$("regPassword").value,
-    options:{
-      data:{
-        full_name:$("regName").value.trim(),
-        phone:$("regPhone").value.trim()
-      }
+    email,
+    password,
+    options: {
+      data: {
+        full_name: $("regName").value.trim(),
+        phone: $("regPhone").value.trim()
+      },
+      emailRedirectTo:
+        "https://fikrefikre351-ai.github.io/afrimed-academyy/student.html"
     }
   });
 
@@ -593,6 +600,7 @@ async function register(event) {
     );
   }
 }
+
 
 async function logout() {
   const {error} = await db.auth.signOut();
