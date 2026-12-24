@@ -303,7 +303,22 @@ hr {
     Create questions with four options. Correct answers are stored
     in the mcq_options table. Do not expose is_correct to students.
   </p>
+<div class="panel">
+  <h3>Bulk Import MCQs</h3>
+  <p>Upload a CSV file containing multiple questions.</p>
 
+  <input
+    type="file"
+    id="mcqCsvFile"
+    accept=".csv,text/csv"
+  >
+
+  <button type="button" onclick="importMcqCsv()">
+    Import Questions
+  </button>
+
+  <p id="mcqImportStatus"></p>
+</div>
   <form id="mcqForm">
     <label>Subject</label>
     <select id="mcqSubject" required></select>
