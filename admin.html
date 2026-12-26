@@ -136,6 +136,12 @@ hr {
   align-items:center;
   font-weight:normal;
 }
+.analytics-chart {
+  margin-top:22px;
+  padding:15px;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
 @media(max-width:700px) {
   .row,.stats { grid-template-columns:1fr 1fr; }
   .panel { padding:15px; }
@@ -216,12 +222,12 @@ hr {
     <div class="stat">Active Anatomy trials<strong id="analyticsTrials">—</strong></div>
     <div class="stat">Expired subscriptions<strong id="analyticsExpired">—</strong></div>
     <div class="stat">Approved revenue<strong id="analyticsRevenue">—</strong></div>
-  </div>   <div class="analytics-chart">
+  </div>
+
+  <div class="analytics-chart">
     <h3>Student Registration Growth</h3>
     <p class="small">Monthly student registrations</p>
-    <div id="registrationChart">
-      Loading registration chart...
-    </div>
+    <div id="registrationChart">Loading registration chart...</div>
   </div>
 </section>
 
@@ -277,7 +283,7 @@ hr {
     <input id="resourceVideo" type="url" placeholder="https://…">
 
     <label>Upload PDF or document (optional)</label>
-    <input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx">
+    <input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,video/*">
 
     <p class="small" id="existingFile"></p>
 
@@ -303,22 +309,17 @@ hr {
     Create questions with four options. Correct answers are stored
     in the mcq_options table. Do not expose is_correct to students.
   </p>
-<div class="panel">
-  <h3>Bulk Import MCQs</h3>
-  <p>Upload a CSV file containing multiple questions.</p>
 
-  <input
-    type="file"
-    id="mcqCsvFile"
-    accept=".csv,text/csv"
-  >
+  <div class="panel">
+    <h3>Bulk Import MCQs</h3>
+    <p class="small">CSV headers: subject,question,option_a,option_b,option_c,option_d,correct_option,explanation</p>
 
-  <button type="button" onclick="importMcqCsv()">
-    Import Questions
-  </button>
+    <input type="file" id="mcqCsvFile" accept=".csv,text/csv">
 
-  <p id="mcqImportStatus"></p>
-</div>
+    <button type="button" onclick="importMcqCsv()">Import Questions</button>
+    <p id="mcqImportStatus" class="small"></p>
+  </div>
+
   <form id="mcqForm">
     <label>Subject</label>
     <select id="mcqSubject" required></select>
@@ -399,7 +400,6 @@ let subjectsCache = [];
 let resourceCache = [];
 let studentsCache = [];
 let plansCache = [];
-let analyticsLoaded = false;
 
 function el(id) {
   return document.getElementById(id);
@@ -456,6 +456,12 @@ function isAdmin(user) {
   return user?.app_metadata?.role === "admin";
 }
 
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
 /* AUTHENTICATION */
 
 async function login(event) {
@@ -494,6 +500,7 @@ function showDashboard() {
 }
 
 async function logout() {
+  if (!db) return;
   await db.auth.signOut();
   location.reload();
 }
@@ -534,13 +541,16 @@ document.querySelectorAll("[data-tab]").forEach(button => {
       tab.classList.toggle("active",tab.id===button.dataset.tab)
     );
 
-    if(button.dataset.tab==="analyticsTab") {
-      loadAnalytics();
-    }
+    if(button.dataset.tab==="analyticsTab") loadAnalytics();
+    if(button.dataset.tab==="studentsTab") loadStudents();
+    if(button.dataset.tab==="paymentsTab") loadPayments();
+    if(button.dataset.tab==="subscriptionsTab") loadSubscriptions();
   });
 });
 
 async function refreshAll() {
+  if (!db) return;
+
   await loadSubjects();
   await loadResources();
   await loadMcqs();
@@ -590,7 +600,7 @@ async function loadSubjects() {
   subjectsCache.forEach(subject => {
     const c = card(subject.name);
     line(c,"Description",subject.description || "—");
-    line(c,"Created",new Date(subject.created_at).toLocaleString());
+    line(c,"Created",formatDate(subject.created_at));
     action(c,"Edit",()=>editSubject(subject));
     action(c,"Delete",()=>deleteSubject(subject.id),"danger");
     list.appendChild(c);
@@ -618,6 +628,11 @@ async function saveSubject(event) {
     name:el("subjectName").value.trim(),
     description:el("subjectDescription").value.trim() || null
   };
+
+  if (!row.name) {
+    alert("Enter a subject name.");
+    return;
+  }
 
   const query = id
     ? db.from("subjects").update(row).eq("id",id)
@@ -661,7 +676,27 @@ function clearResourceForm() {
   el("resourceVideo").value = "";
   el("resourceFile").value = "";
   el("resourcePublished").checked = false;
+  el("resourceType").value = "notes";
   setText("existingFile","");
+}
+
+function getUploadContentType(file, resourceType) {
+  const name = file.name.toLowerCase();
+
+  if (name.endsWith(".pdf")) return "application/pdf";
+  if (name.endsWith(".doc")) return "application/msword";
+  if (name.endsWith(".docx")) {
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  if (name.endsWith(".ppt")) return "application/vnd.ms-powerpoint";
+  if (name.endsWith(".pptx")) {
+    return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  }
+
+  if (file.type) return file.type;
+
+  if (resourceType === "video") return "video/mp4";
+  return "application/octet-stream";
 }
 
 async function saveResource(event) {
@@ -672,18 +707,20 @@ async function saveResource(event) {
 
   let filePath = old?.file_path || null;
   const file = el("resourceFile").files[0];
+  const resourceType = el("resourceType").value;
 
   if(file) {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     const path = "admin/" + crypto.randomUUID() + "-" + safeName;
+    const contentType = getUploadContentType(file, resourceType);
 
-   const {error:uploadError} = await db.storage
-  .from(BUCKET)
-  .upload(path,file,{
-    upsert:false,
-    contentType: file.type || "application/octet-stream",
-    cacheControl: "3600"
-  });
+    const {error:uploadError} = await db.storage
+      .from(BUCKET)
+      .upload(path,file,{
+        upsert:false,
+        contentType,
+        cacheControl:"3600"
+      });
 
     if(uploadError) {
       alert(errorText("File upload failed: ",uploadError));
@@ -697,12 +734,17 @@ async function saveResource(event) {
     subject_id:el("resourceSubject").value,
     title:el("resourceTitle").value.trim(),
     description:el("resourceDescription").value.trim() || null,
-    resource_type:el("resourceType").value,
+    resource_type:resourceType,
     file_path:filePath,
     video_url:el("resourceVideo").value.trim() || null,
     content:el("resourceContent").value || null,
     published:el("resourcePublished").checked
   };
+
+  if (!row.subject_id || !row.title) {
+    alert("Select a subject and enter a title.");
+    return;
+  }
 
   const query = id
     ? db.from("resources").update(row).eq("id",id)
@@ -758,7 +800,7 @@ async function loadResources() {
     action(c,"Delete",()=>deleteResource(resource.id),"danger");
 
     if(resource.file_path) {
-      action(c,"Create admin download link",()=>adminFileLink(resource.file_path));
+      action(c,"Preview / open file",()=>adminFileLink(resource.file_path));
     }
 
     list.appendChild(c);
@@ -780,7 +822,9 @@ function editResource(resource) {
 }
 
 async function adminFileLink(path) {
-  const {data,error} = await db.storage.from(BUCKET).createSignedUrl(path,120);
+  const {data,error} = await db.storage
+    .from(BUCKET)
+    .createSignedUrl(path,120,{download:false});
 
   if(error) {
     alert(errorText("Could not create temporary link: ",error));
@@ -867,8 +911,8 @@ function parseMcqCsv(text) {
 }
 
 async function importMcqCsv() {
-  const fileInput = document.getElementById("mcqCsvFile");
-  const status = document.getElementById("mcqImportStatus");
+  const fileInput = el("mcqCsvFile");
+  const status = el("mcqImportStatus");
   const file = fileInput.files[0];
 
   if (!file) {
@@ -886,7 +930,7 @@ async function importMcqCsv() {
       throw new Error("CSV has no question rows.");
     }
 
-    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const headers = rows[0].map(h => h.toLowerCase().trim().replace(/^\uFEFF/,""));
     const required = [
       "subject", "question", "option_a", "option_b",
       "option_c", "option_d", "correct_option", "explanation"
@@ -911,12 +955,6 @@ async function importMcqCsv() {
     for (let r = 1; r < rows.length; r++) {
       const values = rows[r];
 
-      if (values.length !== headers.length) {
-        failed++;
-        errors.push(`Row ${r + 1}: incorrect number of columns`);
-        continue;
-      }
-
       const get = name => values[index(name)]?.trim() || "";
       const subject = subjects.find(
         s => s.name.toLowerCase() === get("subject").toLowerCase()
@@ -930,7 +968,7 @@ async function importMcqCsv() {
       const correct = get("correct_option").toUpperCase();
 
       if (!subject || !get("question") ||
-          options.some(option => !option) ||
+          options.some(value => !value) ||
           !["A", "B", "C", "D"].includes(correct)) {
         failed++;
         errors.push(`Row ${r + 1}: invalid subject, question, or options`);
@@ -942,7 +980,7 @@ async function importMcqCsv() {
         .insert({
           subject_id: subject.id,
           question: get("question"),
-          explanation: get("explanation"),
+          explanation: get("explanation") || null,
           published: false
         })
         .select("id")
@@ -954,9 +992,9 @@ async function importMcqCsv() {
         continue;
       }
 
-      const optionRows = options.map((option, i) => ({
+      const optionRows = options.map((value, i) => ({
         mcq_id: question.id,
-        option_text: option,
+        option_text: value,
         is_correct: i === "ABCD".indexOf(correct)
       }));
 
@@ -995,6 +1033,13 @@ async function saveMcq(event) {
     published:el("mcqPublished").checked
   };
 
+  const values = ["A","B","C","D"].map(letter => el("option"+letter).value.trim());
+
+  if (!row.subject_id || !row.question || values.some(value => !value)) {
+    alert("Complete the subject, question and all four options.");
+    return;
+  }
+
   const {data,error} = await db.from("mcqs")
     .insert(row).select("id").single();
 
@@ -1002,8 +1047,6 @@ async function saveMcq(event) {
     alert(errorText("Could not save MCQ: ",error));
     return;
   }
-
-  const values = ["A","B","C","D"].map(letter => el("option"+letter).value.trim());
 
   const options = values.map((value,index)=>({
     mcq_id:data.id,
@@ -1099,14 +1142,14 @@ async function loadPayments() {
   }
 
   data.forEach(payment => {
-    const c = card("Payment request — "+payment.status.toUpperCase());
+    const c = card("Payment request — "+String(payment.status).toUpperCase());
 
     line(c,"Student ID",payment.user_id);
     line(c,"Plan ID",payment.plan_id);
     line(c,"Amount",payment.amount_etb+" ETB");
     line(c,"Method",payment.payment_method);
     line(c,"Transaction reference",payment.transaction_reference);
-    line(c,"Submitted",new Date(payment.created_at).toLocaleString());
+    line(c,"Submitted",formatDate(payment.created_at));
 
     if(payment.status==="pending") {
       action(c,"Approve after verification",()=>approvePayment(payment.id),"green");
@@ -1118,7 +1161,9 @@ async function loadPayments() {
 }
 
 async function approvePayment(id) {
-  const verified = confirm("Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account? Only continue if the money is actually received.");
+  const verified = confirm(
+    "Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account? Only continue if the money is actually received."
+  );
   if(!verified) return;
 
   const {data,error} = await db.rpc("approve_payment_request",{request_id:id});
@@ -1183,8 +1228,8 @@ async function loadSubscriptions() {
 
     line(c,"Student ID",subscription.user_id);
     line(c,"Plan ID",subscription.plan_id);
-    line(c,"Starts",new Date(subscription.starts_at).toLocaleString());
-    line(c,"Expires",new Date(subscription.expires_at).toLocaleString());
+    line(c,"Starts",formatDate(subscription.starts_at));
+    line(c,"Expires",formatDate(subscription.expires_at));
     line(c,"Payment request",subscription.payment_request_id || "—");
 
     list.appendChild(c);
@@ -1302,12 +1347,12 @@ function renderStudents() {
     const c = card(student.email || "Student");
 
     line(c,"Student ID",student.id || "—");
-    line(c,"Registration date",student.created_at ? new Date(student.created_at).toLocaleString() : "—");
+    line(c,"Registration date",formatDate(student.created_at));
     line(c,"Subscription",student.subscription_status || "No active subscription");
     line(c,"Anatomy trial",student.anatomy_trial_status || "No trial");
 
     if(student.trial_expires_at) {
-      line(c,"Trial expires",new Date(student.trial_expires_at).toLocaleString());
+      line(c,"Trial expires",formatDate(student.trial_expires_at));
     }
 
     const planSelect = document.createElement("select");
@@ -1339,7 +1384,6 @@ function renderStudents() {
 
 el("studentSearch").addEventListener("input",renderStudents);
 
-
 /* ADMIN ANALYTICS */
 
 async function loadAnalytics() {
@@ -1369,7 +1413,9 @@ async function loadAnalytics() {
 
     const students = Array.isArray(studentData.students)
       ? studentData.students
-      : [];
+      : Array.isArray(studentData.data?.students)
+        ? studentData.data.students
+        : [];
 
     const subscriptions = subscriptionsResult.data || [];
     const payments = paymentsResult.data || [];
@@ -1429,7 +1475,6 @@ async function loadAnalytics() {
   }
 }
 
-
 /* STUDENT REGISTRATION GROWTH CHART */
 
 async function loadRegistrationChart() {
@@ -1450,7 +1495,9 @@ async function loadRegistrationChart() {
 
     const students = Array.isArray(data.students)
       ? data.students
-      : [];
+      : Array.isArray(data.data?.students)
+        ? data.data.students
+        : [];
 
     const months = [];
 
