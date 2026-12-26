@@ -7,193 +7,77 @@
 <title>AfriMed Academy | Founder Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
-
 <style>
 :root {
-  --navy:#102b46;
-  --teal:#126b72;
-  --bg:#f2f5f9;
-  --ink:#172033;
-  --muted:#637083;
-  --line:#e0e6ed;
+  --navy:#102b46;--teal:#126b72;--bg:#f2f5f9;
+  --ink:#172033;--muted:#637083;--line:#e0e6ed;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-}
-header {
-  background:var(--navy);
-  color:white;
-  padding:18px 22px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-}
-header h1 { font-size:21px; margin:0; }
-main { max-width:1100px; margin:24px auto; padding:0 14px; }
-.panel {
-  background:white;
-  padding:20px;
-  border-radius:13px;
-  margin-bottom:18px;
-  box-shadow:0 3px 14px #0000000b;
-}
-h2 { color:var(--teal); font-size:20px; margin:0 0 12px; }
-h3 { margin:8px 0; }
-label {
-  display:block;
-  font-weight:bold;
-  font-size:14px;
-  margin-top:8px;
-}
-input,select,textarea {
-  width:100%;
-  padding:11px;
-  margin:6px 0 12px;
-  border:1px solid #ccd5df;
-  border-radius:7px;
-  font-size:15px;
-  background:#fff;
-  color:var(--ink);
-}
-textarea { min-height:85px; resize:vertical; }
-input[type=checkbox] { width:auto; margin-right:7px; }
-button {
-  background:var(--teal);
-  color:#fff;
-  border:0;
-  padding:10px 15px;
-  border-radius:7px;
-  cursor:pointer;
-  margin:4px;
-  font-size:14px;
-}
-button:hover { filter:brightness(.94); }
-button.danger { background:#b42318; }
-button.green { background:#16834b; }
-button.secondary { background:#536579; }
-button:disabled { opacity:.55; cursor:not-allowed; }
-.hidden { display:none!important; }
-.small { font-size:13px; color:var(--muted); line-height:1.5; }
-.card {
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:14px;
-  margin:11px 0;
-  overflow-wrap:anywhere;
-}
-.card p { margin:6px 0; }
-.row {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-}
-.stat {
-  background:#f6f9fb;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:14px;
-}
-.stat strong {
-  display:block;
-  font-size:22px;
-  color:var(--navy);
-  margin-top:5px;
-}
-.tabs {
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-  margin:14px 0;
-}
-.tabs button { background:#e5edf2; color:var(--navy); }
-.tabs button.active { background:var(--teal); color:#fff; }
-.tab { display:none; }
-.tab.active { display:block; }
-#message,#loginMessage {
-  margin:10px 0;
-  color:#b42318;
-  white-space:pre-wrap;
-}
-.success { color:#16834b!important; }
-hr {
-  border:0;
-  border-top:1px solid var(--line);
-  margin:18px 0;
-}
-.inline-label {
-  display:inline-flex;
-  align-items:center;
-  font-weight:normal;
-}
-.analytics-chart {
-  margin-top:22px;
-  padding:15px;
-  border:1px solid var(--line);
-  border-radius:9px;
-}
-.topic-group {
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:12px;
-  margin:12px 0;
-}
-@media(max-width:700px) {
-  .row,.stats { grid-template-columns:1fr 1fr; }
-  .panel { padding:15px; }
-}
-@media(max-width:430px) {
-  .row,.stats { grid-template-columns:1fr; }
-  header { padding:15px; }
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}
+main{max-width:1100px;margin:24px auto;padding:0 14px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 14px #0000000b}
+h2{color:var(--teal);font-size:20px;margin:0 0 12px}
+h3{margin:8px 0}
+label{display:block;font-weight:bold;font-size:14px;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccd5df;border-radius:7px;font-size:15px;background:white;color:var(--ink)}
+textarea{min-height:85px;resize:vertical}
+input[type=checkbox]{width:auto;margin-right:7px}
+button{background:var(--teal);color:white;border:0;padding:10px 15px;border-radius:7px;cursor:pointer;margin:4px;font-size:14px}
+button:hover{filter:brightness(.94)}
+button.danger{background:#b42318}
+button.green{background:#16834b}
+button.secondary{background:#536579}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.card{border:1px solid var(--line);border-radius:9px;padding:14px;margin:11px 0;overflow-wrap:anywhere}
+.card p{margin:6px 0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:#f6f9fb;border:1px solid var(--line);border-radius:9px;padding:14px}
+.stat strong{display:block;font-size:22px;color:var(--navy);margin-top:5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{background:#e5edf2;color:var(--navy)}
+.tabs button.active{background:var(--teal);color:white}
+.tab{display:none}
+.tab.active{display:block}
+#message,#loginMessage{margin:10px 0;color:#b42318;white-space:pre-wrap}
+.success{color:#16834b!important}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.inline-label{display:inline-flex;align-items:center;font-weight:normal}
+.analytics-chart,.topic-group{margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:9px}
+.status{font-weight:bold}
+@media(max-width:700px){.row,.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}}
+@media(max-width:430px){.row,.stats{grid-template-columns:1fr}header{padding:15px}}
 </style>
 </head>
-
 <body>
-
 <header>
   <h1>AfriMed Academy — Founder Admin</h1>
-  <button id="logoutButton" class="danger hidden" onclick="logout()">Sign Out</button>
+  <button id="logoutButton" class="danger hidden" type="button">Sign Out</button>
 </header>
 
 <main>
-
 <section id="loginPanel" class="panel">
   <h2>Administrator Login</h2>
   <p class="small">Sign in with your registered administrator account.</p>
-
   <form id="loginForm">
     <label>Email</label>
     <input id="email" type="email" required autocomplete="username">
-
     <label>Password</label>
     <input id="password" type="password" required autocomplete="current-password">
-
     <button type="submit">Login</button>
   </form>
-
   <div id="loginMessage"></div>
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="panel">
   <h2>Welcome, Founder Admin!</h2>
   <p>Manage your AfriMed Academy platform.</p>
-  <p class="small">
-    Never share your administrator password or Supabase secret/service-role key.
-  </p>
-
+  <p class="small">Never share your administrator password or Supabase secret/service-role key.</p>
   <div class="stats">
     <div class="stat">Subjects<strong id="statSubjects">—</strong></div>
     <div class="stat">Topics<strong id="statTopics">—</strong></div>
@@ -201,7 +85,6 @@ hr {
     <div class="stat">MCQs<strong id="statMcqs">—</strong></div>
     <div class="stat">Pending payments<strong id="statPayments">—</strong></div>
   </div>
-
   <div id="message"></div>
 </div>
 
@@ -218,66 +101,46 @@ hr {
 
 <section id="subjectsTab" class="tab active panel">
   <h2>Subject Management</h2>
-
   <form id="subjectForm">
     <input type="hidden" id="subjectId">
-
     <label>Subject name</label>
     <input id="subjectName" required placeholder="e.g. Anatomy">
-
     <label>Description</label>
     <textarea id="subjectDescription"></textarea>
-
     <button type="submit">Save subject</button>
-    <button type="button" class="secondary" onclick="clearSubjectForm()">Clear</button>
+    <button type="button" class="secondary" id="clearSubject">Clear</button>
   </form>
-
   <hr>
-  <button onclick="loadSubjects()">Refresh subjects</button>
+  <button type="button" id="refreshSubjects">Refresh subjects</button>
   <div id="subjectList">Loading subjects…</div>
 </section>
 
 <section id="topicsTab" class="tab panel">
   <h2>Topic Management</h2>
-  <p class="small">
-    Create topics inside each subject. Students will see published topics.
-    Clinical Medicine is intentionally left without default topics.
-  </p>
-
+  <p class="small">Create topics inside each subject. Students should only see published topics.</p>
   <form id="topicForm">
     <input type="hidden" id="topicId">
-
     <label>Subject</label>
     <select id="topicSubject" required></select>
-
     <label>Topic name</label>
     <input id="topicTitle" required placeholder="e.g. Introduction">
-
     <label>Display order</label>
     <input id="topicOrder" type="number" min="1" value="1" required>
-
-    <label class="inline-label">
-      <input id="topicPublished" type="checkbox" checked>
-      Publish topic
-    </label>
-
+    <label class="inline-label"><input id="topicPublished" type="checkbox" checked>Publish topic</label>
     <br>
     <button type="submit">Save topic</button>
-    <button type="button" class="secondary" onclick="clearTopicForm()">Clear</button>
+    <button type="button" class="secondary" id="clearTopic">Clear</button>
   </form>
-
   <hr>
-  <button onclick="loadTopics()">Refresh topics</button>
+  <button type="button" id="refreshTopics">Refresh topics</button>
   <div id="topicList">Loading topics…</div>
 </section>
 
 <section id="analyticsTab" class="tab panel">
   <h2>AfriMed Academy Analytics</h2>
   <p class="small">Overview of registrations, subscriptions, trials and payments.</p>
-
-  <button onclick="loadAnalytics()">Refresh analytics</button>
+  <button type="button" id="refreshAnalytics">Refresh analytics</button>
   <div id="analyticsMessage" class="small"></div>
-
   <div class="stats">
     <div class="stat">Registered students<strong id="analyticsStudents">—</strong></div>
     <div class="stat">Active paid subscriptions<strong id="analyticsPaid">—</strong></div>
@@ -285,7 +148,6 @@ hr {
     <div class="stat">Expired subscriptions<strong id="analyticsExpired">—</strong></div>
     <div class="stat">Approved revenue<strong id="analyticsRevenue">—</strong></div>
   </div>
-
   <div class="analytics-chart">
     <h3>Student Registration Growth</h3>
     <p class="small">Monthly student registrations</p>
@@ -295,146 +157,101 @@ hr {
 
 <section id="resourcesTab" class="tab panel">
   <h2>Learning Materials</h2>
-  <p class="small">
-    Select a subject and topic before saving a learning material.
-    Files are uploaded to the private afrimed-resources bucket.
-  </p>
-
+  <p class="small">Select a subject and topic. Files are uploaded to the private afrimed-resources bucket.</p>
   <form id="resourceForm">
     <input type="hidden" id="resourceId">
-
     <label>Subject</label>
     <select id="resourceSubject" required></select>
-
     <label>Topic</label>
-    <select id="resourceTopic" required>
-      <option value="">Choose a subject first</option>
-    </select>
-
+    <select id="resourceTopic" required><option value="">Choose a subject first</option></select>
     <label>Resource type</label>
     <select id="resourceType" required>
       <option value="notes">Notes</option>
       <option value="pdf">PDF</option>
       <option value="video">Video</option>
     </select>
-
     <label>Title</label>
     <input id="resourceTitle" required>
-
     <label>Description</label>
     <textarea id="resourceDescription"></textarea>
-
     <label>Text content (for notes)</label>
     <textarea id="resourceContent"></textarea>
-
     <label>Video URL (for video resources)</label>
     <input id="resourceVideo" type="url" placeholder="https://…">
-
     <label>Upload file (optional)</label>
     <input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,video/*">
-
     <p class="small" id="existingFile"></p>
-
-    <label class="inline-label">
-      <input id="resourcePublished" type="checkbox">
-      Publish resource
-    </label>
+    <label class="inline-label"><input id="resourcePublished" type="checkbox">Publish resource</label>
     <br>
-
     <button type="submit">Save material</button>
-    <button type="button" class="secondary" onclick="clearResourceForm()">Clear</button>
+    <button type="button" class="secondary" id="clearResource">Clear</button>
   </form>
-
   <hr>
-  <button onclick="loadResources()">Refresh materials</button>
+  <button type="button" id="refreshResources">Refresh materials</button>
   <div id="resourceList">Loading materials…</div>
 </section>
 
 <section id="mcqsTab" class="tab panel">
   <h2>MCQ Manager</h2>
-  <p class="small">
-    Create questions with four options. Correct answers are stored in mcq_options.
-    Never expose is_correct to students.
-  </p>
-
+  <p class="small">Create, edit, publish and delete questions. Correct answers must never be exposed to students.</p>
   <div class="panel">
     <h3>Bulk Import MCQs</h3>
-    <p class="small">
-      Required CSV headers:
-      subject,topic,question,option_a,option_b,option_c,option_d,correct_option,explanation
-    </p>
+    <p class="small">CSV headers: subject,topic,question,option_a,option_b,option_c,option_d,correct_option,explanation</p>
     <input type="file" id="mcqCsvFile" accept=".csv,text/csv">
-    <button type="button" onclick="importMcqCsv()">Import Questions</button>
+    <button type="button" id="importMcqCsv">Import Questions</button>
     <p id="mcqImportStatus" class="small"></p>
   </div>
-
   <form id="mcqForm">
+    <input type="hidden" id="mcqId">
+    <h3 id="mcqFormHeading">Create MCQ</h3>
     <label>Subject</label>
     <select id="mcqSubject" required></select>
-
     <label>Topic</label>
-    <select id="mcqTopic" required>
-      <option value="">Choose a subject first</option>
-    </select>
-
+    <select id="mcqTopic" required><option value="">Choose a subject first</option></select>
     <label>Question</label>
     <textarea id="mcqQuestion" required></textarea>
-
     <label>Explanation</label>
     <textarea id="mcqExplanation"></textarea>
-
     <div class="row">
       <div><label>Option A</label><input id="optionA" required></div>
       <div><label>Option B</label><input id="optionB" required></div>
       <div><label>Option C</label><input id="optionC" required></div>
       <div><label>Option D</label><input id="optionD" required></div>
     </div>
-
     <label>Correct option</label>
     <select id="correctOption">
-      <option value="0">A</option>
-      <option value="1">B</option>
-      <option value="2">C</option>
-      <option value="3">D</option>
+      <option value="0">A</option><option value="1">B</option>
+      <option value="2">C</option><option value="3">D</option>
     </select>
-
-    <label class="inline-label">
-      <input id="mcqPublished" type="checkbox">
-      Publish question
-    </label>
+    <label class="inline-label"><input id="mcqPublished" type="checkbox">Publish question</label>
     <br>
-
-    <button type="submit">Save MCQ</button>
-    <button type="button" class="secondary" onclick="clearMcqForm()">Clear</button>
+    <button type="submit" id="saveMcqButton">Save MCQ</button>
+    <button type="button" class="secondary" id="clearMcq">Clear form</button>
   </form>
-
   <hr>
-  <button onclick="loadMcqs()">Refresh MCQs</button>
+  <button type="button" id="refreshMcqs">Refresh MCQs</button>
   <div id="mcqList">Loading MCQs…</div>
 </section>
 
 <section id="paymentsTab" class="tab panel">
   <h2>Payment Management</h2>
-  <p class="small">
-    Verify that money has actually arrived in your Telebirr or CBE account before approving.
-  </p>
-  <button onclick="loadPayments()">Refresh payments</button>
+  <p class="small">Verify that money has actually arrived in your Telebirr or CBE account before approving.</p>
+  <button type="button" id="refreshPayments">Refresh payments</button>
   <div id="paymentList">Loading payment requests…</div>
 </section>
 
 <section id="subscriptionsTab" class="tab panel">
   <h2>Student Subscriptions</h2>
-  <button onclick="loadSubscriptions()">Refresh subscriptions</button>
+  <button type="button" id="refreshSubscriptions">Refresh subscriptions</button>
   <div id="subscriptionList">Loading subscriptions…</div>
 </section>
 
 <section id="studentsTab" class="tab panel">
   <h2>Student Management</h2>
   <input id="studentSearch" type="search" placeholder="Search students by email...">
-  <button onclick="loadStudents()">Refresh students</button>
+  <button type="button" id="refreshStudents">Refresh students</button>
   <div id="studentList">Loading students…</div>
 </section>
-
 </section>
 </main>
 
@@ -449,164 +266,127 @@ let topicsCache = [];
 let resourceCache = [];
 let studentsCache = [];
 let plansCache = [];
+let mcqCache = [];
 
-function el(id) {
-  return document.getElementById(id);
-}
+const $ = id => document.getElementById(id);
 
-function setText(id,text) {
-  el(id).textContent = text ?? "";
-}
-
-function make(tag,text) {
-  const n = document.createElement(tag);
-  n.textContent = String(text ?? "");
+function setText(id,value){$(id).textContent=value??"";}
+function make(tag,text){
+  const n=document.createElement(tag);
+  n.textContent=String(text??"");
   return n;
 }
-
-function card(title) {
-  const c = document.createElement("article");
-  c.className = "card";
+function card(title){
+  const c=document.createElement("article");
+  c.className="card";
   c.appendChild(make("h3",title));
   return c;
 }
-
-function line(c,label,value) {
-  const p = document.createElement("p");
-  p.textContent = label + ": " + String(value ?? "");
+function line(c,label,value){
+  const p=document.createElement("p");
+  p.textContent=label+": "+String(value??"");
   c.appendChild(p);
 }
-
-function action(c,label,fn,cls) {
-  const b = document.createElement("button");
-  b.textContent = label;
-  if(cls) b.className = cls;
+function action(c,label,fn,cls){
+  const b=document.createElement("button");
+  b.type="button";b.textContent=label;
+  if(cls)b.className=cls;
   b.addEventListener("click",fn);
   c.appendChild(b);
 }
-
-function option(select,value,label) {
-  const o = document.createElement("option");
-  o.value = value;
-  o.textContent = label;
-  select.appendChild(o);
+function option(select,value,label){
+  const o=document.createElement("option");
+  o.value=value;o.textContent=label;select.appendChild(o);
 }
-
-function errorText(prefix,error) {
-  return prefix + (error?.message || "Unknown error");
+function errorText(prefix,error){
+  return prefix+(error?.message||"Unknown error");
 }
-
-function showError(id,message) {
+function showError(id,message){
   setText(id,message);
-  el(id).classList.remove("success");
+  $(id).classList.remove("success");
+}
+function formatDate(value){
+  if(!value)return "—";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"—":d.toLocaleString();
+}
+function slugify(value){
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+function isAdmin(user){
+  return user?.app_metadata?.role==="admin";
+}
+function setBusy(button,busy,label){
+  if(!button)return;
+  button.disabled=busy;
+  if(busy)button.dataset.oldLabel=button.textContent;
+  button.textContent=busy?"Please wait…":(label||button.dataset.oldLabel||"Submit");
+}
+function requireDb(){
+  if(!db)throw new Error("Supabase client is missing. Check supabase.js.");
 }
 
-function isAdmin(user) {
-  return user?.app_metadata?.role === "admin";
-}
+/* AUTH */
 
-function formatDate(value) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
-}
-
-function slugify(value) {
-  return value.toLowerCase().trim()
-    .replace(/[^a-z0-9]+/g,"-")
-    .replace(/^-|-$/g,"");
-}
-
-/* AUTHENTICATION */
-
-async function login(event) {
+async function login(event){
   event.preventDefault();
   showError("loginMessage","Signing in…");
-
-  if(!db) {
-    showError("loginMessage","Supabase client not found. Check supabase.js.");
-    return;
-  }
-
-  const {data,error} = await db.auth.signInWithPassword({
-    email:el("email").value.trim(),
-    password:el("password").value
-  });
-
-  if(error) {
-    showError("loginMessage",errorText("Login failed: ",error));
-    return;
-  }
-
-  if(!isAdmin(data.user)) {
-    await db.auth.signOut();
-    showError("loginMessage","Access denied. Administrator role required.");
-    return;
-  }
-
-  showDashboard();
+  try{
+    requireDb();
+    const {data,error}=await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+    if(error)throw error;
+    if(!isAdmin(data.user)){
+      await db.auth.signOut();
+      throw new Error("Access denied. Administrator role required.");
+    }
+    showDashboard();
+  }catch(error){showError("loginMessage",error.message);}
 }
-
-function showDashboard() {
-  el("loginPanel").classList.add("hidden");
-  el("dashboard").classList.remove("hidden");
-  el("logoutButton").classList.remove("hidden");
+function showDashboard(){
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutButton").classList.remove("hidden");
   refreshAll();
 }
-
-async function logout() {
-  if (!db) return;
+async function logout(){
+  if(!db)return;
   await db.auth.signOut();
   location.reload();
 }
-
-async function restoreSession() {
-  if(!db) {
-    showError("loginMessage","Supabase client not found. Check supabase.js.");
-    return;
-  }
-
-  const {data,error} = await db.auth.getSession();
-
-  if(error) {
-    showError("loginMessage",error.message);
-    return;
-  }
-
-  if(data.session) {
-    if(isAdmin(data.session.user)) {
-      showDashboard();
-    } else {
-      await db.auth.signOut();
+async function restoreSession(){
+  try{
+    requireDb();
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    if(data.session){
+      if(isAdmin(data.session.user))showDashboard();
+      else await db.auth.signOut();
     }
-  }
+  }catch(error){showError("loginMessage",error.message);}
 }
-
-el("loginForm").addEventListener("submit",login);
+$("loginForm").addEventListener("submit",login);
+$("logoutButton").addEventListener("click",logout);
 
 /* NAVIGATION */
 
-document.querySelectorAll("[data-tab]").forEach(button => {
-  button.addEventListener("click",() => {
-    document.querySelectorAll("[data-tab]").forEach(b =>
-      b.classList.toggle("active",b===button)
-    );
-
-    document.querySelectorAll(".tab").forEach(tab =>
-      tab.classList.toggle("active",tab.id===button.dataset.tab)
-    );
-
-    if(button.dataset.tab==="topicsTab") loadTopics();
-    if(button.dataset.tab==="analyticsTab") loadAnalytics();
-    if(button.dataset.tab==="studentsTab") loadStudents();
-    if(button.dataset.tab==="paymentsTab") loadPayments();
-    if(button.dataset.tab==="subscriptionsTab") loadSubscriptions();
+document.querySelectorAll("[data-tab]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===button));
+    document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.id===button.dataset.tab));
+    const tab=button.dataset.tab;
+    if(tab==="topicsTab")loadTopics();
+    if(tab==="analyticsTab")loadAnalytics();
+    if(tab==="studentsTab")loadStudents();
+    if(tab==="paymentsTab")loadPayments();
+    if(tab==="subscriptionsTab")loadSubscriptions();
   });
 });
 
-async function refreshAll() {
-  if (!db) return;
-
+async function refreshAll(){
+  if(!db)return;
   await loadSubjects();
   await loadTopics();
   await loadResources();
@@ -616,1289 +396,728 @@ async function refreshAll() {
   await loadStudents();
 }
 
-/* SUBJECT MANAGEMENT */
+/* SUBJECTS */
 
-async function loadSubjects() {
-  const list = el("subjectList");
-  list.textContent = "Loading…";
+async function loadSubjects(){
+  const list=$("subjectList");list.textContent="Loading…";
+  try{
+    const {data,error}=await db.from("subjects")
+      .select("id,name,description,created_at").order("name");
+    if(error)throw error;
+    subjectsCache=data||[];
+    $("statSubjects").textContent=subjectsCache.length;
 
-  const {data,error} = await db
-    .from("subjects")
-    .select("id,name,description,created_at")
-    .order("name");
-
-  if(error) {
-    list.textContent = errorText("Could not load subjects: ",error);
-    return;
-  }
-
-  subjectsCache = data || [];
-  list.replaceChildren();
-
-  const selects = [
-    el("resourceSubject"),
-    el("mcqSubject"),
-    el("topicSubject")
-  ];
-
-  selects.forEach(select => {
-    const old = select.value;
-    select.replaceChildren();
-    option(select,"","Choose a subject");
-
-    subjectsCache.forEach(subject =>
-      option(select,subject.id,subject.name)
-    );
-
-    if(subjectsCache.some(s=>s.id===old)) select.value = old;
-  });
-
-  el("statSubjects").textContent = subjectsCache.length;
-
-  if(!subjectsCache.length) {
-    list.textContent = "No subjects yet. Add your first subject above.";
-    return;
-  }
-
-  subjectsCache.forEach(subject => {
-    const c = card(subject.name);
-    line(c,"Description",subject.description || "—");
-    line(c,"Created",formatDate(subject.created_at));
-    action(c,"Edit",()=>editSubject(subject));
-    action(c,"Delete",()=>deleteSubject(subject.id),"danger");
-    list.appendChild(c);
-  });
-
-  fillTopicSelect("resourceSubject","resourceTopic");
-  fillTopicSelect("mcqSubject","mcqTopic");
-}
-
-function clearSubjectForm() {
-  el("subjectId").value = "";
-  el("subjectName").value = "";
-  el("subjectDescription").value = "";
-}
-
-function editSubject(subject) {
-  el("subjectId").value = subject.id;
-  el("subjectName").value = subject.name;
-  el("subjectDescription").value = subject.description || "";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function saveSubject(event) {
-  event.preventDefault();
-  const id = el("subjectId").value;
-
-  const row = {
-    name:el("subjectName").value.trim(),
-    description:el("subjectDescription").value.trim() || null
-  };
-
-  if (!row.name) {
-    alert("Enter a subject name.");
-    return;
-  }
-
-  const query = id
-    ? db.from("subjects").update(row).eq("id",id)
-    : db.from("subjects").insert(row);
-
-  const {error} = await query;
-
-  if(error) {
-    alert(errorText("Could not save subject: ",error));
-    return;
-  }
-
-  clearSubjectForm();
-  await loadSubjects();
-  await loadTopics();
-  alert("Subject saved.");
-}
-
-async function deleteSubject(id) {
-  if(!confirm("Delete this subject? The database may prevent deletion if resources or MCQs still use it.")) return;
-
-  const {error} = await db.from("subjects").delete().eq("id",id);
-
-  if(error) {
-    alert(errorText("Could not delete subject: ",error));
-    return;
-  }
-
-  await loadSubjects();
-  await loadTopics();
-  alert("Subject deleted.");
-}
-
-el("subjectForm").addEventListener("submit",saveSubject);
-
-/* TOPIC MANAGEMENT */
-
-function fillTopicSelect(subjectSelectId,topicSelectId) {
-  const subjectSelect = el(subjectSelectId);
-  const topicSelect = el(topicSelectId);
-
-  if(!subjectSelect || !topicSelect) return;
-
-  const subjectId = subjectSelect.value;
-  const previous = topicSelect.value;
-
-  topicSelect.replaceChildren();
-  option(topicSelect,"","Choose a topic");
-
-  const available = topicsCache
-    .filter(topic => topic.subject_id === subjectId)
-    .sort((a,b) => a.display_order - b.display_order);
-
-  available.forEach(topic => {
-    option(topicSelect,topic.id,
-      topic.title + (topic.is_published ? "" : " (Unpublished)")
-    );
-  });
-
-  if(available.some(topic => topic.id === previous)) {
-    topicSelect.value = previous;
-  }
-}
-
-el("resourceSubject").addEventListener("change",() => {
-  fillTopicSelect("resourceSubject","resourceTopic");
-});
-
-el("mcqSubject").addEventListener("change",() => {
-  fillTopicSelect("mcqSubject","mcqTopic");
-});
-
-async function loadTopics() {
-  const list = el("topicList");
-  list.textContent = "Loading topics…";
-
-  const {data,error} = await db
-    .from("subject_topics")
-    .select("id,subject_id,title,slug,display_order,is_published,created_at")
-    .order("display_order");
-
-  if(error) {
-    list.textContent = errorText("Could not load topics: ",error);
-    return;
-  }
-
-  topicsCache = data || [];
-  el("statTopics").textContent = topicsCache.length;
-
-  fillTopicSelect("resourceSubject","resourceTopic");
-  fillTopicSelect("mcqSubject","mcqTopic");
-
-  const oldSubject = el("topicSubject").value;
-  el("topicSubject").replaceChildren();
-  option(el("topicSubject"),"","Choose a subject");
-
-  subjectsCache.forEach(subject =>
-    option(el("topicSubject"),subject.id,subject.name)
-  );
-
-  if(subjectsCache.some(s=>s.id===oldSubject)) {
-    el("topicSubject").value = oldSubject;
-  }
-
-  list.replaceChildren();
-
-  if(!topicsCache.length) {
-    list.textContent = "No topics found.";
-    return;
-  }
-
-  subjectsCache.forEach(subject => {
-    const group = document.createElement("section");
-    group.className = "topic-group";
-    group.appendChild(make("h3",subject.name));
-
-    const subjectTopics = topicsCache
-      .filter(t=>t.subject_id===subject.id)
-      .sort((a,b)=>a.display_order-b.display_order);
-
-    if(!subjectTopics.length) {
-      const p = make("p","No topics added yet.");
-      p.className = "small";
-      group.appendChild(p);
-    }
-
-    subjectTopics.forEach(topic => {
-      const c = card(topic.title);
-      line(c,"Order",topic.display_order);
-      line(c,"Status",topic.is_published ? "Published" : "Unpublished");
-
-      action(c,"Edit",()=>editTopic(topic));
-      action(c,topic.is_published ? "Unpublish" : "Publish",
-        ()=>toggleTopic(topic));
-      action(c,"Delete",()=>deleteTopic(topic.id),"danger");
-
-      group.appendChild(c);
+    ["resourceSubject","mcqSubject","topicSubject"].forEach(id=>{
+      const select=$(id),old=select.value;
+      select.replaceChildren();option(select,"","Choose a subject");
+      subjectsCache.forEach(s=>option(select,s.id,s.name));
+      if(subjectsCache.some(s=>s.id===old))select.value=old;
     });
 
-    list.appendChild(group);
-  });
+    list.replaceChildren();
+    if(!subjectsCache.length){list.textContent="No subjects yet.";return;}
+    subjectsCache.forEach(subject=>{
+      const c=card(subject.name);
+      line(c,"Description",subject.description||"—");
+      line(c,"Created",formatDate(subject.created_at));
+      action(c,"Edit",()=>editSubject(subject));
+      action(c,"Delete",()=>deleteSubject(subject.id),"danger");
+      list.appendChild(c);
+    });
+    fillTopicSelect("resourceSubject","resourceTopic");
+    fillTopicSelect("mcqSubject","mcqTopic");
+  }catch(error){list.textContent=errorText("Could not load subjects: ",error);}
 }
-
-function clearTopicForm() {
-  el("topicId").value = "";
-  el("topicTitle").value = "";
-  el("topicOrder").value = "1";
-  el("topicPublished").checked = true;
+function clearSubjectForm(){
+  $("subjectId").value="";$("subjectName").value="";$("subjectDescription").value="";
 }
-
-function editTopic(topic) {
-  el("topicId").value = topic.id;
-  el("topicSubject").value = topic.subject_id;
-  el("topicTitle").value = topic.title;
-  el("topicOrder").value = topic.display_order;
-  el("topicPublished").checked = !!topic.is_published;
+function editSubject(s){
+  $("subjectId").value=s.id;$("subjectName").value=s.name;
+  $("subjectDescription").value=s.description||"";
   window.scrollTo({top:0,behavior:"smooth"});
 }
-
-async function saveTopic(event) {
+async function saveSubject(event){
   event.preventDefault();
-
-  const id = el("topicId").value;
-  const title = el("topicTitle").value.trim();
-  const subjectId = el("topicSubject").value;
-  const order = Number(el("topicOrder").value);
-
-  if(!subjectId || !title || !Number.isInteger(order) || order < 1) {
-    alert("Choose a subject, enter a topic name and a valid display order.");
-    return;
-  }
-
-  const row = {
-    subject_id:subjectId,
-    title,
-    slug:slugify(title),
-    display_order:order,
-    is_published:el("topicPublished").checked
-  };
-
-  const query = id
-    ? db.from("subject_topics").update(row).eq("id",id)
-    : db.from("subject_topics").insert(row);
-
-  const {error} = await query;
-
-  if(error) {
-    alert(errorText("Could not save topic: ",error));
-    return;
-  }
-
-  clearTopicForm();
-  await loadTopics();
-  alert("Topic saved successfully.");
+  const id=$("subjectId").value;
+  const row={name:$("subjectName").value.trim(),description:$("subjectDescription").value.trim()||null};
+  if(!row.name){alert("Enter a subject name.");return;}
+  try{
+    const result=id
+      ?await db.from("subjects").update(row).eq("id",id)
+      :await db.from("subjects").insert(row);
+    if(result.error)throw result.error;
+    clearSubjectForm();await loadSubjects();await loadTopics();
+    alert("Subject saved.");
+  }catch(error){alert(errorText("Could not save subject: ",error));}
 }
-
-async function toggleTopic(topic) {
-  const {error} = await db.from("subject_topics")
-    .update({is_published:!topic.is_published})
-    .eq("id",topic.id);
-
-  if(error) {
-    alert(errorText("Could not update topic: ",error));
-    return;
-  }
-
-  await loadTopics();
+async function deleteSubject(id){
+  if(!confirm("Delete this subject? The database may prevent deletion if resources or MCQs use it."))return;
+  const {error}=await db.from("subjects").delete().eq("id",id);
+  if(error){alert(errorText("Could not delete subject: ",error));return;}
+  await loadSubjects();await loadTopics();
 }
+$("subjectForm").addEventListener("submit",saveSubject);
+$("clearSubject").addEventListener("click",clearSubjectForm);
+$("refreshSubjects").addEventListener("click",loadSubjects);
 
-async function deleteTopic(id) {
-  if(!confirm(
-    "Delete this topic? The database will prevent deletion if resources or MCQs still reference it."
-  )) return;
+/* TOPICS */
 
-  const {error} = await db.from("subject_topics")
-    .delete().eq("id",id);
-
-  if(error) {
-    alert(errorText("Could not delete topic: ",error));
-    return;
-  }
-
-  await loadTopics();
-  alert("Topic deleted.");
+function fillTopicSelect(subjectSelectId,topicSelectId){
+  const subjectSelect=$(subjectSelectId),topicSelect=$(topicSelectId);
+  if(!subjectSelect||!topicSelect)return;
+  const subjectId=subjectSelect.value,previous=topicSelect.value;
+  topicSelect.replaceChildren();option(topicSelect,"","Choose a topic");
+  const available=topicsCache.filter(t=>t.subject_id===subjectId)
+    .sort((a,b)=>a.display_order-b.display_order);
+  available.forEach(t=>option(topicSelect,t.id,t.title+(t.is_published?"":" (Unpublished)")));
+  if(available.some(t=>t.id===previous))topicSelect.value=previous;
 }
+$("resourceSubject").addEventListener("change",()=>fillTopicSelect("resourceSubject","resourceTopic"));
+$("mcqSubject").addEventListener("change",()=>fillTopicSelect("mcqSubject","mcqTopic"));
 
-el("topicForm").addEventListener("submit",saveTopic);
+async function loadTopics(){
+  const list=$("topicList");list.textContent="Loading topics…";
+  try{
+    const {data,error}=await db.from("subject_topics")
+      .select("id,subject_id,title,slug,display_order,is_published,created_at")
+      .order("display_order");
+    if(error)throw error;
+    topicsCache=data||[];
+    $("statTopics").textContent=topicsCache.length;
+    fillTopicSelect("resourceSubject","resourceTopic");
+    fillTopicSelect("mcqSubject","mcqTopic");
 
-/* LEARNING MATERIALS */
+    const old=$("topicSubject").value;
+    $("topicSubject").replaceChildren();option($("topicSubject"),"","Choose a subject");
+    subjectsCache.forEach(s=>option($("topicSubject"),s.id,s.name));
+    if(subjectsCache.some(s=>s.id===old))$("topicSubject").value=old;
 
-function clearResourceForm() {
-  el("resourceId").value = "";
-  el("resourceTitle").value = "";
-  el("resourceDescription").value = "";
-  el("resourceContent").value = "";
-  el("resourceVideo").value = "";
-  el("resourceFile").value = "";
-  el("resourcePublished").checked = false;
-  el("resourceType").value = "notes";
-  el("resourceTopic").value = "";
-  setText("existingFile","");
-}
-
-function getUploadContentType(file,resourceType) {
-  const name = file.name.toLowerCase();
-
-  if(name.endsWith(".pdf")) return "application/pdf";
-  if(name.endsWith(".doc")) return "application/msword";
-  if(name.endsWith(".docx")) {
-    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  }
-  if(name.endsWith(".ppt")) return "application/vnd.ms-powerpoint";
-  if(name.endsWith(".pptx")) {
-    return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-  }
-
-  if(file.type) return file.type;
-  if(resourceType==="video") return "video/mp4";
-  return "application/octet-stream";
-}
-
-async function saveResource(event) {
-  event.preventDefault();
-
-  const id = el("resourceId").value;
-  const old = resourceCache.find(r=>r.id===id);
-  let filePath = old?.file_path || null;
-
-  const file = el("resourceFile").files[0];
-  const resourceType = el("resourceType").value;
-
-  const subjectId = el("resourceSubject").value;
-  const topicId = el("resourceTopic").value;
-
-  if(!subjectId || !topicId) {
-    alert("Select both a subject and a topic.");
-    return;
-  }
-
-  const selectedTopic = topicsCache.find(t =>
-    t.id===topicId && t.subject_id===subjectId
-  );
-
-  if(!selectedTopic) {
-    alert("The selected topic does not belong to this subject.");
-    return;
-  }
-
-  if(file) {
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path = "admin/" + crypto.randomUUID() + "-" + safeName;
-    const contentType = getUploadContentType(file,resourceType);
-
-    const {error:uploadError} = await db.storage
-      .from(BUCKET)
-      .upload(path,file,{
-        upsert:false,
-        contentType,
-        cacheControl:"3600"
+    list.replaceChildren();
+    if(!topicsCache.length){list.textContent="No topics found.";return;}
+    subjectsCache.forEach(subject=>{
+      const group=document.createElement("section");group.className="topic-group";
+      group.appendChild(make("h3",subject.name));
+      const entries=topicsCache.filter(t=>t.subject_id===subject.id)
+        .sort((a,b)=>a.display_order-b.display_order);
+      if(!entries.length){const p=make("p","No topics added yet.");p.className="small";group.appendChild(p);}
+      entries.forEach(topic=>{
+        const c=card(topic.title);
+        line(c,"Order",topic.display_order);
+        line(c,"Status",topic.is_published?"Published":"Unpublished");
+        action(c,"Edit",()=>editTopic(topic));
+        action(c,topic.is_published?"Unpublish":"Publish",()=>toggleTopic(topic));
+        action(c,"Delete",()=>deleteTopic(topic.id),"danger");
+        group.appendChild(c);
       });
-
-    if(uploadError) {
-      alert(errorText("File upload failed: ",uploadError));
-      return;
-    }
-
-    filePath = path;
-  }
-
-  const row = {
-    subject_id:subjectId,
-    topic_id:topicId,
-    title:el("resourceTitle").value.trim(),
-    description:el("resourceDescription").value.trim() || null,
-    resource_type:resourceType,
-    file_path:filePath,
-    video_url:el("resourceVideo").value.trim() || null,
-    content:el("resourceContent").value || null,
-    published:el("resourcePublished").checked
-  };
-
-  if(!row.title) {
-    alert("Enter a resource title.");
-    return;
-  }
-
-  const query = id
-    ? db.from("resources").update(row).eq("id",id)
-    : db.from("resources").insert(row);
-
-  const {error} = await query;
-
-  if(error) {
-    alert(errorText("Could not save material: ",error));
-    return;
-  }
-
-  clearResourceForm();
-  await loadResources();
-  alert("Learning material saved.");
+      list.appendChild(group);
+    });
+  }catch(error){list.textContent=errorText("Could not load topics: ",error);}
 }
-
-async function loadResources() {
-  const list = el("resourceList");
-  list.textContent = "Loading…";
-
-  const {data,error} = await db
-    .from("resources")
-    .select("id,subject_id,topic_id,title,description,resource_type,file_path,video_url,content,published,created_at")
-    .order("created_at",{ascending:false});
-
-  if(error) {
-    list.textContent = errorText("Could not load materials: ",error);
-    return;
-  }
-
-  resourceCache = data || [];
-  el("statResources").textContent = resourceCache.length;
-  list.replaceChildren();
-
-  if(!resourceCache.length) {
-    list.textContent = "No learning materials found.";
-    return;
-  }
-
-  resourceCache.forEach(resource => {
-    const subject = subjectsCache.find(s=>s.id===resource.subject_id);
-    const topic = topicsCache.find(t=>t.id===resource.topic_id);
-    const c = card(resource.title);
-
-    line(c,"Subject",subject?.name || resource.subject_id);
-    line(c,"Topic",topic?.title || "Not assigned");
-    line(c,"Type",resource.resource_type);
-    line(c,"Published",resource.published ? "Yes" : "No");
-    line(c,"File path",resource.file_path || "—");
-    line(c,"Video URL",resource.video_url || "—");
-
-    action(c,"Edit",()=>editResource(resource));
-    action(c,resource.published ? "Unpublish" : "Publish",
-      ()=>toggleResource(resource));
-    action(c,"Delete",()=>deleteResource(resource.id),"danger");
-
-    if(resource.file_path) {
-      action(c,"Preview / open file",()=>adminFileLink(resource.file_path));
-    }
-
-    list.appendChild(c);
-  });
+function clearTopicForm(){
+  $("topicId").value="";$("topicTitle").value="";
+  $("topicOrder").value="1";$("topicPublished").checked=true;
 }
-
-function editResource(resource) {
-  el("resourceId").value = resource.id;
-  el("resourceSubject").value = resource.subject_id;
-  fillTopicSelect("resourceSubject","resourceTopic");
-  el("resourceTopic").value = resource.topic_id || "";
-  el("resourceType").value = resource.resource_type;
-  el("resourceTitle").value = resource.title || "";
-  el("resourceDescription").value = resource.description || "";
-  el("resourceContent").value = resource.content || "";
-  el("resourceVideo").value = resource.video_url || "";
-  el("resourcePublished").checked = !!resource.published;
-
-  setText("existingFile",resource.file_path
-    ? "Current file: " + resource.file_path
-    : "No uploaded file");
-
+function editTopic(t){
+  $("topicId").value=t.id;$("topicSubject").value=t.subject_id;
+  $("topicTitle").value=t.title;$("topicOrder").value=t.display_order;
+  $("topicPublished").checked=!!t.is_published;
   window.scrollTo({top:0,behavior:"smooth"});
 }
-
-async function adminFileLink(path) {
-  const {data,error} = await db.storage
-    .from(BUCKET)
-    .createSignedUrl(path,120,{download:false});
-
-  if(error) {
-    alert(errorText("Could not create temporary link: ",error));
-    return;
+async function saveTopic(event){
+  event.preventDefault();
+  const id=$("topicId").value,title=$("topicTitle").value.trim();
+  const subjectId=$("topicSubject").value,order=Number($("topicOrder").value);
+  if(!subjectId||!title||!Number.isInteger(order)||order<1){
+    alert("Choose a subject, enter a topic name and a valid display order.");return;
   }
+  const row={subject_id:subjectId,title,slug:slugify(title),display_order:order,is_published:$("topicPublished").checked};
+  try{
+    const result=id
+      ?await db.from("subject_topics").update(row).eq("id",id)
+      :await db.from("subject_topics").insert(row);
+    if(result.error)throw result.error;
+    clearTopicForm();await loadTopics();alert("Topic saved.");
+  }catch(error){alert(errorText("Could not save topic: ",error));}
+}
+async function toggleTopic(topic){
+  const {error}=await db.from("subject_topics").update({is_published:!topic.is_published}).eq("id",topic.id);
+  if(error){alert(errorText("Could not update topic: ",error));return;}
+  await loadTopics();
+}
+async function deleteTopic(id){
+  if(!confirm("Delete this topic? The database may prevent deletion if resources or MCQs reference it."))return;
+  const {error}=await db.from("subject_topics").delete().eq("id",id);
+  if(error){alert(errorText("Could not delete topic: ",error));return;}
+  await loadTopics();
+}
+$("topicForm").addEventListener("submit",saveTopic);
+$("clearTopic").addEventListener("click",clearTopicForm);
+$("refreshTopics").addEventListener("click",loadTopics);
 
+/* RESOURCES */
+
+function clearResourceForm(){
+  $("resourceId").value="";$("resourceTitle").value="";
+  $("resourceDescription").value="";$("resourceContent").value="";
+  $("resourceVideo").value="";$("resourceFile").value="";
+  $("resourcePublished").checked=false;$("resourceType").value="notes";
+  $("resourceTopic").value="";setText("existingFile","");
+}
+function getUploadContentType(file){
+  const name=file.name.toLowerCase();
+  if(name.endsWith(".pdf"))return "application/pdf";
+  if(name.endsWith(".doc"))return "application/msword";
+  if(name.endsWith(".docx"))return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if(name.endsWith(".ppt"))return "application/vnd.ms-powerpoint";
+  if(name.endsWith(".pptx"))return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  return file.type||"application/octet-stream";
+}
+async function saveResource(event){
+  event.preventDefault();
+  const id=$("resourceId").value;
+  const old=resourceCache.find(r=>r.id===id);
+  const file=$("resourceFile").files[0];
+  const subjectId=$("resourceSubject").value,topicId=$("resourceTopic").value;
+  const title=$("resourceTitle").value.trim();
+  const resourceType=$("resourceType").value;
+
+  if(!title){alert("Enter a resource title.");return;}
+  if(!subjectId||!topicId){alert("Select both a subject and a topic.");return;}
+  const selectedTopic=topicsCache.find(t=>t.id===topicId&&t.subject_id===subjectId);
+  if(!selectedTopic){alert("The selected topic does not belong to this subject.");return;}
+
+  let filePath=old?.file_path||null;
+  let newlyUploadedPath=null;
+
+  try{
+    if(file){
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      newlyUploadedPath="admin/"+crypto.randomUUID()+"-"+safeName;
+      const {error}=await db.storage.from(BUCKET).upload(newlyUploadedPath,file,{
+        upsert:false,contentType:getUploadContentType(file),cacheControl:"3600"
+      });
+      if(error)throw error;
+      filePath=newlyUploadedPath;
+    }
+
+    const row={
+      subject_id:subjectId,topic_id:topicId,title,
+      description:$("resourceDescription").value.trim()||null,
+      resource_type:resourceType,file_path:filePath,
+      video_url:$("resourceVideo").value.trim()||null,
+      content:$("resourceContent").value||null,
+      published:$("resourcePublished").checked
+    };
+
+    const result=id
+      ?await db.from("resources").update(row).eq("id",id)
+      :await db.from("resources").insert(row);
+
+    if(result.error)throw result.error;
+
+    // Remove the previous file only after the database update succeeds.
+    if(file&&old?.file_path){
+      const removal=await db.storage.from(BUCKET).remove([old.file_path]);
+      if(removal.error)console.warn("Old file cleanup failed:",removal.error.message);
+    }
+
+    clearResourceForm();await loadResources();alert("Learning material saved.");
+  }catch(error){
+    // Do not leave a newly uploaded file behind if the database save fails.
+    if(newlyUploadedPath){
+      await db.storage.from(BUCKET).remove([newlyUploadedPath]);
+    }
+    alert(errorText("Could not save material: ",error));
+  }
+}
+async function loadResources(){
+  const list=$("resourceList");list.textContent="Loading…";
+  try{
+    const {data,error}=await db.from("resources")
+      .select("id,subject_id,topic_id,title,description,resource_type,file_path,video_url,content,published,created_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    resourceCache=data||[];$("statResources").textContent=resourceCache.length;
+    list.replaceChildren();
+    if(!resourceCache.length){list.textContent="No learning materials found.";return;}
+    resourceCache.forEach(r=>{
+      const subject=subjectsCache.find(s=>s.id===r.subject_id);
+      const topic=topicsCache.find(t=>t.id===r.topic_id);
+      const c=card(r.title);
+      line(c,"Subject",subject?.name||r.subject_id);
+      line(c,"Topic",topic?.title||"Not assigned");
+      line(c,"Type",r.resource_type);
+      line(c,"Published",r.published?"Yes":"No");
+      line(c,"File path",r.file_path||"—");
+      line(c,"Video URL",r.video_url||"—");
+      action(c,"Edit",()=>editResource(r));
+      action(c,r.published?"Unpublish":"Publish",()=>toggleResource(r));
+      action(c,"Delete",()=>deleteResource(r.id),"danger");
+      if(r.file_path)action(c,"Preview / open file",()=>adminFileLink(r.file_path));
+      list.appendChild(c);
+    });
+  }catch(error){list.textContent=errorText("Could not load materials: ",error);}
+}
+function editResource(r){
+  $("resourceId").value=r.id;$("resourceSubject").value=r.subject_id;
+  fillTopicSelect("resourceSubject","resourceTopic");
+  $("resourceTopic").value=r.topic_id||"";
+  $("resourceType").value=r.resource_type;$("resourceTitle").value=r.title||"";
+  $("resourceDescription").value=r.description||"";
+  $("resourceContent").value=r.content||"";$("resourceVideo").value=r.video_url||"";
+  $("resourcePublished").checked=!!r.published;$("resourceFile").value="";
+  setText("existingFile",r.file_path?"Current file: "+r.file_path:"No uploaded file");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function adminFileLink(path){
+  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,120,{download:false});
+  if(error){alert(errorText("Could not create temporary link: ",error));return;}
   window.open(data.signedUrl,"_blank","noopener");
 }
-
-async function toggleResource(resource) {
-  const {error} = await db.from("resources")
-    .update({published:!resource.published})
-    .eq("id",resource.id);
-
-  if(error) {
-    alert(errorText("Could not update material: ",error));
-    return;
-  }
-
+async function toggleResource(r){
+  const {error}=await db.from("resources").update({published:!r.published}).eq("id",r.id);
+  if(error){alert(errorText("Could not update material: ",error));return;}
   await loadResources();
 }
-
-async function deleteResource(id) {
-  if(!confirm("Delete this learning material record? The uploaded file is not automatically removed.")) return;
-
-  const {error} = await db.from("resources").delete().eq("id",id);
-
-  if(error) {
-    alert(errorText("Could not delete material: ",error));
-    return;
+async function deleteResource(id){
+  if(!confirm("Delete this learning material record? Its uploaded file will also be removed if possible."))return;
+  const r=resourceCache.find(x=>x.id===id);
+  const {error}=await db.from("resources").delete().eq("id",id);
+  if(error){alert(errorText("Could not delete material: ",error));return;}
+  if(r?.file_path){
+    const removal=await db.storage.from(BUCKET).remove([r.file_path]);
+    if(removal.error)alert("Record deleted, but file cleanup failed: "+removal.error.message);
   }
-
   await loadResources();
 }
+$("resourceForm").addEventListener("submit",saveResource);
+$("clearResource").addEventListener("click",clearResourceForm);
+$("refreshResources").addEventListener("click",loadResources);
 
-el("resourceForm").addEventListener("submit",saveResource);
+/* MCQs */
 
-/* MCQ MANAGEMENT */
-
-function clearMcqForm() {
-  el("mcqQuestion").value = "";
-  el("mcqExplanation").value = "";
-  el("mcqTopic").value = "";
-
-  ["A","B","C","D"].forEach(letter => {
-    el("option"+letter).value = "";
-  });
-
-  el("correctOption").value = "0";
-  el("mcqPublished").checked = false;
+function clearMcqForm(){
+  $("mcqId").value="";$("mcqQuestion").value="";
+  $("mcqExplanation").value="";$("mcqTopic").value="";
+  ["A","B","C","D"].forEach(x=>$("option"+x).value="");
+  $("correctOption").value="0";$("mcqPublished").checked=false;
+  $("mcqFormHeading").textContent="Create MCQ";
+  $("saveMcqButton").textContent="Save MCQ";
 }
-
-function parseMcqCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-
-  for(let i=0;i<text.length;i++) {
-    const char = text[i];
-
-    if(char === '"' && quoted && text[i+1] === '"') {
-      cell += '"';
-      i++;
-    } else if(char === '"') {
-      quoted = !quoted;
-    } else if(char === "," && !quoted) {
-      row.push(cell.trim());
-      cell = "";
-    } else if((char === "\n" || char === "\r") && !quoted) {
-      if(char === "\r" && text[i+1] === "\n") i++;
-      row.push(cell.trim());
-      if(row.some(value=>value!=="")) rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += char;
-    }
+function parseMcqCsv(text){
+  const rows=[];let row=[],cell="",quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++;}
+    else if(ch==='"')quoted=!quoted;
+    else if(ch===","&&!quoted){row.push(cell.trim());cell="";}
+    else if((ch==="\n"||ch==="\r")&&!quoted){
+      if(ch==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell.trim());if(row.some(v=>v!==""))rows.push(row);
+      row=[];cell="";
+    }else cell+=ch;
   }
-
-  row.push(cell.trim());
-  if(row.some(value=>value!=="")) rows.push(row);
+  row.push(cell.trim());if(row.some(v=>v!==""))rows.push(row);
+  if(quoted)throw new Error("CSV contains an unclosed quotation mark.");
   return rows;
 }
-
-async function importMcqCsv() {
-  const file = el("mcqCsvFile").files[0];
-  const status = el("mcqImportStatus");
-
-  if(!file) {
-    status.textContent = "Please select a CSV file.";
-    return;
-  }
-
-  try {
-    status.textContent = "Reading CSV file...";
-
-    const rows = parseMcqCsv(await file.text());
-
-    if(rows.length<2) throw new Error("CSV has no question rows.");
-
-    const headers = rows[0].map(h =>
-      h.toLowerCase().trim().replace(/^\uFEFF/,"")
-    );
-
-    const required = [
-      "subject","topic","question","option_a","option_b",
-      "option_c","option_d","correct_option","explanation"
-    ];
-
-    for(const header of required) {
-      if(!headers.includes(header)) {
-        throw new Error("Missing CSV column: "+header);
-      }
-    }
-
-    const index = name => headers.indexOf(name);
-
-    const {data:subjects,error:subjectError} =
-      await db.from("subjects").select("id,name");
-
-    if(subjectError) throw subjectError;
-
-    const {data:topics,error:topicError} =
-      await db.from("subject_topics")
-        .select("id,subject_id,title");
-
-    if(topicError) throw topicError;
-
-    let imported = 0;
-    let failed = 0;
-    const errors = [];
-
-    for(let r=1;r<rows.length;r++) {
-      const values = rows[r];
-      const get = name => values[index(name)]?.trim() || "";
-
-      const subject = subjects.find(s =>
-        s.name.toLowerCase()===get("subject").toLowerCase()
-      );
-
-      const topic = subject && topics.find(t =>
-        t.subject_id===subject.id &&
-        t.title.toLowerCase()===get("topic").toLowerCase()
-      );
-
-      const options = [
-        get("option_a"),get("option_b"),
-        get("option_c"),get("option_d")
-      ];
-
-      const correct = get("correct_option").toUpperCase();
-
-      if(!subject || !topic || !get("question") ||
-        options.some(value=>!value) ||
-        !["A","B","C","D"].includes(correct)) {
-        failed++;
-        errors.push(`Row ${r+1}: invalid subject, topic, question or options`);
-        continue;
-      }
-
-      const {data:question,error:questionError} = await db
-        .from("mcqs")
-        .insert({
-          subject_id:subject.id,
-          topic_id:topic.id,
-          question:get("question"),
-          explanation:get("explanation") || null,
-          published:false
-        })
-        .select("id")
-        .single();
-
-      if(questionError) {
-        failed++;
-        errors.push(`Row ${r+1}: ${questionError.message}`);
-        continue;
-      }
-
-      const optionRows = options.map((value,i)=>({
-        mcq_id:question.id,
-        option_text:value,
-        is_correct:i==="ABCD".indexOf(correct)
-      }));
-
-      const {error:optionError} = await db
-        .from("mcq_options").insert(optionRows);
-
-      if(optionError) {
-        await db.from("mcqs").delete().eq("id",question.id);
-        failed++;
-        errors.push(`Row ${r+1}: could not save options`);
-        continue;
-      }
-
-      imported++;
-    }
-
-    status.textContent =
-      `Import finished: ${imported} imported, ${failed} failed.` +
-      (errors.length ? " First error: "+errors[0] : "");
-
-    await loadMcqs();
-
-  } catch(error) {
-    status.textContent = "Import failed: "+error.message;
-  }
-}
-
-async function saveMcq(event) {
+async function saveMcq(event){
   event.preventDefault();
+  const id=$("mcqId").value;
+  const subjectId=$("mcqSubject").value,topicId=$("mcqTopic").value;
+  const question=$("mcqQuestion").value.trim();
+  const values=["A","B","C","D"].map(x=>$("option"+x).value.trim());
+  const correct=Number($("correctOption").value);
+  const selectedTopic=topicsCache.find(t=>t.id===topicId&&t.subject_id===subjectId);
 
-  const subjectId = el("mcqSubject").value;
-  const topicId = el("mcqTopic").value;
+  if(!subjectId||!topicId||!selectedTopic||!question||values.some(v=>!v)){
+    alert("Complete the subject, topic, question and all four options.");return;
+  }
+  if(!Number.isInteger(correct)||correct<0||correct>3){
+    alert("Choose a valid correct option.");return;
+  }
 
-  const row = {
-    subject_id:subjectId,
-    topic_id:topicId,
-    question:el("mcqQuestion").value.trim(),
-    explanation:el("mcqExplanation").value.trim() || null,
-    published:el("mcqPublished").checked
+  const row={
+    subject_id:subjectId,topic_id:topicId,question,
+    explanation:$("mcqExplanation").value.trim()||null,
+    published:$("mcqPublished").checked
   };
 
-  const selectedTopic = topicsCache.find(t =>
-    t.id===topicId && t.subject_id===subjectId
-  );
-
-  const values = ["A","B","C","D"].map(letter =>
-    el("option"+letter).value.trim()
-  );
-
-  if(!subjectId || !topicId || !selectedTopic ||
-    !row.question || values.some(value=>!value)) {
-    alert("Complete the subject, topic, question and all four options.");
-    return;
-  }
-
-  const {data,error} = await db.from("mcqs")
-    .insert(row).select("id").single();
-
-  if(error) {
-    alert(errorText("Could not save MCQ: ",error));
-    return;
-  }
-
-  const options = values.map((value,index)=>({
-    mcq_id:data.id,
-    option_text:value,
-    is_correct:index===Number(el("correctOption").value)
-  }));
-
-  const {error:optionError} = await db.from("mcq_options").insert(options);
-
-  if(optionError) {
-    await db.from("mcqs").delete().eq("id",data.id);
-    alert(errorText("Could not save answer options: ",optionError));
-    return;
-  }
-
-  clearMcqForm();
-  await loadMcqs();
-  alert("MCQ and answer options saved.");
-}
-
-async function loadMcqs() {
-  const list = el("mcqList");
-  list.textContent = "Loading…";
-
-  const {data,error} = await db.from("mcqs")
-    .select("id,subject_id,topic_id,question,explanation,published,created_at")
-    .order("created_at",{ascending:false});
-
-  if(error) {
-    list.textContent = errorText("Could not load MCQs: ",error);
-    return;
-  }
-
-  el("statMcqs").textContent = (data || []).length;
-  list.replaceChildren();
-
-  if(!data?.length) {
-    list.textContent = "No MCQs found.";
-    return;
-  }
-
-  data.forEach(question => {
-    const subject = subjectsCache.find(s=>s.id===question.subject_id);
-    const topic = topicsCache.find(t=>t.id===question.topic_id);
-    const c = card(question.question);
-
-    line(c,"Subject",subject?.name || question.subject_id);
-    line(c,"Topic",topic?.title || "Not assigned");
-    line(c,"Published",question.published ? "Yes" : "No");
-    line(c,"Explanation",question.explanation || "—");
-
-    action(c,question.published ? "Unpublish" : "Publish",
-      ()=>toggleMcq(question));
-
-    list.appendChild(c);
-  });
-}
-
-async function toggleMcq(question) {
-  const {error} = await db.from("mcqs")
-    .update({published:!question.published})
-    .eq("id",question.id);
-
-  if(error) {
-    alert(errorText("Could not update MCQ: ",error));
-    return;
-  }
-
-  await loadMcqs();
-}
-
-el("mcqForm").addEventListener("submit",saveMcq);
-
-/* PAYMENT MANAGEMENT */
-
-async function loadPayments() {
-  const list = el("paymentList");
-  list.textContent = "Loading…";
-
-  const {data,error} = await db.from("payment_requests")
-    .select("id,user_id,plan_id,payment_method,transaction_reference,amount_etb,status,created_at,reviewed_at")
-    .order("created_at",{ascending:false});
-
-  if(error) {
-    list.textContent = errorText("Could not load payments: ",error);
-    return;
-  }
-
-  const pending = (data || []).filter(p=>p.status==="pending").length;
-  el("statPayments").textContent = pending;
-  list.replaceChildren();
-
-  if(!data?.length) {
-    list.textContent = "No payment requests yet.";
-    return;
-  }
-
-  data.forEach(payment => {
-    const c = card("Payment request — "+String(payment.status).toUpperCase());
-
-    line(c,"Student ID",payment.user_id);
-    line(c,"Plan ID",payment.plan_id);
-    line(c,"Amount",payment.amount_etb+" ETB");
-    line(c,"Method",payment.payment_method);
-    line(c,"Transaction reference",payment.transaction_reference);
-    line(c,"Submitted",formatDate(payment.created_at));
-
-    if(payment.status==="pending") {
-      action(c,"Approve after verification",
-        ()=>approvePayment(payment.id),"green");
-      action(c,"Reject",()=>rejectPayment(payment.id),"danger");
+  try{
+    let mcqId=id;
+    if(id){
+      const {error}=await db.from("mcqs").update(row).eq("id",id);
+      if(error)throw error;
+    }else{
+      const {data,error}=await db.from("mcqs").insert(row).select("id").single();
+      if(error)throw error;
+      mcqId=data.id;
     }
 
-    list.appendChild(c);
-  });
-}
+    // Update existing ordered options where possible. Insert missing rows,
+    // then remove any extra rows after the four expected options are saved.
+    const {data:existing,error:readError}=await db.from("mcq_options")
+      .select("id,option_order").eq("mcq_id",mcqId).order("option_order");
+    if(readError)throw readError;
 
-async function approvePayment(id) {
-  const verified = confirm(
-    "Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account?"
-  );
+    const oldByOrder=new Map((existing||[]).map(o=>[o.option_order,o]));
+    for(let i=0;i<4;i++){
+      const optionRow={
+        mcq_id:mcqId,option_text:values[i],
+        is_correct:i===correct,option_order:i+1
+      };
+      const oldOption=oldByOrder.get(i+1);
+      const result=oldOption
+        ?await db.from("mcq_options").update(optionRow).eq("id",oldOption.id)
+        :await db.from("mcq_options").insert(optionRow);
+      if(result.error)throw result.error;
+    }
 
-  if(!verified) return;
+    const extras=(existing||[]).filter(o=>!Number.isInteger(o.option_order)||o.option_order<1||o.option_order>4);
+    if(extras.length){
+      const {error}=await db.from("mcq_options").delete().in("id",extras.map(o=>o.id));
+      if(error)throw error;
+    }
 
-  const {data,error} = await db.rpc(
-    "approve_payment_request",{request_id:id}
-  );
-
-  if(error) {
-    alert(errorText("Approval failed: ",error));
-    return;
+    clearMcqForm();await loadMcqs();
+    alert(id?"MCQ updated successfully.":"MCQ and options saved successfully.");
+  }catch(error){
+    alert(errorText("Could not save MCQ: ",error));
   }
-
-  alert(data || "Payment approved.");
-
-  await loadPayments();
-  await loadSubscriptions();
-  await loadStudents();
-  await loadAnalytics();
 }
+async function editMcq(q){
+  try{
+    const {data:options,error}=await db.from("mcq_options")
+      .select("id,option_text,is_correct,option_order")
+      .eq("mcq_id",q.id).order("option_order");
+    if(error)throw error;
+    if(!options||options.length!==4)throw new Error("This question does not have exactly four saved options. Check its options before editing.");
 
-async function rejectPayment(id) {
-  if(!confirm("Reject this payment request?")) return;
-
-  const {error} = await db.from("payment_requests")
-    .update({
-      status:"rejected",
-      reviewed_at:new Date().toISOString()
-    })
-    .eq("id",id)
-    .eq("status","pending");
-
-  if(error) {
-    alert(errorText("Rejection failed: ",error));
-    return;
-  }
-
-  await loadPayments();
-  alert("Payment request rejected.");
+    $("mcqId").value=q.id;
+    $("mcqSubject").value=q.subject_id;
+    fillTopicSelect("mcqSubject","mcqTopic");
+    $("mcqTopic").value=q.topic_id||"";
+    $("mcqQuestion").value=q.question||"";
+    $("mcqExplanation").value=q.explanation||"";
+    options.forEach(o=>{
+      const index=o.option_order-1;
+      if(index>=0&&index<4)$("option"+["A","B","C","D"][index]).value=o.option_text;
+    });
+    const correct=options.find(o=>o.is_correct);
+    $("correctOption").value=correct?String(correct.option_order-1):"0";
+    $("mcqPublished").checked=!!q.published;
+    $("mcqFormHeading").textContent="Edit MCQ";
+    $("saveMcqButton").textContent="Update MCQ";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(error){alert(errorText("Could not load MCQ for editing: ",error));}
 }
-
-/* SUBSCRIPTION MANAGEMENT */
-
-async function loadSubscriptions() {
-  const list = el("subscriptionList");
-  list.textContent = "Loading…";
-
-  const {data,error} = await db.from("subscriptions")
-    .select("id,user_id,plan_id,starts_at,expires_at,payment_request_id,created_at")
-    .order("created_at",{ascending:false});
-
-  if(error) {
-    list.textContent = errorText("Could not load subscriptions: ",error);
-    return;
-  }
-
-  list.replaceChildren();
-
-  if(!data?.length) {
-    list.textContent = "No subscriptions found.";
-    return;
-  }
-
-  data.forEach(subscription => {
-    const active = new Date(subscription.expires_at)>new Date() &&
-      new Date(subscription.starts_at)<=new Date();
-
-    const c = card(active ? "Active subscription" : "Expired / not active");
-
-    line(c,"Student ID",subscription.user_id);
-    line(c,"Plan ID",subscription.plan_id);
-    line(c,"Starts",formatDate(subscription.starts_at));
-    line(c,"Expires",formatDate(subscription.expires_at));
-    line(c,"Payment request",subscription.payment_request_id || "—");
-
-    list.appendChild(c);
-  });
+async function deleteMcq(id){
+  if(!confirm("Permanently delete this MCQ and its answer options?"))return;
+  try{
+    const {error:optionError}=await db.from("mcq_options").delete().eq("mcq_id",id);
+    if(optionError)throw optionError;
+    const {error}=await db.from("mcqs").delete().eq("id",id);
+    if(error)throw error;
+    await loadMcqs();alert("MCQ deleted.");
+  }catch(error){alert(errorText("Could not delete MCQ: ",error));}
 }
+async function toggleMcq(q){
+  const {error}=await db.from("mcqs").update({published:!q.published}).eq("id",q.id);
+  if(error){alert(errorText("Could not update MCQ: ",error));return;}
+  await loadMcqs();
+}
+async function loadMcqs(){
+  const list=$("mcqList");list.textContent="Loading…";
+  try{
+    const {data,error}=await db.from("mcqs")
+      .select("id,subject_id,topic_id,question,explanation,published,created_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    mcqCache=data||[];$("statMcqs").textContent=mcqCache.length;
+    list.replaceChildren();
+    if(!mcqCache.length){list.textContent="No MCQs found.";return;}
+    mcqCache.forEach(q=>{
+      const subject=subjectsCache.find(s=>s.id===q.subject_id);
+      const topic=topicsCache.find(t=>t.id===q.topic_id);
+      const c=card(q.question);
+      line(c,"Subject",subject?.name||q.subject_id);
+      line(c,"Topic",topic?.title||"Not assigned");
+      line(c,"Published",q.published?"Yes":"No");
+      line(c,"Explanation",q.explanation||"—");
+      action(c,"Edit",()=>editMcq(q));
+      action(c,q.published?"Unpublish":"Publish",()=>toggleMcq(q));
+      action(c,"Delete",()=>deleteMcq(q.id),"danger");
+      list.appendChild(c);
+    });
+  }catch(error){list.textContent=errorText("Could not load MCQs: ",error);}
+}
+async function importMcqCsv(){
+  const file=$("mcqCsvFile").files[0],status=$("mcqImportStatus");
+  if(!file){status.textContent="Please select a CSV file.";return;}
+  try{
+    status.textContent="Reading CSV file…";
+    const rows=parseMcqCsv(await file.text());
+    if(rows.length<2)throw new Error("CSV has no question rows.");
+    const headers=rows[0].map(h=>h.toLowerCase().trim().replace(/^\uFEFF/,""));
+    const required=["subject","topic","question","option_a","option_b","option_c","option_d","correct_option","explanation"];
+    required.forEach(h=>{if(!headers.includes(h))throw new Error("Missing CSV column: "+h);});
+    const idx=name=>headers.indexOf(name);
+    const {data:subjects,error:se}=await db.from("subjects").select("id,name");
+    if(se)throw se;
+    const {data:topics,error:te}=await db.from("subject_topics").select("id,subject_id,title");
+    if(te)throw te;
+    let imported=0,failed=0;const errors=[];
+    for(let r=1;r<rows.length;r++){
+      const values=rows[r],get=name=>values[idx(name)]?.trim()||"";
+      const subject=subjects.find(s=>s.name.toLowerCase()===get("subject").toLowerCase());
+      const topic=subject&&topics.find(t=>t.subject_id===subject.id&&t.title.toLowerCase()===get("topic").toLowerCase());
+      const options=[get("option_a"),get("option_b"),get("option_c"),get("option_d")];
+      const correct=get("correct_option").toUpperCase();
+      if(!subject||!topic||!get("question")||options.some(v=>!v)||!["A","B","C","D"].includes(correct)){
+        failed++;errors.push("Row "+(r+1)+": invalid subject, topic, question or options");continue;
+      }
+      const {data:q,error:qe}=await db.from("mcqs").insert({
+        subject_id:subject.id,topic_id:topic.id,question:get("question"),
+        explanation:get("explanation")||null,published:false
+      }).select("id").single();
+      if(qe){failed++;errors.push("Row "+(r+1)+": "+qe.message);continue;}
+      const optionRows=options.map((value,i)=>({
+        mcq_id:q.id,option_text:value,is_correct:i==="ABCD".indexOf(correct),option_order:i+1
+      }));
+      const {error:oe}=await db.from("mcq_options").insert(optionRows);
+      if(oe){
+        await db.from("mcq_options").delete().eq("mcq_id",q.id);
+        await db.from("mcqs").delete().eq("id",q.id);
+        failed++;errors.push("Row "+(r+1)+": "+oe.message);continue;
+      }
+      imported++;
+    }
+    status.textContent=`Import finished: ${imported} imported, ${failed} failed.`+(errors.length?" First error: "+errors[0]:"");
+    await loadMcqs();
+  }catch(error){status.textContent="Import failed: "+error.message;}
+}
+$("mcqForm").addEventListener("submit",saveMcq);
+$("clearMcq").addEventListener("click",clearMcqForm);
+$("refreshMcqs").addEventListener("click",loadMcqs);
+$("importMcqCsv").addEventListener("click",importMcqCsv);
+
+/* PAYMENTS */
+
+async function loadPayments(){
+  const list=$("paymentList");list.textContent="Loading…";
+  try{
+    const {data,error}=await db.from("payment_requests")
+      .select("id,user_id,plan_id,payment_method,transaction_reference,amount_etb,status,created_at,reviewed_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    const rows=data||[];
+    $("statPayments").textContent=rows.filter(p=>p.status==="pending").length;
+    list.replaceChildren();
+    if(!rows.length){list.textContent="No payment requests yet.";return;}
+    rows.forEach(p=>{
+      const c=card("Payment request — "+String(p.status).toUpperCase());
+      line(c,"Student ID",p.user_id);line(c,"Plan ID",p.plan_id);
+      line(c,"Amount",p.amount_etb+" ETB");line(c,"Method",p.payment_method);
+      line(c,"Transaction reference",p.transaction_reference);
+      line(c,"Submitted",formatDate(p.created_at));
+      if(p.status==="pending"){
+        action(c,"Approve after verification",()=>approvePayment(p.id),"green");
+        action(c,"Reject",()=>rejectPayment(p.id),"danger");
+      }
+      list.appendChild(c);
+    });
+  }catch(error){list.textContent=errorText("Could not load payments: ",error);}
+}
+async function approvePayment(id){
+  if(!confirm("Have you independently confirmed that this exact transaction was received in your Telebirr or CBE account?"))return;
+  const {data,error}=await db.rpc("approve_payment_request",{request_id:id});
+  if(error){alert(errorText("Approval failed: ",error));return;}
+  alert(data||"Payment approved.");
+  await loadPayments();await loadSubscriptions();await loadStudents();await loadAnalytics();
+}
+async function rejectPayment(id){
+  if(!confirm("Reject this payment request?"))return;
+  const {error}=await db.from("payment_requests")
+    .update({status:"rejected",reviewed_at:new Date().toISOString()})
+    .eq("id",id).eq("status","pending");
+  if(error){alert(errorText("Rejection failed: ",error));return;}
+  await loadPayments();alert("Payment request rejected.");
+}
+$("refreshPayments").addEventListener("click",loadPayments);
+
+/* SUBSCRIPTIONS */
+
+async function loadSubscriptions(){
+  const list=$("subscriptionList");list.textContent="Loading…";
+  try{
+    const {data,error}=await db.from("subscriptions")
+      .select("id,user_id,plan_id,starts_at,expires_at,payment_request_id,created_at")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    list.replaceChildren();
+    if(!data?.length){list.textContent="No subscriptions found.";return;}
+    data.forEach(s=>{
+      const active=new Date(s.expires_at)>new Date()&&new Date(s.starts_at)<=new Date();
+      const c=card(active?"Active subscription":"Expired / not active");
+      line(c,"Student ID",s.user_id);line(c,"Plan ID",s.plan_id);
+      line(c,"Starts",formatDate(s.starts_at));line(c,"Expires",formatDate(s.expires_at));
+      line(c,"Payment request",s.payment_request_id||"—");
+      list.appendChild(c);
+    });
+  }catch(error){list.textContent=errorText("Could not load subscriptions: ",error);}
+}
+$("refreshSubscriptions").addEventListener("click",loadSubscriptions);
 
 /* ADMIN SUBSCRIPTION CONTROLS */
 
-async function loadPlans() {
-  const {data,error} = await db.from("subscription_plans")
+async function loadPlans(){
+  const {data,error}=await db.from("subscription_plans")
     .select("id,name,duration_days,price_etb,is_active")
-    .eq("is_active",true)
-    .order("price_etb");
-
-  if(error) throw error;
-  plansCache = data || [];
+    .eq("is_active",true).order("price_etb");
+  if(error)throw error;
+  plansCache=data||[];
 }
-
-async function manageStudentSubscription(actionName,student,extra={}) {
-  const confirmed = actionName==="activate"
-    ? confirm("Activate this student's selected subscription?")
-    : actionName==="extend"
-      ? confirm("Extend this student's subscription?")
-      : confirm("Revoke all subscription records for this student?");
-
-  if(!confirmed) return;
-
-  const {data,error} = await db.functions.invoke(
-    "admin-manage-subscription",
-    {body:{action:actionName,user_id:student.id,...extra}}
-  );
-
-  if(error) {
-    alert("Subscription operation failed: "+error.message);
-    return;
-  }
-
-  if(!data?.success) {
-    alert(data?.error || "Subscription operation failed.");
-    return;
-  }
-
-  alert(data.message || "Subscription updated.");
-
-  await loadStudents();
-  await loadSubscriptions();
-  await loadAnalytics();
+async function manageStudentSubscription(actionName,student,extra={}){
+  const question=actionName==="activate"?"Activate this student's selected subscription?":
+    actionName==="extend"?"Extend this student's subscription?":"Revoke all subscription records for this student?";
+  if(!confirm(question))return;
+  const {data,error}=await db.functions.invoke("admin-manage-subscription",{
+    body:{action:actionName,user_id:student.id,...extra}
+  });
+  if(error){alert("Subscription operation failed: "+error.message);return;}
+  if(!data?.success){alert(data?.error||"Subscription operation failed.");return;}
+  alert(data.message||"Subscription updated.");
+  await loadStudents();await loadSubscriptions();await loadAnalytics();
 }
-
-async function extendStudentSubscription(student) {
-  const answer = prompt("How many days should be added?");
-  if(answer===null) return;
-
-  const days = Number(answer);
-
-  if(!Number.isInteger(days) || days<1 || days>3650) {
-    alert("Enter a whole number between 1 and 3650.");
-    return;
-  }
-
+async function extendStudentSubscription(student){
+  const answer=prompt("How many days should be added?");
+  if(answer===null)return;
+  const days=Number(answer);
+  if(!Number.isInteger(days)||days<1||days>3650){alert("Enter a whole number between 1 and 3650.");return;}
   await manageStudentSubscription("extend",student,{days});
 }
 
-/* STUDENT MANAGEMENT */
+/* STUDENTS */
 
-async function loadStudents() {
-  const list = el("studentList");
-  list.textContent = "Loading students...";
-
-  try {
+async function loadStudents(){
+  const list=$("studentList");list.textContent="Loading students…";
+  try{
     await loadPlans();
-
-    const {data,error} = await db.functions.invoke(
-      "admin-students",{body:{}}
-    );
-
-    if(error) {
-      list.textContent = "Could not load students: "+error.message;
-      return;
-    }
-
-    if(!data || data.success===false) {
-      list.textContent = data?.error || "Unexpected student response.";
-      return;
-    }
-
-    studentsCache = Array.isArray(data.students)
-      ? data.students
-      : Array.isArray(data.data?.students)
-        ? data.data.students
-        : [];
-
+    const {data,error}=await db.functions.invoke("admin-students",{body:{}});
+    if(error)throw error;
+    if(!data||data.success===false)throw new Error(data?.error||"Unexpected student response.");
+    studentsCache=Array.isArray(data.students)?data.students:
+      Array.isArray(data.data?.students)?data.data.students:[];
     renderStudents();
-
-  } catch(error) {
-    list.textContent = "Student loading failed: "+
-      (error.message || "Unknown error");
-  }
+  }catch(error){list.textContent="Could not load students: "+error.message;}
 }
-
-function renderStudents() {
-  const list = el("studentList");
-  list.replaceChildren();
-
-  const search = el("studentSearch").value.trim().toLowerCase();
-
-  const filtered = studentsCache.filter(student =>
-    String(student.email || "").toLowerCase().includes(search)
-  );
-
-  if(!filtered.length) {
-    list.textContent = studentsCache.length
-      ? "No students match your search."
-      : "No registered students found.";
+function renderStudents(){
+  const list=$("studentList");list.replaceChildren();
+  const search=$("studentSearch").value.trim().toLowerCase();
+  const filtered=studentsCache.filter(s=>String(s.email||"").toLowerCase().includes(search));
+  if(!filtered.length){
+    list.textContent=studentsCache.length?"No students match your search.":"No registered students found.";
     return;
   }
-
-  filtered.forEach(student => {
-    const c = card(student.email || "Student");
-
-    line(c,"Student ID",student.id || "—");
+  filtered.forEach(student=>{
+    const c=card(student.email||"Student");
+    line(c,"Student ID",student.id||"—");
     line(c,"Registration date",formatDate(student.created_at));
-    line(c,"Subscription",student.subscription_status || "No active subscription");
-    line(c,"Anatomy trial",student.anatomy_trial_status || "No trial");
-
-    if(student.trial_expires_at) {
-      line(c,"Trial expires",formatDate(student.trial_expires_at));
-    }
-
-    const planSelect = document.createElement("select");
-    planSelect.setAttribute("aria-label","Subscription plan");
-    option(planSelect,"","Choose subscription plan");
-
-    plansCache.forEach(plan => {
-      option(planSelect,plan.id,
-        `${plan.name} — ${plan.price_etb} ETB (${plan.duration_days} days)`
-      );
-    });
-
-    c.appendChild(make("h3","Subscription controls"));
-    c.appendChild(planSelect);
-
+    line(c,"Subscription",student.subscription_status||"No active subscription");
+    line(c,"Anatomy trial",student.anatomy_trial_status||"No trial");
+    if(student.trial_expires_at)line(c,"Trial expires",formatDate(student.trial_expires_at));
+    const select=document.createElement("select");
+    select.setAttribute("aria-label","Subscription plan");
+    option(select,"","Choose subscription plan");
+    plansCache.forEach(p=>option(select,p.id,`${p.name} — ${p.price_etb} ETB (${p.duration_days} days)`));
+    c.appendChild(make("h3","Subscription controls"));c.appendChild(select);
     action(c,"Activate subscription",()=>{
-      if(!planSelect.value) {
-        alert("Please select a subscription plan.");
-        return;
-      }
-      manageStudentSubscription("activate",student,{
-        plan_id:planSelect.value
-      });
+      if(!select.value){alert("Please select a subscription plan.");return;}
+      manageStudentSubscription("activate",student,{plan_id:select.value});
     },"green");
-
-    action(c,"Extend subscription",
-      ()=>extendStudentSubscription(student));
-
-    action(c,"Revoke subscription",
-      ()=>manageStudentSubscription("revoke",student),"danger");
-
+    action(c,"Extend subscription",()=>extendStudentSubscription(student));
+    action(c,"Revoke subscription",()=>manageStudentSubscription("revoke",student),"danger");
     list.appendChild(c);
   });
 }
+$("studentSearch").addEventListener("input",renderStudents);
+$("refreshStudents").addEventListener("click",loadStudents);
 
-el("studentSearch").addEventListener("input",renderStudents);
+/* ANALYTICS */
 
-/* ADMIN ANALYTICS */
-
-async function loadAnalytics() {
-  const message = el("analyticsMessage");
-  message.classList.remove("success");
-  message.textContent = "Loading analytics...";
-
-  try {
-    const [studentsResult,subscriptionsResult,paymentsResult] =
-      await Promise.all([
-        db.functions.invoke("admin-students",{body:{}}),
-        db.from("subscriptions")
-          .select("id,user_id,starts_at,expires_at,payment_request_id"),
-        db.from("payment_requests")
-          .select("id,amount_etb,status")
-      ]);
-
-    if(studentsResult.error) throw studentsResult.error;
-    if(subscriptionsResult.error) throw subscriptionsResult.error;
-    if(paymentsResult.error) throw paymentsResult.error;
-
-    const studentData = studentsResult.data;
-
-    if(!studentData || studentData.success===false) {
-      throw new Error(studentData?.error || "Could not retrieve students.");
-    }
-
-    const students = Array.isArray(studentData.students)
-      ? studentData.students
-      : Array.isArray(studentData.data?.students)
-        ? studentData.data.students
-        : [];
-
-    const subscriptions = subscriptionsResult.data || [];
-    const payments = paymentsResult.data || [];
-    const now = new Date();
-
-    const approvedPayments = payments.filter(p =>
-      String(p.status).toLowerCase()==="approved"
-    );
-
-    const approvedPaymentIds = new Set(
-      approvedPayments.map(p=>p.id)
-    );
-
-    const activePaid = subscriptions.filter(s =>
-      s.payment_request_id &&
-      approvedPaymentIds.has(s.payment_request_id) &&
-      new Date(s.starts_at)<=now &&
-      new Date(s.expires_at)>now
-    );
-
-    const expired = subscriptions.filter(s =>
-      new Date(s.expires_at)<=now
-    );
-
-    const activeTrials = students.filter(student => {
-      const expiry = student.trial_expires_at
-        ? new Date(student.trial_expires_at)
-        : null;
-
-      return String(student.anatomy_trial_status || "")
-        .trim().toLowerCase()==="active" &&
-        expiry &&
-        !Number.isNaN(expiry.getTime()) &&
-        expiry>now;
+async function loadAnalytics(){
+  const message=$("analyticsMessage");
+  message.classList.remove("success");message.textContent="Loading analytics…";
+  try{
+    const [studentResult,subscriptionResult,paymentResult]=await Promise.all([
+      db.functions.invoke("admin-students",{body:{}}),
+      db.from("subscriptions").select("id,user_id,starts_at,expires_at,payment_request_id"),
+      db.from("payment_requests").select("id,amount_etb,status")
+    ]);
+    if(studentResult.error)throw studentResult.error;
+    if(subscriptionResult.error)throw subscriptionResult.error;
+    if(paymentResult.error)throw paymentResult.error;
+    const payload=studentResult.data;
+    if(!payload||payload.success===false)throw new Error(payload?.error||"Could not retrieve students.");
+    const students=Array.isArray(payload.students)?payload.students:
+      Array.isArray(payload.data?.students)?payload.data.students:[];
+    const subscriptions=subscriptionResult.data||[],payments=paymentResult.data||[];
+    const now=new Date();
+    const approved=payments.filter(p=>String(p.status).toLowerCase()==="approved");
+    const approvedIds=new Set(approved.map(p=>p.id));
+    const activePaid=subscriptions.filter(s=>s.payment_request_id&&approvedIds.has(s.payment_request_id)&&new Date(s.starts_at)<=now&&new Date(s.expires_at)>now);
+    const expired=subscriptions.filter(s=>new Date(s.expires_at)<=now);
+    const trials=students.filter(s=>{
+      const expiry=s.trial_expires_at?new Date(s.trial_expires_at):null;
+      return String(s.anatomy_trial_status||"").toLowerCase()==="active"&&expiry&&!Number.isNaN(expiry.getTime())&&expiry>now;
     });
-
-    const revenue = approvedPayments.reduce(
-      (total,p)=>total+Number(p.amount_etb || 0),0
-    );
-
+    const revenue=approved.reduce((sum,p)=>sum+Number(p.amount_etb||0),0);
     setText("analyticsStudents",students.length);
     setText("analyticsPaid",activePaid.length);
-    setText("analyticsTrials",activeTrials.length);
+    setText("analyticsTrials",trials.length);
     setText("analyticsExpired",expired.length);
     setText("analyticsRevenue",revenue.toLocaleString()+" ETB");
-
-    await loadRegistrationChart();
-
-    message.textContent = "Analytics updated successfully.";
-    message.classList.add("success");
-
-  } catch(error) {
-    message.classList.remove("success");
-    message.textContent =
-      "Could not load analytics: "+(error.message || "Unknown error");
-  }
+    renderRegistrationChart(students);
+    message.textContent="Analytics updated successfully.";message.classList.add("success");
+  }catch(error){message.textContent="Could not load analytics: "+error.message;}
 }
-
-/* STUDENT REGISTRATION GROWTH CHART */
-
-async function loadRegistrationChart() {
-  const container = el("registrationChart");
-  container.textContent = "Loading chart...";
-
-  try {
-    const {data,error} = await db.functions.invoke(
-      "admin-students",{body:{}}
-    );
-
-    if(error) throw error;
-
-    if(!data || data.success===false) {
-      throw new Error("Could not load student registrations.");
-    }
-
-    const students = Array.isArray(data.students)
-      ? data.students
-      : Array.isArray(data.data?.students)
-        ? data.data.students
-        : [];
-
-    const months = [];
-
-    for(let i=5;i>=0;i--) {
-      const date = new Date();
-      date.setDate(1);
-      date.setMonth(date.getMonth()-i);
-
-      months.push({
-        key:`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`,
-        label:date.toLocaleDateString("en",{
-          month:"short",year:"numeric"
-        }),
-        count:0
-      });
-    }
-
-    students.forEach(student => {
-      const date = new Date(student.created_at);
-      if(Number.isNaN(date.getTime())) return;
-
-      const key =
-        `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
-
-      const month = months.find(item=>item.key===key);
-      if(month) month.count++;
+function renderRegistrationChart(students){
+  const container=$("registrationChart");container.replaceChildren();
+  const months=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+    months.push({
+      key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,
+      label:d.toLocaleDateString("en",{month:"short",year:"numeric"}),count:0
     });
-
-    const max = Math.max(1,...months.map(m=>m.count));
-    container.replaceChildren();
-
-    const chart = document.createElement("div");
-    chart.style.cssText =
-      "display:flex;align-items:end;gap:12px;height:210px;padding:15px 5px;border-bottom:1px solid #ddd";
-
-    months.forEach(month => {
-      const column = document.createElement("div");
-      column.style.cssText =
-        "flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0";
-
-      const number = make("strong",month.count);
-      number.style.color = "var(--navy)";
-
-      const bar = document.createElement("div");
-      bar.style.cssText =
-        `width:70%;max-width:45px;height:${Math.max(4,month.count/max*125)}px;background:#1677c8;border-radius:6px 6px 0 0`;
-
-      bar.title = `${month.label}: ${month.count} registrations`;
-
-      const label = make("small",month.label);
-      label.style.cssText = "font-size:11px;text-align:center";
-
-      column.append(number,bar,label);
-      chart.appendChild(column);
-    });
-
-    container.appendChild(chart);
-
-    const note = make(
-      "p","Showing registrations for the last six calendar months."
-    );
-    note.className = "small";
-    container.appendChild(note);
-
-  } catch(error) {
-    container.textContent =
-      "Could not load chart: "+(error.message || "Unknown error");
   }
+  students.forEach(s=>{
+    const d=new Date(s.created_at);if(Number.isNaN(d.getTime()))return;
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    const m=months.find(x=>x.key===key);if(m)m.count++;
+  });
+  const max=Math.max(1,...months.map(m=>m.count));
+  const chart=document.createElement("div");
+  chart.style.cssText="display:flex;align-items:end;gap:12px;height:210px;padding:15px 5px;border-bottom:1px solid #ddd";
+  months.forEach(m=>{
+    const col=document.createElement("div");
+    col.style.cssText="flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0";
+    const number=make("strong",m.count);number.style.color="var(--navy)";
+    const bar=document.createElement("div");
+    bar.style.cssText=`width:70%;max-width:45px;height:${Math.max(4,m.count/max*125)}px;background:#1677c8;border-radius:6px 6px 0 0`;
+    bar.title=`${m.label}: ${m.count} registrations`;
+    const label=make("small",m.label);label.style.cssText="font-size:11px;text-align:center";
+    col.append(number,bar,label);chart.appendChild(col);
+  });
+  container.appendChild(chart);
+  const note=make("p","Showing registrations for the last six calendar months.");
+  note.className="small";container.appendChild(note);
 }
+$("refreshAnalytics").addEventListener("click",loadAnalytics);
 
 /* START */
 
 restoreSession();
-
 </script>
 </body>
 </html>
