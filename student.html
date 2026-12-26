@@ -202,6 +202,20 @@ video{
 .category-card{min-height:130px}
 .category-icon{font-size:30px;display:block;margin-bottom:10px}
 .back-button{margin-bottom:15px}
+
+/* TOPICS AND MCQ QUIZ */
+.topic-card{cursor:pointer;min-height:105px}
+.topic-card h3{margin:0 0 7px}
+.quiz-question{border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0;background:#fff}
+.quiz-option{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:9px;margin:8px 0;cursor:pointer}
+.quiz-option input{width:auto;margin-top:4px}
+.quiz-option:has(input:checked){border-color:var(--blue);background:#f0f9ff}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.quiz-result{border:1px solid #b9dfcf;background:#f0faf5;border-radius:12px;padding:16px;margin:15px 0}
+.review-correct{border-left:4px solid var(--green)}
+.review-wrong{border-left:4px solid var(--red)}
+.small-muted{font-size:13px;color:var(--muted)}
+
 @media(max-width:600px){
   header{padding:15px 4%}
   header h1{font-size:21px}
@@ -350,6 +364,12 @@ video{
       <div id="paymentHistory">Loading...</div>
     </section>
 
+    <section class="card">
+      <h2 class="heading">My Quiz History</h2>
+      <p class="muted">Review your previous MCQ attempts and answers.</p>
+      <div id="mcqHistory">Loading...</div>
+    </section>
+
   </section>
 
   <section id="materialsSection" class="hidden">
@@ -359,7 +379,13 @@ video{
       <h2 id="subjectTitle" class="heading"></h2>
       <p id="subjectDescription" class="muted"></p>
 
-      <div id="learningCategories" class="grid">
+      <div id="topicPanel">
+        <h3>Select a topic</h3>
+        <p class="muted">Choose a topic to view its notes, PDFs, MCQs and videos.</p>
+        <div id="topicGrid" class="grid">Loading topics...</div>
+      </div>
+
+      <div id="learningCategories" class="grid hidden">
 
         <button class="item category-card" type="button" data-type="notes">
           <span class="category-icon">📖</span>
@@ -388,7 +414,7 @@ video{
       </div>
 
       <div id="materialsList" class="hidden">
-        <button class="btn secondary back-button" id="backToCategories" type="button">← Learning Categories</button>
+        <button class="btn secondary back-button" id="backToCategories" type="button">← Topics</button>
         <h3 id="categoryTitle"></h3>
         <div id="resourceItems"></div>
       </div>
@@ -407,9 +433,8 @@ video{
 
 <footer class="footer">
   © <span id="year"></span> AfriMed Academy. Medical Education for Everyone.
-</footer>
-
-<script>
+</footer> 
+  <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -422,8 +447,13 @@ let anatomyTrialExpiry = null;
 let subjectsData = [];
 let plansData = [];
 let currentSubject = null;
+let currentTopic = null;
+let currentTopics = [];
 let currentResourceType = null;
 let currentResources = [];
+let quizQuestions = [];
+let quizResultData = null;
+let quizSubmitting = false;
 let language = localStorage.getItem("afrimed-language") || "en";
 let recoveryInProgress = false;
 
@@ -735,6 +765,9 @@ async function logout(){
     activeAnatomyTrial = false;
     anatomyTrialExpiry = null;
     currentSubject = null;
+    currentTopic = null;
+    currentTopics = [];
+    quizQuestions = [];
     currentResources = [];
     currentResourceType = null;
 
@@ -788,7 +821,8 @@ async function loadDashboard(){
   await Promise.all([
     loadSubjects(),
     loadPlans(),
-    loadPaymentHistory()
+    loadPaymentHistory(),
+    loadMcqHistory()
   ]);
 }
 
@@ -855,8 +889,7 @@ async function checkSubscription(){
     message("Unable to verify subscription: " + error.message,"error");
   }
 }
-
-/* SUBJECTS */
+    /* SUBJECTS */
 
 async function loadSubjects(){
   const container = $("subjects");
@@ -949,57 +982,454 @@ async function openSubject(subject){
   }
 
   currentSubject = subject;
+  currentTopic = null;
+  currentTopics = [];
   currentResourceType = null;
 
   $("subjectTitle").textContent = subject.name;
   $("subjectDescription").textContent = subject.description || "";
+  $("topicPanel").classList.remove("hidden");
+  $("learningCategories").classList.add("hidden");
+  $("materialsList").classList.add("hidden");
+  showSection("materialsSection");
+  await loadTopics(subject.id);
+}
 
+async function loadTopics(subjectId){
+  const grid = $("topicGrid");
+  grid.textContent = "Loading topics...";
+
+  try{
+    const {data,error} = await db
+      .from("subject_topics")
+      .select("id,subject_id,title,slug,display_order,is_published")
+      .eq("subject_id",subjectId)
+      .eq("is_published",true)
+      .order("display_order",{ascending:true})
+      .order("title",{ascending:true});
+
+    if(error) throw error;
+
+    currentTopics = data || [];
+    grid.replaceChildren();
+
+    if(!currentTopics.length){
+      grid.appendChild(empty("No published topics are available for this subject yet."));
+      return;
+    }
+
+    currentTopics.forEach((topic,index)=>{
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "item topic-card";
+
+      const title = document.createElement("h3");
+      title.textContent = topic.title;
+
+      const hint = document.createElement("p");
+      hint.className = "muted";
+      hint.textContent = "Open learning materials";
+
+      card.append(title,hint);
+      card.addEventListener("click",()=>chooseTopic(topic));
+      grid.appendChild(card);
+    });
+  }catch(error){
+    grid.replaceChildren();
+    grid.appendChild(empty("Unable to load topics: " + error.message));
+    console.error("Topic loading error:",error);
+  }
+}
+
+function chooseTopic(topic){
+  currentTopic = topic;
+  $("topicPanel").classList.add("hidden");
   $("learningCategories").classList.remove("hidden");
   $("materialsList").classList.add("hidden");
-
+  $("categoryTitle").textContent = topic.title;
   showSection("materialsSection");
 }
 
 function openCategory(type){
-  if(!currentSubject || !canAccessSubject(currentSubject)){
+  if(!currentSubject || !currentTopic || !canAccessSubject(currentSubject)){
     message(tr("locked"),"error");
     return;
   }
 
   currentResourceType = type;
-
   $("learningCategories").classList.add("hidden");
   $("materialsList").classList.remove("hidden");
-  $("categoryTitle").textContent = categoryNames[type] || type;
+  $("categoryTitle").textContent =
+    currentTopic.title + " — " + (categoryNames[type] || type);
 
   if(type === "mcq"){
-    showMcqComingSoon();
+    loadQuiz(currentTopic);
     return;
   }
 
   loadResources(currentSubject.id,type);
 }
 
-function showMcqComingSoon(){
+/* SECURE MCQ QUIZ */
+
+async function loadQuiz(topic){
+  const container = $("resourceItems");
+  container.replaceChildren();
+  container.textContent = "Loading examination questions...";
+
+  try{
+    const {data:sessionData,error:sessionError} = await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    const accessToken = sessionData?.session?.access_token;
+    if(!accessToken) throw new Error("Please sign in again.");
+
+    const supabaseUrl = db.supabaseUrl;
+    const supabaseKey = db.supabaseKey;
+    if(!supabaseUrl || !supabaseKey){
+      throw new Error("Supabase configuration was not found. Check supabase.js.");
+    }
+
+    const endpoint = new URL(supabaseUrl.replace(/\/$/,"") + "/functions/v1/mcq-quiz");
+    endpoint.searchParams.set("subject_id",currentSubject.id);
+    endpoint.searchParams.set("topic_id",topic.id);
+
+    const response = await fetch(endpoint.toString(),{
+      method:"GET",
+      headers:{
+        "apikey":supabaseKey,
+        "Authorization":"Bearer " + accessToken
+      }
+    });
+
+    const payload = await response.json().catch(()=>({}));
+    if(!response.ok){
+      throw new Error(payload.error || payload.message || "Unable to load quiz questions.");
+    }
+
+    quizQuestions = Array.isArray(payload) ? payload :
+      (payload.questions || payload.data?.questions || []);
+    quizResultData = null;
+
+    if(!quizQuestions.length){
+      container.replaceChildren();
+      container.appendChild(empty("No published MCQ questions are available in this topic yet."));
+      return;
+    }
+
+    renderQuiz();
+  }catch(error){
+    container.replaceChildren();
+    container.appendChild(empty("Unable to load quiz: " + error.message));
+    console.error("MCQ loading error:",error);
+  }
+}
+
+function renderQuiz(){
   const container = $("resourceItems");
   container.replaceChildren();
 
-  const panel = document.createElement("div");
-  panel.className = "message";
+  const intro = document.createElement("div");
+  intro.className = "message";
+  intro.textContent = quizQuestions.length +
+    " question(s). Select one answer for every question, then submit.";
+  container.appendChild(intro);
 
-  const heading = document.createElement("h3");
-  heading.textContent = "MCQ Examination System";
+  const form = document.createElement("form");
+  form.id = "mcqQuizForm";
 
-  const description = document.createElement("p");
-  description.textContent =
-    "The examination module is being connected. It will provide practice questions, timed examinations, automatic grading and student results.";
+  quizQuestions.forEach((question,index)=>{
+    const block = document.createElement("section");
+    block.className = "quiz-question";
 
-  const security = document.createElement("p");
-  security.textContent =
-    "Your examination answers will be checked securely by the server.";
+    const heading = document.createElement("h3");
+    heading.textContent = (index+1) + ". " + (question.question || question.question_text || "Question");
+    block.appendChild(heading);
 
-  panel.append(heading,description,security);
-  container.appendChild(panel);
+    const options = Array.isArray(question.options) ? question.options : [];
+    options.forEach((option,optionIndex)=>{
+      const label = document.createElement("label");
+      label.className = "quiz-option";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "question_" + String(question.id).replace(/[^a-zA-Z0-9_-]/g,"");
+      radio.value = option.id || option.option_id || "";
+      radio.required = optionIndex === 0;
+
+      const text = document.createElement("span");
+      text.textContent = option.option_text || option.text || option.label ||
+        ("Option " + String.fromCharCode(65+optionIndex));
+
+      label.append(radio,text);
+      block.appendChild(label);
+    });
+
+    if(!options.length){
+      block.appendChild(empty("No answer options are available for this question."));
+    }
+    form.appendChild(block);
+  });
+
+  const actions = document.createElement("div");
+  actions.className = "quiz-actions";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "btn";
+  submit.textContent = "Submit answers";
+
+  const cancel = button("Back to categories",backToCategories);
+  cancel.classList.add("secondary");
+
+  actions.append(submit,cancel);
+  form.appendChild(actions);
+  form.addEventListener("submit",submitQuiz);
+  container.appendChild(form);
+}
+
+async function submitQuiz(event){
+  event.preventDefault();
+  if(quizSubmitting) return;
+
+  const answers = [];
+  for(const question of quizQuestions){
+    const selected = document.querySelector(
+      'input[name="question_' + String(question.id).replace(/[^a-zA-Z0-9_-]/g,"") + '"]:checked'
+    );
+    if(!selected){
+      message("Please answer every question before submitting.","error");
+      return;
+    }
+    answers.push({
+      question_id:question.id,
+      option_id:selected.value
+    });
+  }
+
+  quizSubmitting = true;
+  const submit = $("mcqQuizForm")?.querySelector('button[type="submit"]');
+  if(submit){
+    submit.disabled = true;
+    submit.textContent = "Submitting...";
+  }
+
+  try{
+    const {data,error} = await db.functions.invoke("mcq-quiz",{
+      body:{
+        subject_id:currentSubject.id,
+        topic_id:currentTopic.id,
+        answers
+      }
+    });
+
+    if(error) throw error;
+    if(data?.error) throw new Error(data.error);
+
+    quizResultData = data;
+    renderQuizResult(data);
+    await loadMcqHistory();
+  }catch(error){
+    message("Unable to submit quiz: " + error.message,"error");
+    if(submit){
+      submit.disabled = false;
+      submit.textContent = "Submit answers";
+    }
+    console.error("MCQ submission error:",error);
+  }finally{
+    quizSubmitting = false;
+  }
+}
+
+function renderQuizResult(data){
+  const container = $("resourceItems");
+  container.replaceChildren();
+
+  const result = data.result || data.attempt || data;
+  const total = Number(result.total_questions ?? quizQuestions.length);
+  const correct = Number(result.correct_answers ?? result.correct ?? 0);
+  const score = Number(result.score_percent ??
+    (total ? (correct/total)*100 : 0));
+
+  const summary = document.createElement("div");
+  summary.className = "quiz-result";
+  const title = document.createElement("h3");
+  title.textContent = "Quiz submitted successfully";
+  const scoreText = document.createElement("p");
+  scoreText.textContent = "Score: " + correct + " / " + total +
+    " (" + score.toFixed(1) + "%)";
+  summary.append(title,scoreText);
+  container.appendChild(summary);
+
+  const review = data.review || data.answers || data.answer_review ||
+    result.review || [];
+
+  if(Array.isArray(review) && review.length){
+    const heading = document.createElement("h3");
+    heading.textContent = "Answer review";
+    container.appendChild(heading);
+
+    review.forEach((item,index)=>{
+      const card = document.createElement("div");
+      card.className = "quiz-question " +
+        (item.is_correct ? "review-correct" : "review-wrong");
+
+      const question = document.createElement("h3");
+      question.textContent = (index+1) + ". " +
+        (item.question_text || item.question || "Question");
+      const selected = document.createElement("p");
+      selected.textContent = "Your answer: " +
+        (item.selected_option_text || item.selected_answer || "Not provided");
+      const correctAnswer = document.createElement("p");
+      correctAnswer.textContent = "Correct answer: " +
+        (item.correct_option_text || item.correct_answer || "Not provided");
+      card.append(question,selected,correctAnswer);
+
+      if(item.explanation){
+        const explanation = document.createElement("p");
+        explanation.className = "muted";
+        explanation.textContent = "Explanation: " + item.explanation;
+        card.appendChild(explanation);
+      }
+      container.appendChild(card);
+    });
+  }else{
+    container.appendChild(empty("Your score has been saved. Open Quiz History on the dashboard to review saved answers."));
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "quiz-actions";
+  actions.append(
+    button("Try again",()=>loadQuiz(currentTopic)),
+    button("Back to categories",backToCategories)
+  );
+  container.appendChild(actions);
+}
+
+async function loadMcqHistory(){
+  const container = $("mcqHistory");
+  if(!container || !currentUser) return;
+  container.textContent = "Loading quiz history...";
+
+  try{
+    const {data,error} = await db
+      .from("mcq_attempts")
+      .select("id,subject_id,topic_id,total_questions,correct_answers,score_percent,submitted_at")
+      .eq("user_id",currentUser.id)
+      .order("submitted_at",{ascending:false})
+      .limit(30);
+
+    if(error) throw error;
+    container.replaceChildren();
+
+    if(!data?.length){
+      container.appendChild(empty("You have not completed any MCQ quizzes yet."));
+      return;
+    }
+
+    const subjectIds = [...new Set(data.map(item=>item.subject_id).filter(Boolean))];
+    const topicIds = [...new Set(data.map(item=>item.topic_id).filter(Boolean))];
+
+    const [subjectsResult,topicsResult] = await Promise.all([
+      subjectIds.length ? db.from("subjects").select("id,name").in("id",subjectIds) : Promise.resolve({data:[]}),
+      topicIds.length ? db.from("subject_topics").select("id,title").in("id",topicIds) : Promise.resolve({data:[]})
+    ]);
+
+    const subjectMap = new Map((subjectsResult.data || []).map(x=>[x.id,x.name]));
+    const topicMap = new Map((topicsResult.data || []).map(x=>[x.id,x.title]));
+
+    data.forEach(attempt=>{
+      const item = document.createElement("div");
+      item.className = "resource";
+
+      const info = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent =
+        (subjectMap.get(attempt.subject_id) || "Subject") + " — " +
+        (topicMap.get(attempt.topic_id) || "Topic");
+            const score = document.createElement("p");
+      score.className = "muted";
+      score.textContent = "Score: " + attempt.correct_answers + "/" +
+        attempt.total_questions + " (" +
+        Number(attempt.score_percent || 0).toFixed(1) + "%)";
+
+      const date = document.createElement("p");
+      date.className = "small-muted";
+      date.textContent = attempt.submitted_at
+        ? new Date(attempt.submitted_at).toLocaleString()
+        : "";
+
+      info.append(title,score,date);
+      item.append(info,button("Review answers",()=>reviewSavedQuiz(attempt.id)));
+      container.appendChild(item);
+    });
+  }catch(error){
+    container.replaceChildren();
+    container.appendChild(empty("Unable to load quiz history: " + error.message));
+    console.error("Quiz history error:",error);
+  }
+}
+
+async function reviewSavedQuiz(attemptId){
+  try{
+    const {data:attempt,error:attemptError} = await db
+      .from("mcq_attempts")
+      .select("id,total_questions,correct_answers,score_percent,submitted_at")
+      .eq("id",attemptId)
+      .eq("user_id",currentUser.id)
+      .single();
+
+    if(attemptError) throw attemptError;
+
+    const {data:answers,error:answersError} = await db
+      .from("mcq_attempt_answers")
+      .select("question_text,selected_option_text,correct_option_text,is_correct,explanation,created_at")
+      .eq("attempt_id",attemptId)
+      .order("created_at",{ascending:true});
+
+    if(answersError) throw answersError;
+
+    const container = $("mcqHistory");
+    container.replaceChildren();
+
+    const back = button("← Quiz history",loadMcqHistory);
+    back.classList.add("secondary");
+    container.appendChild(back);
+
+    const summary = document.createElement("div");
+    summary.className = "quiz-result";
+    const heading = document.createElement("h3");
+    heading.textContent = "Saved quiz result";
+    const score = document.createElement("p");
+    score.textContent = "Score: " + attempt.correct_answers + " / " +
+      attempt.total_questions + " (" +
+      Number(attempt.score_percent || 0).toFixed(1) + "%)";
+    summary.append(heading,score);
+    container.appendChild(summary);
+
+    (answers || []).forEach((answer,index)=>{
+      const card = document.createElement("div");
+      card.className = "quiz-question " +
+        (answer.is_correct ? "review-correct" : "review-wrong");
+
+      const q = document.createElement("h3");
+      q.textContent = (index+1) + ". " + answer.question_text;
+      const selected = document.createElement("p");
+      selected.textContent = "Your answer: " + (answer.selected_option_text || "—");
+      const correct = document.createElement("p");
+      correct.textContent = "Correct answer: " + (answer.correct_option_text || "—");
+      card.append(q,selected,correct);
+
+      if(answer.explanation){
+        const explanation = document.createElement("p");
+        explanation.className = "muted";
+        explanation.textContent = "Explanation: " + answer.explanation;
+        card.appendChild(explanation);
+      }
+      container.appendChild(card);
+    });
+  }catch(error){
+    message("Unable to review this quiz: " + error.message,"error");
+  }
 }
 
 async function loadResources(subjectId,type){
@@ -1009,10 +1439,11 @@ async function loadResources(subjectId,type){
   try{
     const {data,error} = await db
       .from("resources")
-      .select("id,subject_id,title,description,resource_type,file_path,video_url,content,published,created_at")
+      .select("id,subject_id,topic_id,title,description,resource_type,file_path,video_url,content,published,created_at")
       .eq("subject_id",subjectId)
       .eq("published",true)
       .eq("resource_type",type)
+      .eq("topic_id",currentTopic.id)
       .order("created_at",{ascending:true});
 
     if(error) throw error;
@@ -1056,8 +1487,6 @@ async function loadResources(subjectId,type){
 }
 
 /* SECURE RESOURCE VIEWER */
-
-
 
 async function openResource(resource) {
   if (!currentSubject || !canAccessSubject(currentSubject)) {
@@ -1369,6 +1798,7 @@ async function loadPaymentHistory(){
 
 function backToDashboard(){
   currentSubject = null;
+  currentTopic = null;
   currentResourceType = null;
   currentResources = [];
   showSection("dashboard");
@@ -1376,8 +1806,20 @@ function backToDashboard(){
 
 function backToCategories(){
   $("materialsList").classList.add("hidden");
-  $("learningCategories").classList.remove("hidden");
+  if(currentTopic){
+    $("learningCategories").classList.remove("hidden");
+  }else{
+    $("topicPanel").classList.remove("hidden");
+  }
   currentResourceType = null;
+  showSection("materialsSection");
+}
+
+function backToTopics(){
+  currentTopic = null;
+  $("materialsList").classList.add("hidden");
+  $("learningCategories").classList.add("hidden");
+  $("topicPanel").classList.remove("hidden");
   showSection("materialsSection");
 }
 
@@ -1438,7 +1880,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 
   $("backDashboard").addEventListener("click",backToDashboard);
   $("backMaterials").addEventListener("click",backToMaterials);
-  $("backToCategories").addEventListener("click",backToCategories);
+  $("backToCategories").addEventListener("click",backToTopics);
 
   document.querySelectorAll("#learningCategories [data-type]").forEach(card=>{
     card.addEventListener("click",()=>{
