@@ -1278,10 +1278,10 @@ function renderQuizResult(data){
         (item.question_text || item.question || "Question");
       const selected = document.createElement("p");
       selected.textContent = "Your answer: " +
-        (item.selected_option_text || item.selected_answer || "Not provided");
+      (item.selected_option_text || item.selected_option || item.selected_answer || "Not provided");
       const correctAnswer = document.createElement("p");
       correctAnswer.textContent = "Correct answer: " +
-        (item.correct_option_text || item.correct_answer || "Not provided");
+       (item.correct_option_text || item.correct_option || item.correct_answer || "Not provided");
       card.append(question,selected,correctAnswer);
 
       if(item.explanation){
