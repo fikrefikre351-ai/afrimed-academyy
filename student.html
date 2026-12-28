@@ -1240,7 +1240,8 @@ async function submitQuiz(event){
   }
 }
 
-function renderQuizResult(data){
+
+function renderQuizResult(data) {
   const container = $("resourceItems");
   container.replaceChildren();
 
@@ -1248,62 +1249,81 @@ function renderQuizResult(data){
   const total = Number(result.total_questions ?? quizQuestions.length);
   const correct = Number(result.correct_answers ?? result.correct ?? 0);
   const score = Number(result.score_percent ??
-    (total ? (correct/total)*100 : 0));
+    (total ? (correct / total) * 100 : 0));
 
   const summary = document.createElement("div");
   summary.className = "quiz-result";
+
   const title = document.createElement("h3");
   title.textContent = "Quiz submitted successfully";
+
   const scoreText = document.createElement("p");
-  scoreText.textContent = "Score: " + correct + " / " + total +
-    " (" + score.toFixed(1) + "%)";
-  summary.append(title,scoreText);
+  scoreText.textContent =
+    `Score: ${correct} / ${total} (${score.toFixed(1)}%)`;
+
+  summary.append(title, scoreText);
   container.appendChild(summary);
 
-  const review = data.review || data.answers || data.answer_review ||
-    result.review || [];
+  const review = data.review || data.answers ||
+    data.answer_review || result.review || [];
 
-  if(Array.isArray(review) && review.length){
+  if (Array.isArray(review) && review.length) {
     const heading = document.createElement("h3");
     heading.textContent = "Answer review";
     container.appendChild(heading);
 
-    review.forEach((item,index)=>{
+    review.forEach((item, index) => {
       const card = document.createElement("div");
       card.className = "quiz-question " +
         (item.is_correct ? "review-correct" : "review-wrong");
 
       const question = document.createElement("h3");
-      question.textContent = (index+1) + ". " +
+      question.textContent = (index + 1) + ". " +
         (item.question_text || item.question || "Question");
+
       const selected = document.createElement("p");
       selected.textContent = "Your answer: " +
-      (item.selected_option_text || item.selected_option || item.selected_answer || "Not provided");
+        (item.selected_option_text ||
+         item.selected_option ||
+         item.selected_answer ||
+         "Not provided");
+
       const correctAnswer = document.createElement("p");
       correctAnswer.textContent = "Correct answer: " +
-       (item.correct_option_text || item.correct_option || item.correct_answer || "Not provided");
-      card.append(question,selected,correctAnswer);
+        (item.correct_option_text ||
+         item.correct_option ||
+         item.correct_answer ||
+         "Not provided");
 
-      if(item.explanation){
+      card.append(question, selected, correctAnswer);
+
+      if (item.explanation) {
         const explanation = document.createElement("p");
         explanation.className = "muted";
-        explanation.textContent = "Explanation: " + item.explanation;
+        explanation.textContent =
+          "Explanation: " + item.explanation;
         card.appendChild(explanation);
       }
+
       container.appendChild(card);
     });
-  }else{
-    container.appendChild(empty("Your score has been saved. Open Quiz History on the dashboard to review saved answers."));
+  } else {
+    container.appendChild(empty(
+      "Your score has been saved, but answer review was not returned."
+    ));
   }
 
   const actions = document.createElement("div");
   actions.className = "quiz-actions";
+
   actions.append(
-    button("Try again",()=>loadQuiz(currentTopic)),
-    button("Back to categories",backToCategories)
+    button("Try again", () => loadQuiz(currentTopic)),
+    button("Back to categories", backToCategories)
   );
+
   container.appendChild(actions);
 }
+
 
 async function loadMcqHistory(){
   const container = $("mcqHistory");
