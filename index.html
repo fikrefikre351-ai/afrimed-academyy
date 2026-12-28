@@ -1324,14 +1324,14 @@ section {
           </div>
           <div class="filters" aria-label="Course categories">
             <button class="filter-btn active" data-filter="all" data-en="All" data-am="ሁሉም">All</button>
-            <button class="filter-btn" data-filter="basic" data-en="Basic Science" data-am="መሠረታዊ ሳይንስ">Basic Science</button>
-            <button class="filter-btn" data-filter="medical" data-en="Medical Science" data-am="የሕክምና ሳይንስ">Medical Science</button>
+            <button class="filter-btn" data-filter="normal" data-en="Normal" data-am="መደበኛ">Normal</button>
+            <button class="filter-btn" data-filter="abnormal" data-en="Abnormal" data-am="ያልተለመደ">Abnormal</button>
             <button class="filter-btn" data-filter="clinical" data-en="Clinical" data-am="ክሊኒካል">Clinical</button>
           </div>
         </div>
 
         <div class="course-grid" id="courseGrid">
-          <article class="course-card" data-category="basic" data-name="Anatomy አናቶሚ">
+          <article class="course-card" data-category="normal" data-name="Anatomy አናቶሚ">
             <div class="course-icon">🦴</div>
             <span class="eyebrow" data-en="Featured course" data-am="ተመራጭ ኮርስ">Featured course</span>
             <h3 data-en="Human Anatomy" data-am="የሰው አካል አወቃቀር">Human Anatomy</h3>
@@ -1343,7 +1343,7 @@ section {
             </div>
           </article>
 
-          <article class="course-card" data-category="basic" data-name="Physiology ፊዚዮሎጂ">
+          <article class="course-card" data-category="normal" data-name="Physiology ፊዚዮሎጂ">
             <div class="course-icon">❤️</div>
             <h3 data-en="Human Physiology" data-am="የሰውነት ፊዚዮሎጂ">Human Physiology</h3>
             <p data-en="Understand how organs and body systems function together." data-am="የሰውነት አካላትና ሥርዓቶች እንዴት እንደሚሠሩ ይረዱ።">Understand how organs and body systems function together.</p>
@@ -1354,7 +1354,7 @@ section {
             </div>
           </article>
 
-          <article class="course-card" data-category="basic" data-name="Biochemistry ባዮኬሚስትሪ">
+          <article class="course-card" data-category="normal" data-name="Biochemistry ባዮኬሚስትሪ">
             <div class="course-icon">🧬</div>
             <h3 data-en="Biochemistry" data-am="ባዮኬሚስትሪ">Biochemistry</h3>
             <p data-en="Study the chemical processes and molecules that support life." data-am="ሕይወትን የሚደግፉ የኬሚካል ሂደቶችን እና ሞለኪውሎችን ይማሩ።">Study the chemical processes and molecules that support life.</p>
@@ -1365,7 +1365,7 @@ section {
             </div>
           </article>
 
-          <article class="course-card" data-category="medical" data-name="Microbiology ማይክሮባዮሎጂ">
+          <article class="course-card" data-category="abnormal" data-name="Microbiology ማይክሮባዮሎጂ">
             <div class="course-icon">🔬</div>
             <h3 data-en="Microbiology" data-am="ማይክሮባዮሎጂ">Microbiology</h3>
             <p data-en="Learn about microorganisms and their roles in health and disease." data-am="ስለ ጥቃቅን ሕያዋን እና በጤናና በበሽታ ያላቸውን ሚና ይማሩ።">Learn about microorganisms and their roles in health and disease.</p>
@@ -1376,7 +1376,18 @@ section {
             </div>
           </article>
 
-          <article class="course-card" data-category="medical" data-name="Pathology ፓቶሎጂ">
+          <article class="course-card" data-category="abnormal" data-name="Parasitology ፓራሳይቶሎጂ">
+            <div class="course-icon">🦠</div>
+            <h3 data-en="Parasitology" data-am="ፓራሳይቶሎጂ">Parasitology</h3>
+            <p data-en="Study parasites that affect humans, the diseases they cause, and how they are transmitted and prevented." data-am="በሰው ላይ የሚጎዱ ጥገኛ ሕያዋንን፣ የሚያስከትሉትን በሽታዎች፣ ስርጭታቸውንና መከላከያቸውን ይማሩ።">Study parasites that affect humans, the diseases they cause, and how they are transmitted and prevented.</p>
+            <div class="course-meta"><span class="tag" data-en="Medical Science" data-am="የሕክምና ሳይንስ">Medical Science</span><span data-en="Core subject" data-am="ዋና ትምህርት">Core subject</span></div>
+            <div class="course-actions">
+              <button class="btn btn-primary btn-small details-btn" data-course="parasitology" data-en="Course Details" data-am="የኮርስ ዝርዝር">Course Details</button>
+              <a href="student.html" class="btn btn-outline btn-small" data-en="Study" data-am="ይማሩ">Study</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-category="abnormal" data-name="Pathology ፓቶሎጂ">
             <div class="course-icon">🧫</div>
             <h3 data-en="Pathology" data-am="ፓቶሎጂ">Pathology</h3>
             <p data-en="Explore the mechanisms and effects of disease in the human body." data-am="የበሽታዎችን መንስኤዎችና በሰውነት ላይ የሚያሳድሩትን ተፅዕኖ ይማሩ።">Explore the mechanisms and effects of disease in the human body.</p>
@@ -1387,7 +1398,7 @@ section {
             </div>
           </article>
 
-          <article class="course-card" data-category="clinical" data-name="Pharmacology ፋርማኮሎጂ">
+          <article class="course-card" data-category="abnormal" data-name="Pharmacology ፋርማኮሎጂ">
             <div class="course-icon">💊</div>
             <h3 data-en="Pharmacology" data-am="ፋርማኮሎጂ">Pharmacology</h3>
             <p data-en="Understand medicines, their actions, and important safety principles." data-am="ስለ መድኃኒቶች፣ አሠራራቸውን እና የደህንነት መርሆዎችን ይማሩ።">Understand medicines, their actions, and important safety principles.</p>
@@ -1699,6 +1710,10 @@ section {
       microbiology: {
         en: ["Microbiology", "Explore microorganisms and their relationship with human health.", ["Recognize major groups of microorganisms.", "Understand basic infection concepts.", "Explain principles of infection prevention."]],
         am: ["ማይክሮባዮሎጂ", "ጥቃቅን ሕያዋንንና ከሰው ጤና ጋር ያላቸውን ግንኙነት ይማሩ።", ["ዋና ዋና የጥቃቅን ሕያዋን ቡድኖችን መለየት።", "መሠረታዊ የኢንፌክሽን ጽንሰ ሐሳቦችን መረዳት።", "የኢንፌክሽን መከላከያ መርሆዎችን መግለጽ።"]]
+      },
+      parasitology: {
+        en: ["Parasitology", "Study parasites of medical importance, the diseases they cause, and their transmission and prevention.", ["Identify major groups of medically important parasites.", "Describe basic parasite life cycles and routes of transmission.", "Explain key principles of diagnosis, treatment, and prevention."]],
+        am: ["ፓራሳይቶሎጂ", "በሕክምና ረገድ አስፈላጊ የሆኑ ጥገኛ ሕያዋንን፣ የሚያስከትሉትን በሽታዎች፣ ስርጭታቸውንና መከላከያቸውን ይማሩ።", ["በሕክምና ረገድ አስፈላጊ የሆኑ ዋና ዋና ጥገኛ ሕያዋን ቡድኖችን መለየት።", "የጥገኛ ሕያዋንን የሕይወት ዑደትና የስርጭት መንገዶችን መግለጽ።", "የምርመራ፣ የሕክምናና የመከላከያ መርሆዎችን መረዳት።"]]
       },
       pathology: {
         en: ["Pathology", "Understand the basic processes involved in disease.", ["Define common pathology terms.", "Explain basic mechanisms of cell injury.", "Connect disease processes with clinical findings."]],
