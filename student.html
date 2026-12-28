@@ -215,7 +215,41 @@ video{
 .review-correct{border-left:4px solid var(--green)}
 .review-wrong{border-left:4px solid var(--red)}
 .small-muted{font-size:13px;color:var(--muted)}
-
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:14px;
+  margin:18px 0;
+}
+.stat-card{
+  background:#eaf6fc;
+  border:1px solid #cce9f7;
+  border-radius:12px;
+  padding:18px;
+}
+.stat-card h3{
+  margin:0 0 8px;
+  font-size:15px;
+}
+.stat-number{
+  font-size:28px;
+  font-weight:700;
+  color:var(--blue);
+}
+.performance-row{
+  margin:16px 0;
+}
+.performance-track{
+  height:12px;
+  background:#e5edf2;
+  border-radius:20px;
+  overflow:hidden;
+}
+.performance-fill{
+  height:100%;
+  background:var(--blue);
+  border-radius:20px;
+}
 @media(max-width:600px){
   header{padding:15px 4%}
   header h1{font-size:21px}
@@ -363,7 +397,34 @@ video{
       <h2 class="heading">My Payment Requests</h2>
       <div id="paymentHistory">Loading...</div>
     </section>
+<section class="card">
+  <h2 class="heading">📊 Results Dashboard</h2>
+  <p class="muted">
+    Track your examination performance and progress.
+  </p>
 
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Total Quiz Attempts</h3>
+      <div id="totalAttempts" class="stat-number">0</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Average Score</h3>
+      <div id="averageScore" class="stat-number">0%</div>
+    </div>
+
+    <div class="stat-card">
+      <h3>Highest Score</h3>
+      <div id="highestScore" class="stat-number">0%</div>
+    </div>
+  </div>
+
+  <h3>Subject Performance</h3>
+  <div id="subjectPerformance">
+    Loading results...
+  </div>
+</section>
     <section class="card">
       <h2 class="heading">My Quiz History</h2>
       <p class="muted">Review your previous MCQ attempts and answers.</p>
@@ -818,12 +879,13 @@ async function loadDashboard(){
 
   await checkSubscription();
 
-  await Promise.all([
-    loadSubjects(),
-    loadPlans(),
-    loadPaymentHistory(),
-    loadMcqHistory()
-  ]);
+ await Promise.all([
+  loadSubjects(),
+  loadPlans(),
+  loadPaymentHistory(),
+  loadMcqHistory(),
+  loadResultsDashboard()
+]);
 }
 
 /* SUBSCRIPTION AND TRIAL */
@@ -1228,16 +1290,21 @@ async function submitQuiz(event){
     quizResultData = data;
     renderQuizResult(data);
     await loadMcqHistory();
-  }catch(error){
-    message("Unable to submit quiz: " + error.message,"error");
-    if(submit){
-      submit.disabled = false;
-      submit.textContent = "Submit answers";
-    }
-    console.error("MCQ submission error:",error);
-  }finally{
-    quizSubmitting = false;
+await loadResultsDashboard();
+
+}catch(error){
+  message("Unable to submit quiz: " + error.message,"error");
+
+  if(submit){
+    submit.disabled = false;
+    submit.textContent = "Submit answers";
   }
+
+  console.error("MCQ submission error:",error);
+
+}finally{
+  quizSubmitting = false;
+}
 }
 
 
@@ -1324,7 +1391,106 @@ function renderQuizResult(data) {
   container.appendChild(actions);
 }
 
+async function loadResultsDashboard(){
+  const container = $("subjectPerformance");
 
+  if(!container || !currentUser) return;
+
+  container.textContent = "Loading results...";
+
+  try{
+    const {data,error} = await db
+      .from("mcq_attempts")
+      .select("id,subject_id,total_questions,correct_answers,score_percent,submitted_at")
+      .eq("user_id",currentUser.id)
+      .order("submitted_at",{ascending:false})
+      .limit(100);
+
+    if(error) throw error;
+
+    const attempts = data || [];
+
+    $("totalAttempts").textContent = attempts.length;
+
+    if(!attempts.length){
+      $("averageScore").textContent = "0%";
+      $("highestScore").textContent = "0%";
+      container.textContent = "Complete your first quiz to see your performance.";
+      return;
+    }
+
+    const scores = attempts.map(item =>
+      Number(item.score_percent || 0)
+    );
+
+    const average =
+      scores.reduce((sum,score)=>sum + score,0) / scores.length;
+
+    const highest = Math.max(...scores);
+
+    $("averageScore").textContent = average.toFixed(1) + "%";
+    $("highestScore").textContent = highest.toFixed(1) + "%";
+
+    const subjectIds = [
+      ...new Set(attempts.map(item=>item.subject_id).filter(Boolean))
+    ];
+
+    const {data:subjects,error:subjectError} = await db
+      .from("subjects")
+      .select("id,name")
+      .in("id",subjectIds);
+
+    if(subjectError) throw subjectError;
+
+    const subjectMap = new Map(
+      (subjects || []).map(item=>[item.id,item.name])
+    );
+
+    const performance = {};
+
+    attempts.forEach(item=>{
+      const name = subjectMap.get(item.subject_id) || "Other";
+
+      if(!performance[name]){
+        performance[name] = {total:0,count:0};
+      }
+
+      performance[name].total += Number(item.score_percent || 0);
+      performance[name].count++;
+    });
+
+    container.replaceChildren();
+
+    Object.entries(performance)
+      .sort((a,b)=>a[0].localeCompare(b[0]))
+      .forEach(([name,result])=>{
+        const score = result.total / result.count;
+
+        const row = document.createElement("div");
+        row.className = "performance-row";
+
+        const heading = document.createElement("strong");
+        heading.textContent = name + " — " + score.toFixed(1) + "%";
+
+        const track = document.createElement("div");
+        track.className = "performance-track";
+
+        const fill = document.createElement("div");
+        fill.className = "performance-fill";
+        fill.style.width = Math.max(0,Math.min(100,score)) + "%";
+
+        track.appendChild(fill);
+        row.append(heading,track);
+        container.appendChild(row);
+      });
+
+  }catch(error){
+    container.textContent =
+      "Unable to load results: " + error.message;
+
+    console.error("Results dashboard error:",error);
+  }
+}
 async function loadMcqHistory(){
   const container = $("mcqHistory");
   if(!container || !currentUser) return;
