@@ -206,6 +206,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
     <input type="file" id="mcqCsvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
     <button type="button" id="importMcqCsv">Preview Questions</button>
     <button type="button" id="confirmMcqImport" class="secondary" disabled>Import Previewed Questions</button>
+    <button type="button" id="publishBulkMcqs" class="secondary">Publish Unpublished Questions for Selected Subject &amp; Topic</button>
+    <p class="small">After reviewing the imported questions, select the same subject and topic above, then use this button to publish all unpublished questions in that selection.</p>
     <p id="mcqImportStatus" class="small" aria-live="polite"></p>
     <div id="mcqImportPreview"></div>
   </div>
@@ -959,6 +961,28 @@ async function importMcqCsv(){
     status.textContent="Preview ready. Please check the rows before importing.";
   }catch(error){status.textContent="Preview failed: "+error.message;}
 }
+async function publishBulkMcqs(){
+  const status=$("mcqImportStatus");
+  const subjectId=$("bulkMcqSubject").value;
+  const topicId=$("bulkMcqTopic").value;
+  const subject=subjectsCache.find(x=>x.id===subjectId);
+  const topic=topicsCache.find(x=>x.id===topicId&&x.subject_id===subjectId);
+  if(!subject||!topic){status.textContent="Select a valid subject and its topic first.";return;}
+  const count=mcqCache.filter(q=>q.subject_id===subjectId&&q.topic_id===topicId&&!q.published).length;
+  if(!count){status.textContent="There are no unpublished MCQs in this subject and topic. Click Refresh MCQs if needed.";return;}
+  if(!confirm(`Publish ${count} unpublished question(s) in ${subject.name} / ${topic.title}?`))return;
+  const button=$("publishBulkMcqs");button.disabled=true;
+  try{
+    const {data,error}=await db.from("mcqs").update({published:true})
+      .eq("subject_id",subjectId).eq("topic_id",topicId).eq("published",false)
+      .select("id");
+    if(error)throw error;
+    const published=(data||[]).length;
+    status.textContent=`Published ${published} question(s) in ${subject.name} / ${topic.title}.`;
+    await loadMcqs();
+  }catch(error){status.textContent=errorText("Could not publish questions: ",error);}
+  finally{button.disabled=false;}
+}
 async function confirmMcqImport(){
   const status=$("mcqImportStatus");const button=$("confirmMcqImport");
   if(!mcqImportPreviewRows.length)return;
@@ -991,6 +1015,7 @@ $("mcqForm").addEventListener("submit",saveMcq);
 $("clearMcq").addEventListener("click",clearMcqForm);
 $("refreshMcqs").addEventListener("click",loadMcqs);
 $("importMcqCsv").addEventListener("click",importMcqCsv); $("confirmMcqImport").addEventListener("click",confirmMcqImport);
+$("publishBulkMcqs").addEventListener("click",publishBulkMcqs);
 
 /* PAYMENTS */
 
