@@ -649,7 +649,8 @@ try {
     await db.storage.from(BUCKET).remove([newlyUploadedPath]);
   }
 
-  alert(errorText("Could not save material: ", error));
+   alert(errorText("Could not save material: ", error));
+}
 }
 
 async function loadResources(){
