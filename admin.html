@@ -593,12 +593,21 @@ async function saveResource(event){
     if(file){
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       newlyUploadedPath="admin/"+crypto.randomUUID()+"-"+safeName;
-      const {error}=await db.storage.from(BUCKET).upload(newlyUploadedPath,file,{
-        upsert:false,contentType:getUploadContentType(file),cacheControl:"3600"
-      });
-      if(error)throw error;
-      filePath=newlyUploadedPath;
-    }
+      const {error}=await db.storage.from(BUCKET)const contentType = file.type === "application/pdf"
+  ? "application/pdf"
+  : getUploadContentType(file);
+
+const { error } = await db.storage
+  .from("afrimed-resources")
+  .upload(newlyUploadedPath, file, {
+    upsert: false,
+    contentType,
+    cacheControl: "3600"
+  });
+
+if (error) throw error;
+
+filePath = newlyUploadedPath;
 
     const row={
       subject_id:subjectId,topic_id:topicId,title,
