@@ -196,7 +196,12 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <p class="small">Create, edit, publish and delete questions. Correct answers must never be exposed to students.</p>
   <div class="panel">
     <h3>Bulk Import MCQs — CSV or Excel</h3>
-    <p class="small">Upload a .csv or .xlsx file. Required columns: subject, topic, question, option_a, option_b, option_c, option_d, correct_option. Optional: explanation. Subject and topic names must match the existing records.</p>
+    <p class="small">First choose one subject and one topic. Every question in the uploaded file will be saved under that selection.</p>
+    <label for="bulkMcqSubject">Subject</label>
+    <select id="bulkMcqSubject" required><option value="">Choose a subject</option></select>
+    <label for="bulkMcqTopic">Topic</label>
+    <select id="bulkMcqTopic" required><option value="">Choose a subject first</option></select>
+    <p class="small">Required file columns: question, option_a, option_b, option_c, option_d, correct_option. Optional: explanation. Correct option must be A, B, C or D.</p>
     <p class="small">Questions are imported as <strong>unpublished</strong> so you can review and publish them yourself.</p>
     <input type="file" id="mcqCsvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
     <button type="button" id="importMcqCsv">Preview Questions</button>
@@ -410,7 +415,7 @@ async function loadSubjects(){
     subjectsCache=data||[];
     $("statSubjects").textContent=subjectsCache.length;
 
-    ["resourceSubject","mcqSubject","topicSubject"].forEach(id=>{
+    ["resourceSubject","mcqSubject","topicSubject","bulkMcqSubject"].forEach(id=>{
       const select=$(id),old=select.value;
       select.replaceChildren();option(select,"","Choose a subject");
       subjectsCache.forEach(s=>option(select,s.id,s.name));
@@ -477,6 +482,19 @@ function fillTopicSelect(subjectSelectId,topicSelectId){
 }
 $("resourceSubject").addEventListener("change",()=>fillTopicSelect("resourceSubject","resourceTopic"));
 $("mcqSubject").addEventListener("change",()=>fillTopicSelect("mcqSubject","mcqTopic"));
+$("bulkMcqSubject").addEventListener("change",()=>{
+  fillTopicSelect("bulkMcqSubject","bulkMcqTopic");
+  mcqImportPreviewRows=[];
+  $("mcqImportPreview").replaceChildren();
+  $("confirmMcqImport").disabled=true;
+  $("mcqImportStatus").textContent="";
+});
+$("bulkMcqTopic").addEventListener("change",()=>{
+  mcqImportPreviewRows=[];
+  $("mcqImportPreview").replaceChildren();
+  $("confirmMcqImport").disabled=true;
+  $("mcqImportStatus").textContent="";
+});
 
 async function loadTopics(){
   const list=$("topicList");list.textContent="Loading topics…";
@@ -489,6 +507,7 @@ async function loadTopics(){
     $("statTopics").textContent=topicsCache.length;
     fillTopicSelect("resourceSubject","resourceTopic");
     fillTopicSelect("mcqSubject","mcqTopic");
+    fillTopicSelect("bulkMcqSubject","bulkMcqTopic");
 
     const old=$("topicSubject").value;
     $("topicSubject").replaceChildren();option($("topicSubject"),"","Choose a subject");
@@ -892,20 +911,20 @@ async function readMcqImportFile(file){
 }
 async function importMcqCsv(){
   const file=$("mcqCsvFile").files[0],status=$("mcqImportStatus"),preview=$("mcqImportPreview");
-  $("confirmMcqImport").disabled=true;mcqImportPreviewRows=[];preview.innerHTML="";
+  $("confirmMcqImport").disabled=true;mcqImportPreviewRows=[];preview.replaceChildren();
+  const subject=subjectsCache.find(x=>x.id===$("bulkMcqSubject").value);
+  const topic=topicsCache.find(x=>x.id===$("bulkMcqTopic").value&&x.subject_id===$("bulkMcqSubject").value);
+  if(!subject){status.textContent="Please select a subject.";return;}
+  if(!topic){status.textContent="Please select a topic belonging to that subject.";return;}
   if(!file){status.textContent="Please select a CSV or Excel file.";return;}
   try{
     status.textContent="Reading and checking file…";
     const rows=await readMcqImportFile(file);
     if(rows.length<2)throw new Error("The file has no question rows.");
-    const headers=rows[0].map(h=>String(h??"").toLowerCase().trim().replace(/^\uFEFF/,""));
-    const required=["subject","topic","question","option_a","option_b","option_c","option_d","correct_option"];
+    const headers=rows[0].map(h=>String(h??"").toLowerCase().trim().replace(/^\\uFEFF/,""));
+    const required=["question","option_a","option_b","option_c","option_d","correct_option"];
     required.forEach(h=>{if(!headers.includes(h))throw new Error("Missing column: "+h);});
     const idx=name=>headers.indexOf(name);
-    const {data:subjects,error:se}=await db.from("subjects").select("id,name");
-    if(se)throw se;
-    const {data:topics,error:te}=await db.from("subject_topics").select("id,subject_id,title");
-    if(te)throw te;
     const {data:existing,error:ee}=await db.from("mcqs").select("subject_id,topic_id,question");
     if(ee)throw ee;
     const get=(values,name)=>String(values[idx(name)]??"").trim();
@@ -914,14 +933,10 @@ async function importMcqCsv(){
     for(let r=1;r<rows.length;r++){
       const values=rows[r];if(!values||values.every(v=>String(v??"").trim()===""))continue;
       const val=name=>get(values,name);
-      const subject=subjects.find(x=>x.name.toLowerCase()===val("subject").toLowerCase());
-      const topic=subject&&topics.find(x=>x.subject_id===subject.id&&x.title.toLowerCase()===val("topic").toLowerCase());
       const options=["a","b","c","d"].map(k=>val("option_"+k));
       const correct=val("correct_option").toUpperCase().replace("OPTION ","");
       let problem="";
-      if(!subject)problem="Subject not found";
-      else if(!topic)problem="Topic not found under this subject";
-      else if(!val("question"))problem="Question is empty";
+      if(!val("question"))problem="Question is empty";
       else if(options.some(x=>!x))problem="One or more options are empty";
       else if(!["A","B","C","D"].includes(correct))problem="Correct option must be A, B, C or D";
       const duplicate=!problem&&seen.has(subject.id+"|"+topic.id+"|"+val("question").toLowerCase());
@@ -932,10 +947,10 @@ async function importMcqCsv(){
     }
     mcqImportPreviewRows=staged;
     const safe=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    let html=`<p><strong>Ready to import:</strong> ${staged.length} &nbsp; <strong>Skipped:</strong> ${issues.length}</p>`;
+    let html=`<p><strong>Selected:</strong> ${safe(subject.name)} / ${safe(topic.title)}</p><p><strong>Ready to import:</strong> ${staged.length} &nbsp; <strong>Skipped:</strong> ${issues.length}</p>`;
     if(staged.length){
-      html+='<div style="overflow:auto"><table><thead><tr><th>Row</th><th>Subject / Topic</th><th>Question</th><th>Correct</th></tr></thead><tbody>';
-      staged.slice(0,20).forEach(q=>{html+=`<tr><td>${q.row}</td><td>${safe(q.subject_name)} / ${safe(q.topic_name)}</td><td>${safe(q.question)}</td><td>${q.correct_option}</td></tr>`;});
+      html+='<div style="overflow:auto"><table><thead><tr><th>Row</th><th>Question</th><th>Correct</th></tr></thead><tbody>';
+      staged.slice(0,20).forEach(q=>{html+=`<tr><td>${q.row}</td><td>${safe(q.question)}</td><td>${q.correct_option}</td></tr>`;});
       html+='</tbody></table></div>';if(staged.length>20)html+=`<p class="small">Showing first 20 of ${staged.length} valid questions.</p>`;
     }
     if(issues.length){html+='<details><summary>View skipped rows</summary><ul>';issues.slice(0,50).forEach(x=>html+=`<li>Row ${x.row}: ${safe(x.message)}</li>`);html+='</ul></details>';}
