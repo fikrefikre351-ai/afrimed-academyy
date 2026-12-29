@@ -587,58 +587,71 @@ async function saveResource(event){
   if(!selectedTopic){alert("The selected topic does not belong to this subject.");return;}
 
   let filePath=old?.file_path||null;
-  let newlyUploadedPath=null;
+  
+let newlyUploadedPath = null;
 
-  try{
-    if(file){
-      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      newlyUploadedPath="admin/"+crypto.randomUUID()+"-"+safeName;
-      const {error}=await db.storage.from(BUCKET)const contentType = file.type === "application/pdf"
-  ? "application/pdf"
-  : getUploadContentType(file);
+try {
+  if (file) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    newlyUploadedPath =
+      "admin/" + crypto.randomUUID() + "-" + safeName;
 
-const { error } = await db.storage
-  .from("afrimed-resources")
-  .upload(newlyUploadedPath, file, {
-    upsert: false,
-    contentType,
-    cacheControl: "3600"
-  });
+    const contentType = file.type === "application/pdf"
+      ? "application/pdf"
+      : getUploadContentType(file);
 
-if (error) throw error;
+    const { error } = await db.storage
+      .from(BUCKET)
+      .upload(newlyUploadedPath, file, {
+        upsert: false,
+        contentType,
+        cacheControl: "3600"
+      });
 
-filePath = newlyUploadedPath;
-
-    const row={
-      subject_id:subjectId,topic_id:topicId,title,
-      description:$("resourceDescription").value.trim()||null,
-      resource_type:resourceType,file_path:filePath,
-      video_url:$("resourceVideo").value.trim()||null,
-      content:$("resourceContent").value||null,
-      published:$("resourcePublished").checked
-    };
-
-    const result=id
-      ?await db.from("resources").update(row).eq("id",id)
-      :await db.from("resources").insert(row);
-
-    if(result.error)throw result.error;
-
-    // Remove the previous file only after the database update succeeds.
-    if(file&&old?.file_path){
-      const removal=await db.storage.from(BUCKET).remove([old.file_path]);
-      if(removal.error)console.warn("Old file cleanup failed:",removal.error.message);
-    }
-
-    clearResourceForm();await loadResources();alert("Learning material saved.");
-  }catch(error){
-    // Do not leave a newly uploaded file behind if the database save fails.
-    if(newlyUploadedPath){
-      await db.storage.from(BUCKET).remove([newlyUploadedPath]);
-    }
-    alert(errorText("Could not save material: ",error));
+    if (error) throw error;
+    filePath = newlyUploadedPath;
   }
+
+  const row = {
+    subject_id: subjectId,
+    topic_id: topicId,
+    title,
+    description: $("resourceDescription").value.trim() || null,
+    resource_type: resourceType,
+    file_path: filePath,
+    video_url: $("resourceVideo").value.trim() || null,
+    content: $("resourceContent").value || null,
+    published: $("resourcePublished").checked
+  };
+
+  const result = id
+    ? await db.from("resources").update(row).eq("id", id)
+    : await db.from("resources").insert(row);
+
+  if (result.error) throw result.error;
+
+  if (file && old?.file_path) {
+    const removal = await db.storage
+      .from(BUCKET)
+      .remove([old.file_path]);
+
+    if (removal.error) {
+      console.warn("Old file cleanup failed:", removal.error.message);
+    }
+  }
+
+  clearResourceForm();
+  await loadResources();
+  alert("Learning material saved.");
+
+} catch (error) {
+  if (newlyUploadedPath) {
+    await db.storage.from(BUCKET).remove([newlyUploadedPath]);
+  }
+
+  alert(errorText("Could not save material: ", error));
 }
+
 async function loadResources(){
   const list=$("resourceList");list.textContent="Loading…";
   try{
