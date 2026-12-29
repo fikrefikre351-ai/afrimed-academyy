@@ -1722,19 +1722,24 @@ async function openResource(resource) {
 
     viewer.textContent = "";
 
-    if (type === "pdf") {
-      const frame = document.createElement("iframe");
+   if (type === "pdf") {
+  const frame = document.createElement("iframe");
 
-      frame.className = "viewer";
-      frame.title = resource.title;
-      frame.src = fileURL + "#toolbar=1&navpanes=1&scrollbar=1";
-      frame.setAttribute("allow", "fullscreen");
-      frame.style.width = "100%";
-      frame.style.height = "80vh";
-      frame.style.minHeight = "600px";
-      frame.style.border = "none";
+  frame.className = "viewer";
+  frame.title = resource.title || "Learning PDF";
 
-      viewer.appendChild(frame);
+  frame.src = fileURL;
+
+  frame.setAttribute("allow", "fullscreen");
+  frame.setAttribute("loading", "lazy");
+
+  frame.style.width = "100%";
+  frame.style.height = "80vh";
+  frame.style.minHeight = "600px";
+  frame.style.border = "none";
+  frame.style.display = "block";
+
+  viewer.appendChild(frame);
 
     } else if (type === "video") {
       const video = document.createElement("video");
