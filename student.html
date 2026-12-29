@@ -206,6 +206,36 @@ video{
 /* TOPICS AND MCQ QUIZ */
 .topic-card{cursor:pointer;min-height:105px}
 .topic-card h3{margin:0 0 7px}
+
+.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.exam-main{min-width:0}
+.exam-sidebar{position:sticky;top:14px;border:1px solid var(--border);border-radius:12px;padding:14px;background:#f8fbfd}
+.exam-sidebar h3{margin:0 0 10px}
+.exam-progress{font-size:13px;color:var(--muted);margin-bottom:12px}
+.exam-number-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.exam-number{min-height:38px;border:1px solid #111;background:#fff;color:#111;border-radius:7px;font-weight:600;padding:5px}
+.exam-number.answered{background:#d9f5e7;border-color:#16865c;color:#075b3c}
+.exam-number.current{outline:3px solid #087db555;outline-offset:1px}
+.exam-number.flagged{box-shadow:inset 0 -4px 0 #d97706}
+.exam-number.uncertain{border-style:dashed;border-width:2px}
+.exam-legend{display:grid;gap:6px;margin-top:12px;font-size:12px;color:var(--muted)}
+.exam-legend span{display:flex;align-items:center;gap:7px}
+.legend-dot{width:13px;height:13px;border:1px solid #111;border-radius:3px;display:inline-block;background:#fff}
+.legend-dot.done{background:#d9f5e7;border-color:#16865c}
+.exam-question{border:1px solid var(--border);border-radius:13px;padding:20px;background:#fff;min-height:260px}
+.exam-question h3{line-height:1.5}
+.exam-question-count{font-size:13px;color:var(--muted);font-weight:600}
+.exam-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exam-controls .btn{padding:9px 12px}
+.exam-status{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.exam-chip{font-size:12px;padding:5px 9px;border-radius:20px;background:#eef3f6;color:#34495e}
+.exam-chip.flag{background:#fff2d9;color:#8a4b08}
+.exam-chip.uncertain{background:#f0eaff;color:#5b3a91}
+.exam-submit-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:18px}
+.exam-submit-row p{margin:0;color:var(--muted);font-size:13px}
+@media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-sidebar{position:static;order:-1}.exam-number-grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:430px){.exam-number-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.exam-question{padding:14px}}
+
 .quiz-question{border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0;background:#fff}
 .quiz-option{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:9px;margin:8px 0;cursor:pointer}
 .quiz-option input{width:auto;margin-top:4px}
@@ -515,6 +545,10 @@ let currentResources = [];
 let quizQuestions = [];
 let quizResultData = null;
 let quizSubmitting = false;
+let quizCurrentIndex = 0;
+let quizAnswers = {};
+let quizFlags = {};
+let quizUncertain = {};
 let language = localStorage.getItem("afrimed-language") || "en";
 let recoveryInProgress = false;
 
@@ -1171,6 +1205,11 @@ async function loadQuiz(topic){
     quizQuestions = Array.isArray(payload) ? payload :
       (payload.questions || payload.data?.questions || []);
     quizResultData = null;
+    quizCurrentIndex = 0;
+    quizAnswers = {};
+    quizFlags = {};
+    quizUncertain = {};
+    quizSubmitting = false;
 
     if(!quizQuestions.length){
       container.replaceChildren();
@@ -1190,90 +1229,223 @@ function renderQuiz(){
   const container = $("resourceItems");
   container.replaceChildren();
 
+  if(!quizQuestions.length){
+    container.appendChild(empty("No published MCQ questions are available in this topic yet."));
+    return;
+  }
+
+  const layout = document.createElement("div");
+  layout.className = "exam-layout";
+
+  const main = document.createElement("div");
+  main.className = "exam-main";
+
   const intro = document.createElement("div");
   intro.className = "message";
   intro.textContent = quizQuestions.length +
-    " question(s). Select one answer for every question, then submit.";
-  container.appendChild(intro);
+    " questions. Choose an answer, use the number panel to move between questions, and submit whenever you are ready.";
+  main.appendChild(intro);
 
-  const form = document.createElement("form");
-  form.id = "mcqQuizForm";
+  const question = quizQuestions[quizCurrentIndex];
+  const questionKey = String(question.id);
+  const block = document.createElement("section");
+  block.className = "exam-question";
 
-  quizQuestions.forEach((question,index)=>{
-    const block = document.createElement("section");
-    block.className = "quiz-question";
+  const count = document.createElement("div");
+  count.className = "exam-question-count";
+  count.textContent = "QUESTION " + (quizCurrentIndex + 1) + " OF " + quizQuestions.length;
 
-    const heading = document.createElement("h3");
-    heading.textContent = (index+1) + ". " + (question.question || question.question_text || "Question");
-    block.appendChild(heading);
+  const heading = document.createElement("h3");
+  heading.textContent = question.question || question.question_text || "Question";
 
-    const options = Array.isArray(question.options) ? question.options : [];
-    options.forEach((option,optionIndex)=>{
+  const status = document.createElement("div");
+  status.className = "exam-status";
+  if(quizFlags[questionKey]){
+    const chip = document.createElement("span");
+    chip.className = "exam-chip flag";
+    chip.textContent = "⚑ Flagged";
+    status.appendChild(chip);
+  }
+  if(quizUncertain[questionKey]){
+    const chip = document.createElement("span");
+    chip.className = "exam-chip uncertain";
+    chip.textContent = "Uncertain";
+    status.appendChild(chip);
+  }
+
+  block.append(count, heading, status);
+
+  const options = Array.isArray(question.options) ? question.options : [];
+  if(options.length){
+    options.forEach((option, optionIndex)=>{
       const label = document.createElement("label");
       label.className = "quiz-option";
 
       const radio = document.createElement("input");
       radio.type = "radio";
-      radio.name = "question_" + String(question.id).replace(/[^a-zA-Z0-9_-]/g,"");
-      radio.value = option.id || option.option_id || "";
-      radio.required = optionIndex === 0;
+      radio.name = "current_exam_question";
+      radio.value = String(option.id || option.option_id || "");
+      radio.checked = quizAnswers[questionKey] === radio.value;
+      radio.addEventListener("change", ()=>{
+        quizAnswers[questionKey] = radio.value;
+        renderQuiz();
+      });
 
-      const text = document.createElement("span");
-      text.textContent = option.option_text || option.text || option.label ||
-        ("Option " + String.fromCharCode(65+optionIndex));
+      const optionText = document.createElement("span");
+      optionText.textContent = option.option_text || option.text || option.label ||
+        ("Option " + String.fromCharCode(65 + optionIndex));
 
-      label.append(radio,text);
+      label.append(radio, optionText);
       block.appendChild(label);
     });
+  }else{
+    block.appendChild(empty("No answer options are available for this question."));
+  }
 
-    if(!options.length){
-      block.appendChild(empty("No answer options are available for this question."));
+  const examControls = document.createElement("div");
+  examControls.className = "exam-controls";
+
+  const flagButton = button(
+    quizFlags[questionKey] ? "Remove Flag" : "⚑ Flag",
+    ()=>{
+      quizFlags[questionKey] = !quizFlags[questionKey];
+      renderQuiz();
     }
-    form.appendChild(block);
+  );
+  flagButton.classList.add("secondary");
+
+  const uncertainButton = button(
+    quizUncertain[questionKey] ? "Clear Uncertain" : "Mark Uncertain",
+    ()=>{
+      quizUncertain[questionKey] = !quizUncertain[questionKey];
+      renderQuiz();
+    }
+  );
+  uncertainButton.classList.add("secondary");
+
+  const clearButton = button("Clear Answer", ()=>{
+    delete quizAnswers[questionKey];
+    renderQuiz();
+  });
+  clearButton.classList.add("secondary");
+
+  examControls.append(flagButton, uncertainButton, clearButton);
+  block.appendChild(examControls);
+  main.appendChild(block);
+
+  const navigation = document.createElement("div");
+  navigation.className = "quiz-actions";
+
+  const previous = button("← Previous", ()=>{
+    if(quizCurrentIndex > 0){
+      quizCurrentIndex--;
+      renderQuiz();
+    }
+  });
+  previous.classList.add("secondary");
+  previous.disabled = quizCurrentIndex === 0;
+
+  const next = button("Next →", ()=>{
+    if(quizCurrentIndex < quizQuestions.length - 1){
+      quizCurrentIndex++;
+      renderQuiz();
+    }
+  });
+  next.disabled = quizCurrentIndex === quizQuestions.length - 1;
+
+  navigation.append(previous, next);
+  main.appendChild(navigation);
+
+  const submitRow = document.createElement("div");
+  submitRow.className = "exam-submit-row";
+
+  const answeredCount = Object.keys(quizAnswers).filter(key=>
+    quizQuestions.some(q=>String(q.id) === key)
+  ).length;
+
+  const progress = document.createElement("p");
+  progress.textContent = answeredCount + " of " + quizQuestions.length +
+    " answered. Unanswered questions will be submitted as blank.";
+
+  const submit = button("Finish Examination", submitQuiz);
+  submit.disabled = quizSubmitting;
+  if(quizSubmitting) submit.textContent = "Submitting...";
+  submitRow.append(progress, submit);
+  main.appendChild(submitRow);
+
+  const sidebar = document.createElement("aside");
+  sidebar.className = "exam-sidebar";
+
+  const sideHeading = document.createElement("h3");
+  sideHeading.textContent = "Question Navigator";
+  const sideProgress = document.createElement("div");
+  sideProgress.className = "exam-progress";
+  sideProgress.textContent = answeredCount + " answered / " + quizQuestions.length;
+
+  const numberGrid = document.createElement("div");
+  numberGrid.className = "exam-number-grid";
+
+  quizQuestions.forEach((item,index)=>{
+    const key = String(item.id);
+    const number = document.createElement("button");
+    number.type = "button";
+    number.className = "exam-number";
+    number.textContent = String(index + 1);
+    number.title = "Question " + (index + 1) +
+      (quizAnswers[key] ? " — answered" : " — unanswered") +
+      (quizFlags[key] ? " — flagged" : "") +
+      (quizUncertain[key] ? " — uncertain" : "");
+    if(quizAnswers[key]) number.classList.add("answered");
+    if(index === quizCurrentIndex) number.classList.add("current");
+    if(quizFlags[key]) number.classList.add("flagged");
+    if(quizUncertain[key]) number.classList.add("uncertain");
+    number.addEventListener("click", ()=>{
+      quizCurrentIndex = index;
+      renderQuiz();
+    });
+    numberGrid.appendChild(number);
   });
 
-  const actions = document.createElement("div");
-  actions.className = "quiz-actions";
+  const legend = document.createElement("div");
+  legend.className = "exam-legend";
+  legend.innerHTML =
+    '<span><i class="legend-dot done"></i> Answered</span>' +
+    '<span><i class="legend-dot"></i> Unanswered</span>' +
+    '<span>⚑ Flagged</span><span>Dashed border: uncertain</span>';
 
-  const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.className = "btn";
-  submit.textContent = "Submit answers";
-
-  const cancel = button("Back to categories",backToCategories);
-  cancel.classList.add("secondary");
-
-  actions.append(submit,cancel);
-  form.appendChild(actions);
-  form.addEventListener("submit",submitQuiz);
-  container.appendChild(form);
+  sidebar.append(sideHeading, sideProgress, numberGrid, legend);
+  layout.append(main, sidebar);
+  container.appendChild(layout);
 }
 
-async function submitQuiz(event){
-  event.preventDefault();
+async function submitQuiz(){
   if(quizSubmitting) return;
+
+  const answeredCount = Object.keys(quizAnswers).filter(key=>
+    quizQuestions.some(q=>String(q.id) === key)
+  ).length;
+
+  const confirmed = window.confirm(
+    "Submit your examination now?\n\n" +
+    answeredCount + " of " + quizQuestions.length +
+    " questions answered. Unanswered questions will be marked blank.\n\n" +
+    "Choose OK to submit now, or Cancel to return to the examination."
+  );
+  if(!confirmed) return;
 
   const answers = [];
   for(const question of quizQuestions){
-    const selected = document.querySelector(
-      'input[name="question_' + String(question.id).replace(/[^a-zA-Z0-9_-]/g,"") + '"]:checked'
-    );
-    if(!selected){
-      message("Please answer every question before submitting.","error");
-      return;
+    const selectedOptionId = quizAnswers[String(question.id)];
+    if(selectedOptionId){
+      answers.push({
+        question_id:question.id,
+        option_id:selectedOptionId
+      });
     }
-    answers.push({
-      question_id:question.id,
-      option_id:selected.value
-    });
   }
 
   quizSubmitting = true;
-  const submit = $("mcqQuizForm")?.querySelector('button[type="submit"]');
-  if(submit){
-    submit.disabled = true;
-    submit.textContent = "Submitting...";
-  }
+  renderQuiz();
 
   try{
     const {data,error} = await db.functions.invoke("mcq-quiz",{
@@ -1290,23 +1462,15 @@ async function submitQuiz(event){
     quizResultData = data;
     renderQuizResult(data);
     await loadMcqHistory();
-await loadResultsDashboard();
+    await loadResultsDashboard();
 
-}catch(error){
-  message("Unable to submit quiz: " + error.message,"error");
-
-  if(submit){
-    submit.disabled = false;
-    submit.textContent = "Submit answers";
+  }catch(error){
+    message("Unable to submit quiz: " + error.message,"error");
+    console.error("MCQ submission error:",error);
+    quizSubmitting = false;
+    renderQuiz();
   }
-
-  console.error("MCQ submission error:",error);
-
-}finally{
-  quizSubmitting = false;
 }
-}
-
 
 function renderQuizResult(data) {
   const container = $("resourceItems");
@@ -1326,68 +1490,89 @@ function renderQuizResult(data) {
 
   const scoreText = document.createElement("p");
   scoreText.textContent =
-    `Score: ${correct} / ${total} (${score.toFixed(1)}%)`;
+    "Score: " + correct + " / " + total + " (" + score.toFixed(1) + "%)";
 
   summary.append(title, scoreText);
   container.appendChild(summary);
 
-  const review = data.review || data.answers ||
+  const returnedReview = data.review || data.answers ||
     data.answer_review || result.review || [];
+  const reviewRows = Array.isArray(returnedReview) ? returnedReview : [];
 
-  if (Array.isArray(review) && review.length) {
-    const heading = document.createElement("h3");
-    heading.textContent = "Answer review";
-    container.appendChild(heading);
+  const reviewById = new Map();
+  reviewRows.forEach(item=>{
+    const id = item.question_id || item.mcq_id || item.id;
+    if(id) reviewById.set(String(id), item);
+  });
 
-    review.forEach((item, index) => {
-      const card = document.createElement("div");
-      card.className = "quiz-question " +
-        (item.is_correct ? "review-correct" : "review-wrong");
+  const heading = document.createElement("h3");
+  heading.textContent = "Answer review";
+  container.appendChild(heading);
 
-      const question = document.createElement("h3");
-      question.textContent = (index + 1) + ". " +
-        (item.question_text || item.question || "Question");
+  quizQuestions.forEach((question,index)=>{
+    const key = String(question.id);
+    const item = reviewById.get(key) || reviewRows.find(row=>
+      (row.question_text || row.question || "").trim() ===
+      (question.question || question.question_text || "").trim()
+    ) || {};
 
-      const selected = document.createElement("p");
-      selected.textContent = "Your answer: " +
-        (item.selected_option_text ||
-         item.selected_option ||
-         item.selected_answer ||
-         "Not provided");
+    const selectedId = quizAnswers[key];
+    const selectedOption = (question.options || []).find(option=>
+      String(option.id || option.option_id || "") === String(selectedId || "")
+    );
+    const selectedText = item.selected_option_text ||
+      item.selected_option || item.selected_answer ||
+      selectedOption?.option_text || selectedOption?.text ||
+      selectedOption?.label || "";
 
-      const correctAnswer = document.createElement("p");
-      correctAnswer.textContent = "Correct answer: " +
-        (item.correct_option_text ||
-         item.correct_option ||
-         item.correct_answer ||
-         "Not provided");
+    const correctText = item.correct_option_text ||
+      item.correct_option || item.correct_answer || "";
 
-      card.append(question, selected, correctAnswer);
+    const isUnanswered = !selectedId;
+    const isCorrect = item.is_correct === true;
 
-      if (item.explanation) {
-        const explanation = document.createElement("p");
-        explanation.className = "muted";
-        explanation.textContent =
-          "Explanation: " + item.explanation;
-        card.appendChild(explanation);
-      }
+    const card = document.createElement("div");
+    card.className = "quiz-question " +
+      (isUnanswered ? "" : (isCorrect ? "review-correct" : "review-wrong"));
 
-      container.appendChild(card);
-    });
-  } else {
-    container.appendChild(empty(
-      "Your score has been saved, but answer review was not returned."
-    ));
+    const questionHeading = document.createElement("h3");
+    questionHeading.textContent = (index + 1) + ". " +
+      (question.question || question.question_text || "Question");
+
+    const selected = document.createElement("p");
+    selected.textContent = "Your answer: " +
+      (isUnanswered ? "Not answered" : (selectedText || "Selected answer recorded"));
+
+    const correctAnswer = document.createElement("p");
+    correctAnswer.textContent = "Correct answer: " +
+      (correctText || "Not returned by the server");
+
+    card.append(questionHeading, selected, correctAnswer);
+
+    if(item.explanation || question.explanation){
+      const explanation = document.createElement("p");
+      explanation.className = "muted";
+      explanation.textContent = "Explanation: " +
+        (item.explanation || question.explanation);
+      card.appendChild(explanation);
+    }
+
+    container.appendChild(card);
+  });
+
+  if(!reviewRows.length){
+    const note = document.createElement("p");
+    note.className = "small-muted";
+    note.textContent = "The server did not return correct-answer details. All questions and the answers selected during this examination are shown above.";
+    container.appendChild(note);
   }
 
   const actions = document.createElement("div");
   actions.className = "quiz-actions";
-
   actions.append(
     button("Try again", () => loadQuiz(currentTopic)),
     button("Back to categories", backToCategories)
   );
-
   container.appendChild(actions);
 }
 
@@ -1600,7 +1785,7 @@ async function reviewSavedQuiz(attemptId){
       const q = document.createElement("h3");
       q.textContent = (index+1) + ". " + answer.question_text;
       const selected = document.createElement("p");
-      selected.textContent = "Your answer: " + (answer.selected_option_text || "—");
+      selected.textContent = "Your answer: " + (answer.selected_option_text || "Not answered");
       const correct = document.createElement("p");
       correct.textContent = "Correct answer: " + (answer.correct_option_text || "—");
       card.append(q,selected,correct);
