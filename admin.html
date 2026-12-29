@@ -195,11 +195,14 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <h2>MCQ Manager</h2>
   <p class="small">Create, edit, publish and delete questions. Correct answers must never be exposed to students.</p>
   <div class="panel">
-    <h3>Bulk Import MCQs</h3>
-    <p class="small">CSV headers: subject,topic,question,option_a,option_b,option_c,option_d,correct_option,explanation</p>
-    <input type="file" id="mcqCsvFile" accept=".csv,text/csv">
-    <button type="button" id="importMcqCsv">Import Questions</button>
-    <p id="mcqImportStatus" class="small"></p>
+    <h3>Bulk Import MCQs — CSV or Excel</h3>
+    <p class="small">Upload a .csv or .xlsx file. Required columns: subject, topic, question, option_a, option_b, option_c, option_d, correct_option. Optional: explanation. Subject and topic names must match the existing records.</p>
+    <p class="small">Questions are imported as <strong>unpublished</strong> so you can review and publish them yourself.</p>
+    <input type="file" id="mcqCsvFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <button type="button" id="importMcqCsv">Preview Questions</button>
+    <button type="button" id="confirmMcqImport" class="secondary" disabled>Import Previewed Questions</button>
+    <p id="mcqImportStatus" class="small" aria-live="polite"></p>
+    <div id="mcqImportPreview"></div>
   </div>
   <form id="mcqForm">
     <input type="hidden" id="mcqId">
@@ -255,7 +258,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 </section>
 </main>
 
-<script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n<script>
 "use strict";
 
 const db = window.supabaseClient;
@@ -874,55 +877,105 @@ async function loadMcqs(){
     });
   }catch(error){list.textContent=errorText("Could not load MCQs: ",error);}
 }
+let mcqImportPreviewRows=[];
+async function readMcqImportFile(file){
+  const ext=file.name.split(".").pop().toLowerCase();
+  if(ext==="csv")return parseMcqCsv(await file.text());
+  if(ext==="xlsx"||ext==="xls"){
+    if(!window.XLSX)throw new Error("Excel reader did not load. Refresh the page and try again, or save the spreadsheet as CSV.");
+    const buffer=await file.arrayBuffer();
+    const workbook=XLSX.read(buffer,{type:"array"});
+    const sheet=workbook.Sheets[workbook.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:false});
+  }
+  throw new Error("Choose a CSV or Excel (.xlsx/.xls) file.");
+}
 async function importMcqCsv(){
-  const file=$("mcqCsvFile").files[0],status=$("mcqImportStatus");
-  if(!file){status.textContent="Please select a CSV file.";return;}
+  const file=$("mcqCsvFile").files[0],status=$("mcqImportStatus"),preview=$("mcqImportPreview");
+  $("confirmMcqImport").disabled=true;mcqImportPreviewRows=[];preview.innerHTML="";
+  if(!file){status.textContent="Please select a CSV or Excel file.";return;}
   try{
-    status.textContent="Reading CSV file…";
-    const rows=parseMcqCsv(await file.text());
-    if(rows.length<2)throw new Error("CSV has no question rows.");
-    const headers=rows[0].map(h=>h.toLowerCase().trim().replace(/^\uFEFF/,""));
-    const required=["subject","topic","question","option_a","option_b","option_c","option_d","correct_option","explanation"];
-    required.forEach(h=>{if(!headers.includes(h))throw new Error("Missing CSV column: "+h);});
+    status.textContent="Reading and checking file…";
+    const rows=await readMcqImportFile(file);
+    if(rows.length<2)throw new Error("The file has no question rows.");
+    const headers=rows[0].map(h=>String(h??"").toLowerCase().trim().replace(/^\uFEFF/,""));
+    const required=["subject","topic","question","option_a","option_b","option_c","option_d","correct_option"];
+    required.forEach(h=>{if(!headers.includes(h))throw new Error("Missing column: "+h);});
     const idx=name=>headers.indexOf(name);
     const {data:subjects,error:se}=await db.from("subjects").select("id,name");
     if(se)throw se;
     const {data:topics,error:te}=await db.from("subject_topics").select("id,subject_id,title");
     if(te)throw te;
-    let imported=0,failed=0;const errors=[];
+    const {data:existing,error:ee}=await db.from("mcqs").select("subject_id,topic_id,question");
+    if(ee)throw ee;
+    const get=(values,name)=>String(values[idx(name)]??"").trim();
+    const seen=new Set((existing||[]).map(q=>q.subject_id+"|"+q.topic_id+"|"+String(q.question||"").trim().toLowerCase()));
+    const staged=[],issues=[];
     for(let r=1;r<rows.length;r++){
-      const values=rows[r],get=name=>values[idx(name)]?.trim()||"";
-      const subject=subjects.find(s=>s.name.toLowerCase()===get("subject").toLowerCase());
-      const topic=subject&&topics.find(t=>t.subject_id===subject.id&&t.title.toLowerCase()===get("topic").toLowerCase());
-      const options=[get("option_a"),get("option_b"),get("option_c"),get("option_d")];
-      const correct=get("correct_option").toUpperCase();
-      if(!subject||!topic||!get("question")||options.some(v=>!v)||!["A","B","C","D"].includes(correct)){
-        failed++;errors.push("Row "+(r+1)+": invalid subject, topic, question or options");continue;
-      }
+      const values=rows[r];if(!values||values.every(v=>String(v??"").trim()===""))continue;
+      const val=name=>get(values,name);
+      const subject=subjects.find(x=>x.name.toLowerCase()===val("subject").toLowerCase());
+      const topic=subject&&topics.find(x=>x.subject_id===subject.id&&x.title.toLowerCase()===val("topic").toLowerCase());
+      const options=["a","b","c","d"].map(k=>val("option_"+k));
+      const correct=val("correct_option").toUpperCase().replace("OPTION ","");
+      let problem="";
+      if(!subject)problem="Subject not found";
+      else if(!topic)problem="Topic not found under this subject";
+      else if(!val("question"))problem="Question is empty";
+      else if(options.some(x=>!x))problem="One or more options are empty";
+      else if(!["A","B","C","D"].includes(correct))problem="Correct option must be A, B, C or D";
+      const duplicate=!problem&&seen.has(subject.id+"|"+topic.id+"|"+val("question").toLowerCase());
+      if(duplicate)problem="Possible duplicate question";
+      if(problem){issues.push({row:r+1,message:problem});continue;}
+      const key=subject.id+"|"+topic.id+"|"+val("question").toLowerCase();seen.add(key);
+      staged.push({row:r+1,subject_id:subject.id,topic_id:topic.id,subject_name:subject.name,topic_name:topic.title,question:val("question"),options,correct_option:correct,explanation:headers.includes("explanation")?(val("explanation")||null):null});
+    }
+    mcqImportPreviewRows=staged;
+    const safe=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let html=`<p><strong>Ready to import:</strong> ${staged.length} &nbsp; <strong>Skipped:</strong> ${issues.length}</p>`;
+    if(staged.length){
+      html+='<div style="overflow:auto"><table><thead><tr><th>Row</th><th>Subject / Topic</th><th>Question</th><th>Correct</th></tr></thead><tbody>';
+      staged.slice(0,20).forEach(q=>{html+=`<tr><td>${q.row}</td><td>${safe(q.subject_name)} / ${safe(q.topic_name)}</td><td>${safe(q.question)}</td><td>${q.correct_option}</td></tr>`;});
+      html+='</tbody></table></div>';if(staged.length>20)html+=`<p class="small">Showing first 20 of ${staged.length} valid questions.</p>`;
+    }
+    if(issues.length){html+='<details><summary>View skipped rows</summary><ul>';issues.slice(0,50).forEach(x=>html+=`<li>Row ${x.row}: ${safe(x.message)}</li>`);html+='</ul></details>';}
+    preview.innerHTML=html;
+    $("confirmMcqImport").disabled=staged.length===0;
+    status.textContent="Preview ready. Please check the rows before importing.";
+  }catch(error){status.textContent="Preview failed: "+error.message;}
+}
+async function confirmMcqImport(){
+  const status=$("mcqImportStatus");const button=$("confirmMcqImport");
+  if(!mcqImportPreviewRows.length)return;
+  button.disabled=true;let imported=0;const errors=[];
+  try{
+    for(const item of mcqImportPreviewRows){
       const {data:q,error:qe}=await db.from("mcqs").insert({
-        subject_id:subject.id,topic_id:topic.id,question:get("question"),
-        explanation:get("explanation")||null,published:false
+        subject_id:item.subject_id,topic_id:item.topic_id,question:item.question,
+        explanation:item.explanation,published:false
       }).select("id").single();
-      if(qe){failed++;errors.push("Row "+(r+1)+": "+qe.message);continue;}
-      const optionRows=options.map((value,i)=>({
-        mcq_id:q.id,option_text:value,is_correct:i==="ABCD".indexOf(correct),option_order:i+1
+      if(qe){errors.push("Row "+item.row+": "+qe.message);continue;}
+      const optionRows=item.options.map((value,i)=>({
+        mcq_id:q.id,option_text:value,is_correct:i==="ABCD".indexOf(item.correct_option),option_order:i+1
       }));
       const {error:oe}=await db.from("mcq_options").insert(optionRows);
       if(oe){
         await db.from("mcq_options").delete().eq("mcq_id",q.id);
         await db.from("mcqs").delete().eq("id",q.id);
-        failed++;errors.push("Row "+(r+1)+": "+oe.message);continue;
+        errors.push("Row "+item.row+": "+oe.message);continue;
       }
       imported++;
     }
-    status.textContent=`Import finished: ${imported} imported, ${failed} failed.`+(errors.length?" First error: "+errors[0]:"");
+    status.textContent=`Import complete: ${imported} saved as unpublished.${errors.length?" "+errors.length+" failed. First error: "+errors[0]:""}`;
+    mcqImportPreviewRows=[];$("mcqImportPreview").innerHTML="";$("mcqCsvFile").value="";
     await loadMcqs();
-  }catch(error){status.textContent="Import failed: "+error.message;}
+  }catch(error){status.textContent="Import stopped: "+error.message;}
+  finally{button.disabled=true;}
 }
 $("mcqForm").addEventListener("submit",saveMcq);
 $("clearMcq").addEventListener("click",clearMcqForm);
 $("refreshMcqs").addEventListener("click",loadMcqs);
-$("importMcqCsv").addEventListener("click",importMcqCsv);
+$("importMcqCsv").addEventListener("click",importMcqCsv); $("confirmMcqImport").addEventListener("click",confirmMcqImport);
 
 /* PAYMENTS */
 
