@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AfriMed AI Tutor</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --navy: #102b50;
+      --gold: #d6a83e;
+      --light: #f4f7fb;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--light);
+      color: #26364a;
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    header h1 { margin: 0 0 8px; }
+    header p { margin: 0; color: #e4eaf2; }
+
+    .container {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 0 15px;
+    }
+
+    .welcome, .chat-box {
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px #102b5010;
+    }
+
+    h2 { color: var(--navy); }
+
+    .subjects {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .subjects span {
+      background: #edf2f8;
+      color: var(--navy);
+      padding: 9px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    #messages {
+      height: 380px;
+      overflow-y: auto;
+      border: 1px solid #e1e6ed;
+      border-radius: 9px;
+      padding: 14px;
+      margin-bottom: 15px;
+      background: #fbfcfe;
+    }
+
+    .message {
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      max-width: 90%;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #e5edf8;
+      margin-left: auto;
+    }
+
+    .assistant {
+      background: #f1f3f6;
+      margin-right: auto;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      resize: vertical;
+      min-height: 55px;
+      padding: 13px;
+      border: 1px solid #ccd5e0;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    button {
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover { background: #1b416f; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .notice {
+      font-size: 13px;
+      color: #657386;
+      line-height: 1.5;
+      margin-top: 15px;
+    }
+
+    #status {
+      font-size: 13px;
+      color: #657386;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #657386;
+      font-size: 13px;
+    }
+
+    @media(max-width: 550px) {
+      .input-area { flex-direction: column; }
+      .input-area button { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>AfriMed AI Tutor</h1>
+  <p>Your medical and science learning assistant</p>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h2>Welcome to AfriMed AI Tutor</h2>
+    <p>
+      Ask educational questions, understand difficult medical concepts,
+      review lessons, and improve your scientific knowledge.
+    </p>
+
+    <div class="subjects">
+      <span>Anatomy</span>
+      <span>Physiology</span>
+      <span>Biochemistry</span>
+      <span>Pathology</span>
+      <span>Pharmacology</span>
+      <span>Microbiology</span>
+      <span>Parasitology</span>
+    </div>
+  </section>
+
+  <section class="chat-box">
+    <h2>Ask AfriMed AI</h2>
+    <div id="status">Checking your login...</div>
+
+    <div id="messages" aria-live="polite">
+      <div class="message assistant">
+        Hello! I am AfriMed AI Tutor. What medical or science topic
+        would you like to learn today?
+      </div>
+    </div>
+
+    <div class="input-area">
+      <textarea id="question"
+        placeholder="Ask your medical or science question..."
+        aria-label="Your question"></textarea>
+      <button id="sendBtn" disabled>Send</button>
+    </div>
+
+    <p class="notice">
+      Educational use only. This tutor does not diagnose illnesses
+      or replace advice from a qualified healthcare professional.
+      Do not enter private medical or personal information.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  AfriMed Academy · AI-powered learning
+</footer>
+
+<script>
+  const SUPABASE_URL =
+    "https://igtsvxnytysykspzwnvf.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_uQCR8PfsaEfn-juhV77ez_2sSZJxE9";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const messages = document.getElementById("messages");
+  const questionInput = document.getElementById("question");
+  const sendBtn = document.getElementById("sendBtn");
+  const statusText = document.getElementById("status");
+
+  let loggedIn = false;
+  let conversation = [];
+
+  function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  async function checkLogin() {
+    try {
+      const { data, error } = await client.auth.getSession();
+
+      if (error || !data.session) {
+        statusText.textContent =
+          "Please log in through your AfriMed student account first.";
+        return;
+      }
+
+      loggedIn = true;
+      sendBtn.disabled = false;
+      statusText.textContent = "You are logged in. You can ask a question.";
+    } catch (error) {
+      statusText.textContent = "Unable to check login. Please refresh.";
+    }
+  }
+
+  async function sendQuestion() {
+    const question = questionInput.value.trim();
+
+    if (!question || !loggedIn || sendBtn.disabled) return;
+
+    addMessage(question, "user");
+    questionInput.value = "";
+    sendBtn.disabled = true;
+
+    const loading = addMessage("AfriMed AI is thinking...", "assistant");
+
+    try {
+      const { data, error } = await client.functions.invoke(
+        "ai-tutor",
+        {
+          body: {
+            question: question,
+            history: conversation.slice(-8)
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || typeof data.answer !== "string") {
+        throw new Error("The tutor returned an unexpected response.");
+      }
+
+      loading.textContent = data.answer;
+
+      conversation.push(
+        { role: "user", content: question },
+        { role: "assistant", content: data.answer }
+      );
+
+      conversation = conversation.slice(-12);
+
+    } catch (error) {
+      loading.textContent =
+        "Sorry, the AI Tutor is not available yet. Please try again later.";
+      console.error("AI Tutor error:", error);
+    } finally {
+      sendBtn.disabled = !loggedIn;
+    }
+  }
+
+  sendBtn.addEventListener("click", sendQuestion);
+
+  questionInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendQuestion();
+    }
+  });
+
+  checkLogin();
+</script>
+
+</body>
+</html>
