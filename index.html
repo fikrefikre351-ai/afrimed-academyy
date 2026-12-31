@@ -1212,56 +1212,87 @@ section {
 
   
 
-    /* Final desktop layout: use the full screen and keep the brand at the far right. */
-    @media (min-width: 901px) {
-      .container {
-        width: 100%;
-        max-width: none;
-        margin-left: auto;
-        margin-right: auto;
-        padding-left: 40px;
-        padding-right: 40px;
-      }
-      .nav-inner {
-        width: 100%;
-        max-width: none;
-        padding-left: 40px;
-        padding-right: 40px;
-        justify-content: flex-start;
-        gap: 28px;
-      }
-      .navbar .nav-links {
-        order: 1;
-        margin-right: auto;
-      }
-      .navbar .nav-actions {
-        order: 2;
-        flex-shrink: 0;
-      }
-      .navbar .brand {
-        order: 3;
-        margin-left: 0;
-        margin-right: 0;
-        flex-shrink: 0;
-        color: #ffffff !important;
-        opacity: 1 !important;
-        filter: none !important;
-        -webkit-filter: none !important;
-        text-shadow: none !important;
-        transform: none !important;
-        mix-blend-mode: normal !important;
-      }
-    .navbar {
+    /* AFRIMED FINAL HEADER LAYOUT */
+@media (min-width: 901px) {
+  .container {
+    width: 100%;
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .nav-inner {
+    width: 100%;
+    max-width: none;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 24px !important;
+  }
+
+  .navbar .brand {
+    order: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+  }
+
+  .navbar .brand-name {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+
+  .navbar .brand-afri {
+    color: #ffffff !important;
+  }
+
+  .navbar .brand-academy {
+    color: #e5b94f !important;
+  }
+
+  .navbar .nav-links {
+    order: 1 !important;
+    display: flex !important;
+    flex: 1 !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+
+  .navbar .nav-actions {
+    order: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    flex-shrink: 0 !important;
+    margin-left: auto !important;
+  }
+}
+
+.navbar {
   background: #ffffff !important;
 }
 
-.navbar .brand-mark {
-  background: #ffffff !important;
+.navbar .brand-name {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.navbar .brand-afri {
   color: #102541 !important;
 }
 
-.navbar .brand span:last-child {
-  display: none !important;
+.navbar .brand-academy {
+  color: #c5a45a !important;
 }
 
 .navbar .brand img {
