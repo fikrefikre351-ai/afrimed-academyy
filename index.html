@@ -128,60 +128,76 @@
 
     .btn-small { padding: 9px 16px; font-size: .9rem; }
 
-    /* Navigation */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255,255,255,.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
+    
+/* Navigation */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #ffffff !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid #c5a45a;
+  box-shadow: 0 3px 15px rgba(16, 37, 65, 0.08);
+}
 
-    .nav-inner {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
+.nav-inner {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--blue);
-      font-size: 1.35rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #102541;
+  font-size: 1.35rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      background: var(--blue);
-      color: white;
-      font-size: 1.4rem;
-    }
+.brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 50%;
+}
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-size: .95rem;
-      font-weight: 500;
-    }
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #102541;
+  color: white;
+  font-size: 1.4rem;
+}
 
-    .nav-links a:hover { color: var(--blue); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: .95rem;
+  font-weight: 500;
+}
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+.nav-links a {
+  color: #102541;
+}
+
+.nav-links a:hover {
+  color: #c5a45a;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
     .language-btn {
       border: 1px solid var(--line);
