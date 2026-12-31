@@ -781,7 +781,7 @@ function showSection(id){
 }
 function saveLearningPosition(data = {}) {
   const previous = JSON.parse(
-    localStorage.getItem("afrimed_learning_position") || "{}"
+    sessionStorage.getItem("afrimed_learning_position") || "{}"
   );
 
   const position = {
@@ -789,7 +789,7 @@ function saveLearningPosition(data = {}) {
     ...data
   };
 
-  localStorage.setItem(
+  sessionStorage.setItem(
     "afrimed_learning_position",
     JSON.stringify(position)
   );
@@ -997,7 +997,7 @@ async function logout(){
     quizQuestions = [];
     currentResources = [];
     currentResourceType = null;
-    localStorage.removeItem("afrimed_learning_position");
+    sessionStorage.removeItem("afrimed_learning_position");
 
     $("logoutBtn").classList.add("hidden");
     showLoginForm();
@@ -1062,7 +1062,7 @@ async function restoreLearningPosition(){
 
   try{
     saved = JSON.parse(
-      localStorage.getItem("afrimed_learning_position") || "{}"
+      sessionStorage.getItem("afrimed_learning_position") || "{}"
     );
   }catch(error){
     console.error("Saved learning position is invalid:",error);
@@ -2139,7 +2139,7 @@ async function openResource(resource) {
 let previousPosition = {};
 try{
   previousPosition = JSON.parse(
-    localStorage.getItem("afrimed_learning_position") || "{}"
+    sessionStorage.getItem("afrimed_learning_position") || "{}"
   );
 }catch(error){
   previousPosition = {};
@@ -2241,7 +2241,7 @@ saveLearningPosition({
   let savedPage = 1;
   try{
     savedPage = Number(
-      JSON.parse(localStorage.getItem("afrimed_learning_position") || "{}").pageNumber || 1
+      JSON.parse(sessionStorage.getItem("afrimed_learning_position") || "{}").pageNumber || 1
     );
   }catch(error){
     savedPage = 1;
@@ -2294,7 +2294,7 @@ saveLearningPosition({
       let savedVideoTime = 0;
       try{
         savedVideoTime = Number(
-          JSON.parse(localStorage.getItem("afrimed_learning_position") || "{}").videoTime || 0
+          JSON.parse(sessionStorage.getItem("afrimed_learning_position") || "{}").videoTime || 0
         );
       }catch(error){
         savedVideoTime = 0;
@@ -2553,7 +2553,7 @@ async function loadPaymentHistory(){
 /* NAVIGATION */
 
 function backToDashboard(){
-  localStorage.removeItem("afrimed_learning_position");
+  sessionStorage.removeItem("afrimed_learning_position");
   currentSubject = null;
   currentTopic = null;
   currentResourceType = null;
