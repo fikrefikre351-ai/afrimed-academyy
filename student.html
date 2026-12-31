@@ -1277,6 +1277,12 @@ async function loadTopics(subjectId){
 
 function chooseTopic(topic){
   currentTopic = topic;
+    saveLearningPosition({
+    topicId: topic.id,
+    resourceType: null,
+    resourceId: null,
+    page: "categories"
+  });
   $("topicPanel").classList.add("hidden");
   $("learningCategories").classList.remove("hidden");
   $("materialsList").classList.add("hidden");
