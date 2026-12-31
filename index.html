@@ -1168,21 +1168,27 @@ section {
         transform: none !important;
         mix-blend-mode: normal !important;
       }
-      .navbar .brand-mark {
-        background: #c5a45a !important;
-        color: #102541 !important;
-        opacity: 1 !important;
-        filter: none !important;
-        box-shadow: none !important;
-      }
-      .navbar .brand span:last-child {
-        color: #ffffff !important;
-        opacity: 1 !important;
-        filter: none !important;
-        text-shadow: none !important;
-      }
-    }
+    .navbar {
+  background: #ffffff !important;
+}
 
+.navbar .brand-mark {
+  background: #ffffff !important;
+  color: #102541 !important;
+}
+
+.navbar .brand span:last-child {
+  display: none !important;
+}
+
+.navbar .brand img {
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.navbar a {
+  color: #102541;
+}
     /* Full-width content while retaining comfortable desktop gutters. */
     @media (min-width: 1200px) {
       main > section > .container,
