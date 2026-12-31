@@ -1052,7 +1052,69 @@ async function loadDashboard(){
   loadResultsDashboard()
 ]);
 }
+      await restoreLearningPosition();
+async function restoreLearningPosition(){
+  let saved;
 
+  try{
+    saved = JSON.parse(
+      localStorage.getItem("afrimed_learning_position") || "{}"
+    );
+  }catch(error){
+    console.error("Saved learning position is invalid:",error);
+    return;
+  }
+
+  if(!saved.subjectId || !saved.page) return;
+
+  try{
+    const subject = subjectsData.find(
+      item => String(item.id) === String(saved.subjectId)
+    );
+
+    if(!subject || !canAccessSubject(subject)) return;
+
+    await openSubject(subject);
+
+    if(!saved.topicId) return;
+
+    const topic = currentTopics.find(
+      item => String(item.id) === String(saved.topicId)
+    );
+
+    if(!topic) return;
+
+    chooseTopic(topic);
+
+    if(!saved.resourceType) return;
+
+    currentResourceType = saved.resourceType;
+
+    $("learningCategories").classList.add("hidden");
+    $("materialsList").classList.remove("hidden");
+
+    $("categoryTitle").textContent =
+      topic.title + " — " +
+      (categoryNames[saved.resourceType] || saved.resourceType);
+
+    showSection("materialsSection");
+
+    await loadResources(subject.id, saved.resourceType);
+
+    if(saved.page !== "resource" || !saved.resourceId) return;
+
+    const resource = currentResources.find(
+      item => String(item.id) === String(saved.resourceId)
+    );
+
+    if(resource){
+      await openResource(resource);
+    }
+
+  }catch(error){
+    console.error("Learning restoration error:",error);
+  }
+}
 /* SUBSCRIPTION AND TRIAL */
 
 async function checkSubscription(){
@@ -1297,6 +1359,11 @@ function openCategory(type){
   }
 
   currentResourceType = type;
+    saveLearningPosition({
+    resourceType: type,
+    resourceId: null,
+    page: "resources"
+  });
   $("learningCategories").classList.add("hidden");
   $("materialsList").classList.remove("hidden");
   $("categoryTitle").textContent =
@@ -2045,7 +2112,11 @@ async function openResource(resource) {
   showSection("resourceSection");
 
   const type = (resource.resource_type || "notes").toLowerCase();
-
+saveLearningPosition({
+  resourceId: resource.id,
+  resourceType: type,
+  page: "resource"
+});
   if (type === "notes" && resource.content) {
     viewer.textContent = "";
 
