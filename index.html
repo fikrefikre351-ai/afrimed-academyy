@@ -1362,19 +1362,53 @@ section {
   font-weight: 700 !important;
   white-space: nowrap !important;
 }
+      .navbar .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-decoration: none !important;
+}
+
+.navbar .brand img {
+  width: 55px !important;
+  height: 55px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+.navbar .brand-name {
+  display: flex !important;
+  flex-direction: column !important;
+  line-height: 1.1 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+}
+
+.navbar .brand-afri {
+  color: #ffffff !important;
+}
+
+.navbar .brand-academy {
+  color: #e5b94f !important;
+}
   </style>
 </head>
 
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#home" class="brand" aria-label="AfriMed Academy home">
-  <a href="#home" class="brand" aria-label="AfriMed Academy home">
-  <img
-src="./AfriMed%20Academy%20Logo_%20Learn,%20Grow,%20Heal.png"
-    alt="AfriMed Academy"
-    style="height:55px;width:55px;object-fit:contain;background:white;border-radius:50%;padding:3px;">
-</a>
+ <header class="navbar">
+  <div class="container nav-inner">
+
+    <a href="#home" class="brand" aria-label="AfriMed Academy home">
+      <img
+        src="./AfriMed%20Academy%20Crest%20Emblem%20.png"
+        alt="AfriMed Academy Logo"
+        style="height:55px;width:55px;object-fit:contain;">
+
+      <span class="brand-name">
+        <span class="brand-afri">AfriMed</span>
+        <span class="brand-academy">Academy</span>
+      </span>
+    </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Main navigation">
         <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
