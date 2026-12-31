@@ -1916,7 +1916,7 @@ async function openResource(resource) {
   frame.className = "viewer";
   frame.title = resource.title || "Learning PDF";
 
-  frame.src = fileURL;
+frame.src = fileURL + "#toolbar=0";
 
   frame.setAttribute("allow", "fullscreen");
   frame.setAttribute("loading", "lazy");
