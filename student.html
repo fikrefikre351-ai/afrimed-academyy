@@ -778,7 +778,21 @@ function showSection(id){
   $(id).classList.remove("hidden");
   clearMessage();
 }
+function saveLearningPosition(data = {}) {
+  const previous = JSON.parse(
+    localStorage.getItem("afrimed_learning_position") || "{}"
+  );
 
+  const position = {
+    ...previous,
+    ...data
+  };
+
+  localStorage.setItem(
+    "afrimed_learning_position",
+    JSON.stringify(position)
+  );
+}
 function safeExternalURL(value){
   try{
     const url = new URL(value);
@@ -1195,6 +1209,13 @@ async function openSubject(subject){
   }
 
   currentSubject = subject;
+  saveLearningPosition({
+  subjectId: subject.id,
+  topicId: null,
+  resourceType: null,
+  resourceId: null,
+  page: "topics"
+});
   currentTopic = null;
   currentTopics = [];
   currentResourceType = null;
