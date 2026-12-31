@@ -320,6 +320,43 @@ video {
   .card{padding:17px}
   .container{margin-top:18px}
   .viewer{height:420px}
+} /* MCQ examination toolbar */
+.exam-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.exam-toolbar button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #102b50;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.exam-toolbar button:hover {
+  background: #c49a35;
+}
+
+.exam-content {
+  width: 100%;
+  font-size: 16px;
+}
+
+.exam-content[hidden] {
+  display: none;
+}
+
+.exam-content .exam-question {
+  width: 100%;
+  box-sizing: border-box;
 }
 </style>
 </head>
@@ -1273,16 +1310,45 @@ function renderQuiz(){
 
   const layout = document.createElement("div");
   layout.className = "exam-layout";
+const examToolbar = document.createElement("div");
+examToolbar.className = "exam-toolbar";
 
+const zoomOut = button("− Zoom", ()=>{
+  examContent.style.fontSize =
+    Math.max(12, parseFloat(examContent.style.fontSize || "16") - 2) + "px";
+});
+
+const zoomIn = button("+ Zoom", ()=>{
+  examContent.style.fontSize =
+    Math.min(28, parseFloat(examContent.style.fontSize || "16") + 2) + "px";
+});
+
+const minimize = button("Minimize", ()=>{
+  examContent.hidden = !examContent.hidden;
+  minimize.textContent = examContent.hidden ? "Expand" : "Minimize";
+});
+
+const fullscreen = button("Fullscreen", async ()=>{
+  if (!document.fullscreenElement) {
+    await layout.requestFullscreen();
+  } else {
+    await document.exitFullscreen();
+  }
+});
+
+examToolbar.append(zoomOut, zoomIn, minimize, fullscreen);
   const main = document.createElement("div");
   main.className = "exam-main";
-
+const examContent = document.createElement("div");
+examContent.className = "exam-content";
   const intro = document.createElement("div");
   intro.className = "message";
   intro.textContent = quizQuestions.length +
     " questions. Choose an answer, use the number panel to move between questions, and submit whenever you are ready.";
   main.appendChild(intro);
-
+examContent.appendChild(intro);
+main.appendChild(examToolbar);
+main.appendChild(examContent);
   const question = quizQuestions[quizCurrentIndex];
   const questionKey = String(question.id);
   const block = document.createElement("section");
@@ -1368,7 +1434,7 @@ function renderQuiz(){
 
   examControls.append(flagButton, uncertainButton, clearButton);
   block.appendChild(examControls);
-  main.appendChild(block);
+ examContent.appendChild(block);
 
   const navigation = document.createElement("div");
   navigation.className = "quiz-actions";
@@ -1391,7 +1457,7 @@ function renderQuiz(){
   next.disabled = quizCurrentIndex === quizQuestions.length - 1;
 
   navigation.append(previous, next);
-  main.appendChild(navigation);
+examContent.appendChild(navigation);
 
   const submitRow = document.createElement("div");
   submitRow.className = "exam-submit-row";
@@ -1408,7 +1474,7 @@ function renderQuiz(){
   submit.disabled = quizSubmitting;
   if(quizSubmitting) submit.textContent = "Submitting...";
   submitRow.append(progress, submit);
-  main.appendChild(submitRow);
+ examContent.appendChild(submitRow);
 
   const sidebar = document.createElement("aside");
   sidebar.className = "exam-sidebar";
