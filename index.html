@@ -1531,14 +1531,13 @@ section {
 }
 
 .footer-brand img {
-  width: 65px;
-  height: 65px;
+  width: 75px;
+  height: 75px;
   object-fit: contain;
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 4px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
 }
-
 .footer-brand .brand-name {
   display: flex;
   gap: 5px;
@@ -1557,14 +1556,42 @@ section {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 25px;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: 35px;
   align-items: start;
+  width: 100%;
+}
+
+.footer-grid > div {
+  min-width: 0;
+}
+
+.footer-grid h3 {
+  color: #e5b94f;
+  margin-bottom: 15px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-links a {
+  display: block;
+  color: #ffffff;
+  text-decoration: none;
+  line-height: 1.6;
+}
+
+.footer-links a:hover {
+  color: #e5b94f;
 }
 
 @media (max-width: 768px) {
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
   }
 }
 
