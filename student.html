@@ -1910,24 +1910,93 @@ async function openResource(resource) {
 
     viewer.textContent = "";
 
-   if (type === "pdf") {
-  const frame = document.createElement("iframe");
+  if (type === "pdf") {
+  const viewerBox = document.createElement("div");
 
-  frame.className = "viewer";
-  frame.title = resource.title || "Learning PDF";
+  viewerBox.style.width = "100%";
+  viewerBox.style.background = "#f1f5f9";
+  viewerBox.style.padding = "12px";
+  viewerBox.style.borderRadius = "10px";
 
-frame.src = fileURL + "#toolbar=0";
+  const toolbar = document.createElement("div");
+  toolbar.style.display = "flex";
+  toolbar.style.justifyContent = "center";
+  toolbar.style.alignItems = "center";
+  toolbar.style.gap = "15px";
+  toolbar.style.padding = "12px";
 
-  frame.setAttribute("allow", "fullscreen");
-  frame.setAttribute("loading", "lazy");
+  const previous = document.createElement("button");
+  previous.textContent = "← Previous";
 
-  frame.style.width = "100%";
-  frame.style.height = "80vh";
-  frame.style.minHeight = "600px";
-  frame.style.border = "none";
-  frame.style.display = "block";
+  const next = document.createElement("button");
+  next.textContent = "Next →";
 
-  viewer.appendChild(frame);
+  const pageInfo = document.createElement("span");
+
+  const canvas = document.createElement("canvas");
+  canvas.style.display = "block";
+  canvas.style.maxWidth = "100%";
+  canvas.style.height = "auto";
+  canvas.style.margin = "auto";
+  canvas.style.background = "white";
+
+  toolbar.append(previous, pageInfo, next);
+  viewerBox.append(toolbar, canvas);
+  viewer.appendChild(viewerBox);
+
+  if (!window.pdfjsLib) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const pdf = await pdfjsLib.getDocument(fileURL).promise;
+
+  let currentPage = 1;
+
+  async function renderPage() {
+    const page = await pdf.getPage(currentPage);
+    const viewport = page.getViewport({ scale: 1.3 });
+    const context = canvas.getContext("2d");
+
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    await page.render({
+      canvasContext: context,
+      viewport: viewport
+    }).promise;
+
+    pageInfo.textContent =
+      `Page ${currentPage} of ${pdf.numPages}`;
+
+    previous.disabled = currentPage === 1;
+    next.disabled = currentPage === pdf.numPages;
+  }
+
+  previous.onclick = async () => {
+    if (currentPage > 1) {
+      currentPage--;
+      await renderPage();
+    }
+  };
+
+  next.onclick = async () => {
+    if (currentPage < pdf.numPages) {
+      currentPage++;
+      await renderPage();
+    }
+  };
+
+  await renderPage();
 
     } else if (type === "video") {
       const video = document.createElement("video");
