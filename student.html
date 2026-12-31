@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075985">
-<title>Student Prortal | AfriMed Academy</title>
+<title>Student Portal | AfriMed Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -668,6 +668,7 @@ let quizFlags = {};
 let quizUncertain = {};
 let language = localStorage.getItem("afrimed-language") || "en";
 let recoveryInProgress = false;
+let isRestoringLearningPosition = false;
 
 const subjectOrder = [
   "anatomy",
@@ -996,6 +997,7 @@ async function logout(){
     quizQuestions = [];
     currentResources = [];
     currentResourceType = null;
+    localStorage.removeItem("afrimed_learning_position");
 
     $("logoutBtn").classList.add("hidden");
     showLoginForm();
@@ -1044,15 +1046,17 @@ async function loadDashboard(){
 
   await checkSubscription();
 
- await Promise.all([
-  loadSubjects(),
-  loadPlans(),
-  loadPaymentHistory(),
-  loadMcqHistory(),
-  loadResultsDashboard()
-]);
+  await Promise.all([
+    loadSubjects(),
+    loadPlans(),
+    loadPaymentHistory(),
+    loadMcqHistory(),
+    loadResultsDashboard()
+  ]);
+
+  await restoreLearningPosition();
 }
-      await restoreLearningPosition();
+
 async function restoreLearningPosition(){
   let saved;
 
@@ -1072,11 +1076,13 @@ async function restoreLearningPosition(){
       item => String(item.id) === String(saved.subjectId)
     );
 
+    // Re-check the user's current subscription before reopening anything.
     if(!subject || !canAccessSubject(subject)) return;
 
+    isRestoringLearningPosition = true;
     await openSubject(subject);
 
-    if(!saved.topicId) return;
+    if(!saved.topicId || saved.page === "topics") return;
 
     const topic = currentTopics.find(
       item => String(item.id) === String(saved.topicId)
@@ -1086,18 +1092,32 @@ async function restoreLearningPosition(){
 
     chooseTopic(topic);
 
-    if(!saved.resourceType) return;
+    if(!saved.resourceType || saved.page === "categories") return;
+
+    // Restore the saved category/resource identifiers after chooseTopic updates navigation.
+    saveLearningPosition({
+      subjectId: saved.subjectId,
+      topicId: saved.topicId,
+      resourceType: saved.resourceType,
+      resourceId: saved.resourceId || null,
+      page: saved.page,
+      pageNumber: saved.pageNumber || 1,
+      videoTime: saved.videoTime || 0
+    });
 
     currentResourceType = saved.resourceType;
-
     $("learningCategories").classList.add("hidden");
     $("materialsList").classList.remove("hidden");
-
     $("categoryTitle").textContent =
       topic.title + " — " +
       (categoryNames[saved.resourceType] || saved.resourceType);
-
     showSection("materialsSection");
+
+    // MCQ is loaded from its protected Edge Function, not the resources table.
+    if(saved.resourceType === "mcq"){
+      await loadQuiz(topic);
+      return;
+    }
 
     await loadResources(subject.id, saved.resourceType);
 
@@ -1110,11 +1130,13 @@ async function restoreLearningPosition(){
     if(resource){
       await openResource(resource);
     }
-
   }catch(error){
     console.error("Learning restoration error:",error);
+  }finally{
+    isRestoringLearningPosition = false;
   }
 }
+
 /* SUBSCRIPTION AND TRIAL */
 
 async function checkSubscription(){
@@ -1271,13 +1293,15 @@ async function openSubject(subject){
   }
 
   currentSubject = subject;
-  saveLearningPosition({
-  subjectId: subject.id,
-  topicId: null,
-  resourceType: null,
-  resourceId: null,
-  page: "topics"
-});
+  if(!isRestoringLearningPosition){
+    saveLearningPosition({
+      subjectId: subject.id,
+      topicId: null,
+      resourceType: null,
+      resourceId: null,
+      page: "topics"
+    });
+  }
   currentTopic = null;
   currentTopics = [];
   currentResourceType = null;
@@ -2112,10 +2136,23 @@ async function openResource(resource) {
   showSection("resourceSection");
 
   const type = (resource.resource_type || "notes").toLowerCase();
+let previousPosition = {};
+try{
+  previousPosition = JSON.parse(
+    localStorage.getItem("afrimed_learning_position") || "{}"
+  );
+}catch(error){
+  previousPosition = {};
+}
+const reopeningSameResource =
+  String(previousPosition.resourceId || "") === String(resource.id);
+
 saveLearningPosition({
   resourceId: resource.id,
   resourceType: type,
-  page: "resource"
+  page: "resource",
+  pageNumber: reopeningSameResource ? (previousPosition.pageNumber || 1) : 1,
+  videoTime: reopeningSameResource ? (previousPosition.videoTime || 0) : 0
 });
   if (type === "notes" && resource.content) {
     viewer.textContent = "";
@@ -2201,7 +2238,15 @@ saveLearningPosition({
 
   const pdf = await pdfjsLib.getDocument(fileURL).promise;
 
-  let currentPage = 1;
+  let savedPage = 1;
+  try{
+    savedPage = Number(
+      JSON.parse(localStorage.getItem("afrimed_learning_position") || "{}").pageNumber || 1
+    );
+  }catch(error){
+    savedPage = 1;
+  }
+  let currentPage = Math.max(1, Math.min(pdf.numPages, savedPage));
 
   async function renderPage() {
     const page = await pdf.getPage(currentPage);
@@ -2219,6 +2264,7 @@ saveLearningPosition({
     pageInfo.textContent =
       `Page ${currentPage} of ${pdf.numPages}`;
 
+    saveLearningPosition({pageNumber: currentPage});
     previous.disabled = currentPage === 1;
     next.disabled = currentPage === pdf.numPages;
   }
@@ -2244,6 +2290,27 @@ saveLearningPosition({
       video.controls = true;
       video.preload = "metadata";
       video.style.width = "100%";
+
+      let savedVideoTime = 0;
+      try{
+        savedVideoTime = Number(
+          JSON.parse(localStorage.getItem("afrimed_learning_position") || "{}").videoTime || 0
+        );
+      }catch(error){
+        savedVideoTime = 0;
+      }
+
+      video.addEventListener("loadedmetadata",()=>{
+        if(savedVideoTime > 0 && savedVideoTime < video.duration){
+          video.currentTime = savedVideoTime;
+        }
+      });
+
+      video.addEventListener("timeupdate",()=>{
+        if(Number.isFinite(video.currentTime)){
+          saveLearningPosition({videoTime: Math.floor(video.currentTime)});
+        }
+      });
 
       const source = document.createElement("source");
       source.src = fileURL;
@@ -2486,6 +2553,7 @@ async function loadPaymentHistory(){
 /* NAVIGATION */
 
 function backToDashboard(){
+  localStorage.removeItem("afrimed_learning_position");
   currentSubject = null;
   currentTopic = null;
   currentResourceType = null;
@@ -2501,11 +2569,22 @@ function backToCategories(){
     $("topicPanel").classList.remove("hidden");
   }
   currentResourceType = null;
+  saveLearningPosition({
+    resourceType: null,
+    resourceId: null,
+    page: currentTopic ? "categories" : "topics"
+  });
   showSection("materialsSection");
 }
 
 function backToTopics(){
   currentTopic = null;
+  saveLearningPosition({
+    topicId: null,
+    resourceType: null,
+    resourceId: null,
+    page: "topics"
+  });
   $("materialsList").classList.add("hidden");
   $("learningCategories").classList.add("hidden");
   $("topicPanel").classList.remove("hidden");
