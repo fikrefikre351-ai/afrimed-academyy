@@ -16,7 +16,45 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+/* Force logo and academy name side by side */
+.navbar .nav-inner {
+  display: flex !important;
+  align-items: center !important;
+}
 
+.navbar a.brand {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: auto !important;
+  flex-shrink: 0 !important;
+}
+
+.navbar a.brand img {
+  display: block !important;
+  width: 55px !important;
+  height: 55px !important;
+  object-fit: contain !important;
+}
+
+.navbar .brand-name {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+}
+
+.navbar .brand-afri {
+  color: white !important;
+}
+
+.navbar .brand-academy {
+  color: #e5b94f !important;
+}
   <style>
     @font-face {
       font-family: "Abugida Display";
