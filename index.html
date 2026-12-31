@@ -1515,6 +1515,64 @@ section {
 .navbar .brand-academy {
   color: #e5b94f !important;
 }
+  /* Footer brand design */
+.footer-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.footer-brand a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-wrap: nowrap;
+}
+
+.footer-brand img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.footer-brand .brand-name {
+  display: flex;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.footer-brand .brand-afri {
+  color: #ffffff;
+}
+
+.footer-brand .brand-academy {
+  color: #e5b94f;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
   </style>
 </head>
 
@@ -1860,12 +1918,16 @@ section {
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img
-          src="./AfriMed%20Academy%20Crest%20Emblem%20.png"
-          alt="AfriMed Academy Logo"
-          style="width:75px;height:75px;object-fit:contain;">
-        <span>AfriMed Academy</span>
-      </div>
+  <a href="#home" aria-label="AfriMed Academy home">
+    <img
+      src="./AfriMed%20Academy%20Crest%20Emblem%20.png"
+      alt="AfriMed Academy Logo">
+    <span class="brand-name">
+      <span class="brand-afri">AfriMed</span>
+      <span class="brand-academy">Academy</span>
+    </span>
+  </a>
+</div>
           <p style="margin-top:15px" data-en="Learn. Grow. Heal. Supporting medical and health science learning." data-am="ይማሩ። ያድጉ። ይፈውሱ። የሕክምናና የጤና ሳይንስ ትምህርትን መደገፍ።">Learn. Grow. Heal. Supporting medical and health science learning.</p>
         </div>
         <div>
