@@ -1965,25 +1965,37 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   let flashTopics = [];
 
   async function loadFlashSelectors() {
-    const [s, t] = await Promise.all([
-      dbx.from("subjects").select("id,name").order("name"),
-      dbx.from("subject_topics").select("id,subject_id,title,display_order").order("display_order")
-    ]);
+  const { data: subjects, error: subjectError } =
+    await dbx.from("subjects").select("*");
 
-    if (s.error) throw s.error;
-    if (t.error) throw t.error;
+  if (subjectError) throw subjectError;
 
-    flashSubjects = s.data || [];
-    flashTopics = t.data || [];
+  const { data: topics, error: topicError } =
+    await dbx.from("subject_topics").select("*");
 
-    fsub.replaceChildren();
-    addOpt(fsub, "", "Choose a subject");
-    flashSubjects.forEach(x => addOpt(fsub, x.id, x.name));
+  if (topicError) throw topicError;
 
-    fillFlashTopics();
-  }
+  flashSubjects = subjects || [];
+  flashTopics = topics || [];
 
-  function fillFlashTopics() {
+  fsub.replaceChildren();
+  addOpt(fsub, "", "Choose a subject");
+
+  flashSubjects.forEach(s => {
+    addOpt(fsub, s.id, s.name || s.title);
+  });
+
+  fillFlashTopics();
+}
+
+ function fillFlashTopics() {
+  ftop.replaceChildren();
+  addOpt(ftop, "", "Choose a topic");
+
+  flashTopics
+    .filter(t => String(t.subject_id) === String(fsub.value))
+    .forEach(t => addOpt(ftop, t.id, t.title));
+}
     ftop.replaceChildren();
     addOpt(ftop, "", "Choose a topic");
 
