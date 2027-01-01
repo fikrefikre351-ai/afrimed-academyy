@@ -1,190 +1,492 @@
+/* AfriMed Academy admin enhancements
+   Add this script immediately BEFORE restoreSession(); in admin.html.
+   Requires the flashcards, clinical_scenarios and clinical_scenario_answers
+   tables/policies already created in Supabase.
+*/
+(function () {
+  "use strict";
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AfriMed Academy | Online Quiz</title>
-<style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #172554;
-}
-header {
-  background: #073b66;
-  color: white;
-  padding: 22px;
-  text-align: center;
-}
-header h1 { margin: 0 0 8px; }
-.container {
-  max-width: 850px;
-  margin: 30px auto;
-  padding: 20px;
-}
-.card {
-  background: white;
-  border-radius: 14px;
-  padding: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 3px 15px #00000010;
-}
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 12px 20px;
-  cursor: pointer;
-  font-size: 15px;
-  margin: 6px 4px;
-}
-.primary { background: #087e8b; color: white; }
-.option {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: #eaf1f7;
-  color: #172554;
-  margin: 10px 0;
-}
-.option:hover { background: #d6e8f4; }
-.option.selected { background: #bde8e5; }
-#result {
-  display: none;
-  padding: 18px;
-  background: #e0f2fe;
-  border-radius: 10px;
-}
-small { color: #64748b; }
-</style>
-</head>
-<body>
+  const $ = id => document.getElementById(id);
+  const addOption = (select, value, label) => {
+    const o = document.createElement("option");
+    o.value = value;
+    o.textContent = label;
+    select.appendChild(o);
+  };
+  const node = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = String(text);
+    if (cls) el.className = cls;
+    return el;
+  };
+  const field = (parent, labelText, id, tag = "textarea", required = false) => {
+    const label = node("label", labelText);
+    const input = document.createElement(tag);
+    input.id = id;
+    if (required) input.required = true;
+    if (tag === "textarea") input.rows = 3;
+    parent.append(label, input);
+    return input;
+  };
+  const button = (parent, text, handler, cls = "") => {
+    const b = node("button", text, cls);
+    b.type = "button";
+    b.addEventListener("click", handler);
+    parent.appendChild(b);
+    return b;
+  };
+  const message = (id, text, isError = false) => {
+    const el = $(id);
+    el.textContent = text || "";
+    el.classList.toggle("success", !isError && !!text);
+  };
+  const safeError = (prefix, error) => prefix + (error?.message || "Unknown error");
+  const subjectOptions = (select, clinicalOnly = false) => {
+    const old = select.value;
+    select.replaceChildren();
+    addOption(select, "", "Choose a subject");
+    (subjectsCache || []).filter(s =>
+      !clinicalOnly || /clinical\s*medicine/i.test(s.name || "")
+    ).forEach(s => addOption(select, s.id, s.name));
+    if ([...select.options].some(o => o.value === old)) select.value = old;
+  };
+  const topicOptions = (subjectSelect, topicSelect) => {
+    const old = topicSelect.value;
+    topicSelect.replaceChildren();
+    addOption(topicSelect, "", "Choose a topic");
+    (topicsCache || []).filter(t =>
+      t.subject_id === subjectSelect.value
+    ).sort((a, b) => a.display_order - b.display_order)
+      .forEach(t => addOption(topicSelect, t.id, t.title));
+    if ([...topicSelect.options].some(o => o.value === old)) topicSelect.value = old;
+  };
+  const checkSelection = (subjectId, topicId) => {
+    const topic = (topicsCache || []).find(t =>
+      t.id === topicId && t.subject_id === subjectId
+    );
+    if (!subjectId || !topic) throw new Error("Choose a subject and a topic belonging to that subject.");
+  };
+  const db = window.supabaseClient;
 
-<header>
-  <h1>AfriMed Academy</h1>
-  <p>Online Medical Examinations</p>
-</header>
+  // Add two new tabs without replacing any existing admin section.
+  const nav = document.querySelector(".tabs");
+  const mcqSection = $("mcqsTab");
+  const flashSection = node("section");
+  flashSection.id = "flashcardsTab";
+  flashSection.className = "tab panel";
+  const clinicalSection = node("section");
+  clinicalSection.id = "clinicalTab";
+  clinicalSection.className = "tab panel";
 
-<main class="container">
-  <section class="card">
-    <h2>Medical Practice Quiz</h2>
-    <p>Test your medical knowledge with these practice questions.</p>
-    <small>Demo quiz — results are not official academic grades.</small>
-  </section>
-
-  <section class="card">
-    <div id="progress">Question 1 of 5</div>
-    <h2 id="question"></h2>
-    <div id="options"></div>
-    <button class="primary" id="nextBtn" onclick="nextQuestion()">Next Question</button>
-    <div id="result">
-      <h2>Quiz Completed!</h2>
-      <p id="score"></p>
-      <button class="primary" onclick="restartQuiz()">Try Again</button>
-    </div>
-  </section>
-
-  <p><a href="student.html">← Back to Student Portal</a></p>
-</main>
-
-<script>
-const questions = [
- {
-  q: "Which organ pumps blood throughout the body?",
-  options: ["Liver", "Heart", "Kidney", "Lung"],
-  answer: 1
- },
- {
-  q: "What is the functional unit of the kidney?",
-  options: ["Neuron", "Alveolus", "Nephron", "Osteon"],
-  answer: 2
- },
- {
-  q: "Which blood cells mainly transport oxygen?",
-  options: ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"],
-  answer: 0
- },
- {
-  q: "Which organ produces insulin?",
-  options: ["Stomach", "Pancreas", "Spleen", "Thyroid"],
-  answer: 1
- },
- {
-  q: "What is the basic structural unit of life?",
-  options: ["Tissue", "Organ", "Cell", "System"],
-  answer: 2
- }
-];
-
-let current = 0;
-let selected = null;
-let score = 0;
-
-function showQuestion() {
-  selected = null;
-  document.getElementById("progress").textContent =
-    `Question ${current + 1} of ${questions.length}`;
-
-  document.getElementById("question").textContent =
-    questions[current].q;
-
-  const area = document.getElementById("options");
-  area.innerHTML = "";
-
-  questions[current].options.forEach((option, index) => {
-    const btn = document.createElement("button");
-    btn.className = "option";
-    btn.textContent = option;
-
-    btn.onclick = () => {
-      selected = index;
-      document.querySelectorAll(".option").forEach(b =>
-        b.classList.remove("selected")
+  const addTab = (id, title, section) => {
+    const b = node("button", title);
+    b.type = "button";
+    b.dataset.tab = id;
+    b.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab]").forEach(x =>
+        x.classList.toggle("active", x === b)
       );
-      btn.classList.add("selected");
-    };
+      document.querySelectorAll(".tab").forEach(x =>
+        x.classList.toggle("active", x.id === id)
+      );
+      if (id === "flashcardsTab") loadFlashcards();
+      if (id === "clinicalTab") loadClinicalScenarios();
+    });
+    nav.insertBefore(b, nav.querySelector('[data-tab="paymentsTab"]'));
+    mcqSection.parentNode.insertBefore(section, $("paymentsTab"));
+  };
 
-    area.appendChild(btn);
+  // Flashcard manager UI.
+  flashSection.append(
+    node("h2", "Flashcard Manager"),
+    node("p", "Create and manage question-and-answer flashcards for every subject and topic.", "small")
+  );
+  const flashForm = node("form");
+  flashForm.id = "flashcardForm";
+  flashForm.appendChild(Object.assign(document.createElement("input"), {
+    type: "hidden", id: "flashcardId"
+  }));
+  const fs = field(flashForm, "Subject", "flashcardSubject", "select", true);
+  const ft = field(flashForm, "Topic", "flashcardTopic", "select", true);
+  field(flashForm, "Front — question or prompt", "flashcardFront", "textarea", true);
+  field(flashForm, "Back — answer or explanation", "flashcardBack", "textarea", true);
+  const fpLabel = node("label", "Publish flashcard");
+  const fp = Object.assign(document.createElement("input"), {
+    type: "checkbox", id: "flashcardPublished"
   });
-}
+  fpLabel.className = "inline-label";
+  fpLabel.prepend(fp);
+  flashForm.appendChild(fpLabel);
+  flashForm.appendChild(node("br"));
+  const fsb = node("button", "Save flashcard");
+  fsb.type = "submit";
+  flashForm.append(fsb, button(flashForm, "Clear form", clearFlashcardForm, "secondary"));
+  flashSection.append(flashForm, node("hr"));
+  button(flashSection, "Refresh flashcards", loadFlashcards);
+  flashSection.appendChild(node("div", "Loading flashcards…"));
+  flashSection.lastChild.id = "flashcardList";
 
-function nextQuestion() {
-  if (selected === null) {
-    alert("Please select an answer first.");
-    return;
+  // Clinical scenario manager UI. Only subjects named Clinical Medicine appear.
+  clinicalSection.append(
+    node("h2", "Clinical Medicine — Scenario Manager"),
+    node("p", "Create patient vignettes, clinical questions, four options and detailed answer explanations. Correct answers are stored separately from the student-visible case.", "small")
+  );
+  const clinicalForm = node("form");
+  clinicalForm.id = "clinicalForm";
+  clinicalForm.appendChild(Object.assign(document.createElement("input"), {
+    type: "hidden", id: "clinicalId"
+  }));
+  const cs = field(clinicalForm, "Subject (Clinical Medicine)", "clinicalSubject", "select", true);
+  const ct = field(clinicalForm, "Topic", "clinicalTopic", "select", true);
+  field(clinicalForm, "Case title", "clinicalTitle", "input", true);
+  field(clinicalForm, "Patient case / clinical history", "clinicalCase", "textarea", true);
+  field(clinicalForm, "Clinical question", "clinicalQuestion", "textarea", true);
+  ["A", "B", "C", "D"].forEach(letter =>
+    field(clinicalForm, "Option " + letter, "clinicalOption" + letter, "input", true)
+  );
+  const correct = field(clinicalForm, "Correct answer", "clinicalCorrect", "select", true);
+  ["A", "B", "C", "D"].forEach((x, i) => addOption(correct, String(i), x));
+  field(clinicalForm, "Overall explanation", "clinicalExplanation", "textarea", true);
+  ["A", "B", "C", "D"].forEach(letter =>
+    field(clinicalForm, "Why option " + letter + " is correct or incorrect", "clinicalWhy" + letter, "textarea")
+  );
+  const cpLabel = node("label", "Publish clinical scenario");
+  const cp = Object.assign(document.createElement("input"), {
+    type: "checkbox", id: "clinicalPublished"
+  });
+  cpLabel.className = "inline-label";
+  cpLabel.prepend(cp);
+  clinicalForm.appendChild(cpLabel);
+  clinicalForm.appendChild(node("br"));
+  const csb = node("button", "Save clinical scenario");
+  csb.type = "submit";
+  clinicalForm.append(csb, button(clinicalForm, "Clear form", clearClinicalForm, "secondary"));
+  clinicalSection.append(clinicalForm, node("hr"));
+  button(clinicalSection, "Refresh scenarios", loadClinicalScenarios);
+  clinicalSection.appendChild(node("div", "Loading scenarios…"));
+  clinicalSection.lastChild.id = "clinicalList";
+
+  addTab("flashcardsTab", "Flashcards", flashSection);
+  addTab("clinicalTab", "Clinical scenarios", clinicalSection);
+
+  function refreshNewSelectors() {
+    if (!window.subjectsCache || !window.topicsCache) return;
+    subjectOptions(fs);
+    subjectOptions(cs, true);
+    topicOptions(fs, ft);
+    topicOptions(cs, ct);
+  }
+  fs.addEventListener("change", () => topicOptions(fs, ft));
+  cs.addEventListener("change", () => topicOptions(cs, ct));
+
+  // Existing loadSubjects/loadTopics are wrapped so the new dropdowns stay current.
+  const oldLoadSubjects = window.loadSubjects;
+  if (typeof oldLoadSubjects === "function") {
+    window.loadSubjects = async function () {
+      await oldLoadSubjects();
+      refreshNewSelectors();
+    };
+  }
+  const oldLoadTopics = window.loadTopics;
+  if (typeof oldLoadTopics === "function") {
+    window.loadTopics = async function () {
+      await oldLoadTopics();
+      refreshNewSelectors();
+    };
   }
 
-  if (selected === questions[current].answer) score++;
-
-  current++;
-
-  if (current < questions.length) {
-    showQuestion();
-  } else {
-    document.getElementById("question").style.display = "none";
-    document.getElementById("options").style.display = "none";
-    document.getElementById("nextBtn").style.display = "none";
-    document.getElementById("progress").style.display = "none";
-    document.getElementById("result").style.display = "block";
-    document.getElementById("score").textContent =
-      `Your score: ${score} out of ${questions.length}`;
+  function clearFlashcardForm() {
+    $("flashcardId").value = "";
+    $("flashcardFront").value = "";
+    $("flashcardBack").value = "";
+    $("flashcardPublished").checked = false;
   }
-}
+  async function saveFlashcard(event) {
+    event.preventDefault();
+    try {
+      checkSelection(fs.value, ft.value);
+      const id = $("flashcardId").value;
+      const row = {
+        subject_id: fs.value,
+        topic_id: ft.value,
+        front: $("flashcardFront").value.trim(),
+        back: $("flashcardBack").value.trim(),
+        is_published: $("flashcardPublished").checked
+      };
+      if (!row.front || !row.back) throw new Error("Enter both the front and the back of the flashcard.");
+      const result = id
+        ? await db.from("flashcards").update(row).eq("id", id)
+        : await db.from("flashcards").insert(row);
+      if (result.error) throw result.error;
+      clearFlashcardForm();
+      await loadFlashcards();
+      alert("Flashcard saved.");
+    } catch (error) { alert(safeError("Could not save flashcard: ", error)); }
+  }
+  async function loadFlashcards() {
+    const list = $("flashcardList");
+    list.textContent = "Loading flashcards…";
+    try {
+      const { data, error } = await db.from("flashcards")
+        .select("id,subject_id,topic_id,front,back,is_published,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      list.replaceChildren();
+      if (!data?.length) { list.textContent = "No flashcards found."; return; }
+      data.forEach(item => {
+        const c = node("article", undefined, "card");
+        c.appendChild(node("h3", item.front));
+        c.appendChild(node("p", "Answer: " + item.back));
+        const subject = (subjectsCache || []).find(s => s.id === item.subject_id);
+        const topic = (topicsCache || []).find(t => t.id === item.topic_id);
+        c.appendChild(node("p", "Subject: " + (subject?.name || "—") + " | Topic: " + (topic?.title || "—")));
+        c.appendChild(node("p", "Status: " + (item.is_published ? "Published" : "Unpublished")));
+        button(c, "Edit", () => {
+          $("flashcardId").value = item.id;
+          fs.value = item.subject_id; refreshNewSelectors(); fs.value = item.subject_id;
+          topicOptions(fs, ft); ft.value = item.topic_id || "";
+          $("flashcardFront").value = item.front;
+          $("flashcardBack").value = item.back;
+          $("flashcardPublished").checked = !!item.is_published;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        button(c, item.is_published ? "Unpublish" : "Publish", async () => {
+          const r = await db.from("flashcards").update({ is_published: !item.is_published }).eq("id", item.id);
+          if (r.error) alert(safeError("Could not change publication: ", r.error));
+          else loadFlashcards();
+        });
+        button(c, "Delete", async () => {
+          if (!confirm("Delete this flashcard permanently?")) return;
+          const r = await db.from("flashcards").delete().eq("id", item.id);
+          if (r.error) alert(safeError("Could not delete flashcard: ", r.error));
+          else loadFlashcards();
+        }, "danger");
+        list.appendChild(c);
+      });
+    } catch (error) { list.textContent = safeError("Could not load flashcards: ", error); }
+  }
+  flashForm.addEventListener("submit", saveFlashcard);
 
-function restartQuiz() {
-  current = 0;
-  score = 0;
-  document.getElementById("question").style.display = "block";
-  document.getElementById("options").style.display = "block";
-  document.getElementById("nextBtn").style.display = "inline-block";
-  document.getElementById("progress").style.display = "block";
-  document.getElementById("result").style.display = "none";
-  showQuestion();
-}
+  function clearClinicalForm() {
+    $("clinicalId").value = "";
+    ["clinicalTitle", "clinicalCase", "clinicalQuestion", "clinicalExplanation",
+      "clinicalOptionA", "clinicalOptionB", "clinicalOptionC", "clinicalOptionD",
+      "clinicalWhyA", "clinicalWhyB", "clinicalWhyC", "clinicalWhyD"
+    ].forEach(id => $(id).value = "");
+    $("clinicalCorrect").value = "0";
+    $("clinicalPublished").checked = false;
+  }
+  async function saveClinical(event) {
+    event.preventDefault();
+    try {
+      checkSelection(cs.value, ct.value);
+      const subject = (subjectsCache || []).find(s => s.id === cs.value);
+      if (!/clinical\s*medicine/i.test(subject?.name || "")) {
+        throw new Error("Clinical scenarios must be assigned to a Clinical Medicine subject.");
+      }
+      const options = ["A", "B", "C", "D"].map(x => $("clinicalOption" + x).value.trim());
+      if (options.some(x => !x)) throw new Error("Complete all four answer options.");
+      const id = $("clinicalId").value;
+      const row = {
+        subject_id: cs.value,
+        topic_id: ct.value,
+        title: $("clinicalTitle").value.trim(),
+        case_vignette: $("clinicalCase").value.trim(),
+        question: $("clinicalQuestion").value.trim(),
+        options,
+        is_published: $("clinicalPublished").checked
+      };
+      if (!row.title || !row.case_vignette || !row.question) throw new Error("Complete the title, case and clinical question.");
+      let scenarioId = id;
+      if (id) {
+        const result = await db.from("clinical_scenarios").update(row).eq("id", id);
+        if (result.error) throw result.error;
+      } else {
+        const result = await db.from("clinical_scenarios").insert(row).select("id").single();
+        if (result.error) throw result.error;
+        scenarioId = result.data.id;
+      }
+      const optionExplanations = {};
+      ["A", "B", "C", "D"].forEach((x, i) => {
+        optionExplanations[x] = $("clinicalWhy" + x).value.trim();
+      });
+      const answer = {
+        scenario_id: scenarioId,
+        correct_option_index: Number($("clinicalCorrect").value),
+        explanation: $("clinicalExplanation").value.trim(),
+        option_explanations: optionExplanations
+      };
+      if (!answer.explanation) throw new Error("Enter the overall explanation before saving.");
+      const savedAnswer = await db.from("clinical_scenario_answers")
+        .upsert(answer, { onConflict: "scenario_id" });
+      if (savedAnswer.error) throw savedAnswer.error;
+      clearClinicalForm();
+      await loadClinicalScenarios();
+      alert("Clinical scenario and answer explanation saved.");
+    } catch (error) { alert(safeError("Could not save clinical scenario: ", error)); }
+  }
+  async function loadClinicalScenarios() {
+    const list = $("clinicalList");
+    list.textContent = "Loading clinical scenarios…";
+    try {
+      const { data, error } = await db.from("clinical_scenarios")
+        .select("id,subject_id,topic_id,title,case_vignette,question,options,is_published,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      list.replaceChildren();
+      if (!data?.length) { list.textContent = "No clinical scenarios found."; return; }
+      data.forEach(item => {
+        const c = node("article", undefined, "card");
+        c.appendChild(node("h3", item.title));
+        c.appendChild(node("p", item.case_vignette));
+        c.appendChild(node("p", "Question: " + item.question));
+        const subject = (subjectsCache || []).find(s => s.id === item.subject_id);
+        const topic = (topicsCache || []).find(t => t.id === item.topic_id);
+        c.appendChild(node("p", "Subject: " + (subject?.name || "—") + " | Topic: " + (topic?.title || "—")));
+        c.appendChild(node("p", "Status: " + (item.is_published ? "Published" : "Unpublished")));
+        button(c, "Edit", async () => {
+          try {
+            const { data: answer, error: answerError } = await db.from("clinical_scenario_answers")
+              .select("scenario_id,correct_option_index,explanation,option_explanations")
+              .eq("scenario_id", item.id).single();
+            if (answerError) throw answerError;
+            $("clinicalId").value = item.id;
+            cs.value = item.subject_id; refreshNewSelectors(); cs.value = item.subject_id;
+            topicOptions(cs, ct); ct.value = item.topic_id || "";
+            $("clinicalTitle").value = item.title || "";
+            $("clinicalCase").value = item.case_vignette || "";
+            $("clinicalQuestion").value = item.question || "";
+            ["A", "B", "C", "D"].forEach((x, i) => {
+              $("clinicalOption" + x).value = item.options?.[i] || "";
+              $("clinicalWhy" + x).value = answer.option_explanations?.[x] || "";
+            });
+            $("clinicalCorrect").value = String(answer.correct_option_index);
+            $("clinicalExplanation").value = answer.explanation || "";
+            $("clinicalPublished").checked = !!item.is_published;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (e) { alert(safeError("Could not load scenario answer for editing: ", e)); }
+        });
+        button(c, item.is_published ? "Unpublish" : "Publish", async () => {
+          const r = await db.from("clinical_scenarios")
+            .update({ is_published: !item.is_published }).eq("id", item.id);
+          if (r.error) alert(safeError("Could not change publication: ", r.error));
+          else loadClinicalScenarios();
+        });
+        button(c, "Delete", async () => {
+          if (!confirm("Delete this clinical scenario and its answer?")) return;
+          const r = await db.from("clinical_scenarios").delete().eq("id", item.id);
+          if (r.error) alert(safeError("Could not delete scenario: ", r.error));
+          else loadClinicalScenarios();
+        }, "danger");
+        list.appendChild(c);
+      });
+    } catch (error) { list.textContent = safeError("Could not load clinical scenarios: ", error); }
+  }
+  clinicalForm.addEventListener("submit", saveClinical);
 
-showQuestion();
-</script>
-</body>
-</html>
+  // Add per-option explanations to the existing MCQ form.
+  ["A", "B", "C", "D"].forEach(letter => {
+    const input = $("option" + letter);
+    const wrap = input.parentElement;
+    const label = node("label", "Explanation for option " + letter + " (optional)");
+    const area = document.createElement("textarea");
+    area.id = "optionExplanation" + letter;
+    area.placeholder = "Explain why this option is correct or incorrect.";
+    wrap.append(label, area);
+  });
+
+  // Capture submit before the original handler so explanations are saved with options.
+  $("mcqForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const form = $("mcqForm");
+    const submit = $("saveMcqButton");
+    submit.disabled = true;
+    try {
+      const id = $("mcqId").value;
+      const subjectId = $("mcqSubject").value;
+      const topicId = $("mcqTopic").value;
+      checkSelection(subjectId, topicId);
+      const values = ["A", "B", "C", "D"].map(x => $("option" + x).value.trim());
+      if (!$("mcqQuestion").value.trim() || values.some(v => !v)) {
+        throw new Error("Complete the question and all four options.");
+      }
+      const correct = Number($("correctOption").value);
+      const mcqRow = {
+        subject_id: subjectId,
+        topic_id: topicId,
+        question: $("mcqQuestion").value.trim(),
+        explanation: $("mcqExplanation").value.trim() || null,
+        published: $("mcqPublished").checked
+      };
+      let mcqId = id;
+      if (id) {
+        const r = await db.from("mcqs").update(mcqRow).eq("id", id);
+        if (r.error) throw r.error;
+      } else {
+        const r = await db.from("mcqs").insert(mcqRow).select("id").single();
+        if (r.error) throw r.error;
+        mcqId = r.data.id;
+      }
+      const { data: oldOptions, error: readError } = await db.from("mcq_options")
+        .select("id,option_order").eq("mcq_id", mcqId);
+      if (readError) throw readError;
+      const byOrder = new Map((oldOptions || []).map(o => [o.option_order, o]));
+      for (let i = 0; i < 4; i++) {
+        const letter = ["A", "B", "C", "D"][i];
+        const optionRow = {
+          mcq_id: mcqId,
+          option_text: values[i],
+          is_correct: i === correct,
+          option_order: i + 1,
+          explanation: $("optionExplanation" + letter).value.trim() || null
+        };
+        const old = byOrder.get(i + 1);
+        const r = old
+          ? await db.from("mcq_options").update(optionRow).eq("id", old.id)
+          : await db.from("mcq_options").insert(optionRow);
+        if (r.error) throw r.error;
+      }
+      const extras = (oldOptions || []).filter(o => o.option_order < 1 || o.option_order > 4);
+      if (extras.length) {
+        const r = await db.from("mcq_options").delete().in("id", extras.map(x => x.id));
+        if (r.error) throw r.error;
+      }
+      window.clearMcqForm();
+      ["A", "B", "C", "D"].forEach(x => $("optionExplanation" + x).value = "");
+      await window.loadMcqs();
+      alert("MCQ and all option explanations saved.");
+    } catch (error) {
+      alert(safeError("Could not save MCQ: ", error));
+    } finally {
+      submit.disabled = false;
+    }
+  }, true);
+
+  // Restore per-option explanations when an MCQ is edited.
+  const originalEditMcq = window.editMcq;
+  window.editMcq = async function (q) {
+    await originalEditMcq(q);
+    const { data, error } = await db.from("mcq_options")
+      .select("option_order,explanation").eq("mcq_id", q.id).order("option_order");
+    if (error) { alert(safeError("Could not load option explanations: ", error)); return; }
+    (data || []).forEach(o => {
+      const letter = ["A", "B", "C", "D"][o.option_order - 1];
+      if (letter) $("optionExplanation" + letter).value = o.explanation || "";
+    });
+  };
+  $("clearMcq").addEventListener("click", () => {
+    ["A", "B", "C", "D"].forEach(x => $("optionExplanation" + x).value = "");
+  });
+
+  // Fix the existing bulk-import confirmation button after a completed import.
+  const importButton = $("confirmMcqImport");
+  importButton.addEventListener("click", () => {
+    setTimeout(() => {
+      if (typeof window.mcqImportPreviewRows !== "undefined" &&
+          window.mcqImportPreviewRows.length === 0) importButton.disabled = true;
+    }, 0);
+  });
+
+  refreshNewSelectors();
+})();
