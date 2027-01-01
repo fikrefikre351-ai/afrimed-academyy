@@ -1910,7 +1910,6 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
 
   // ---------- bulk image flashcards ----------
   flashSection.append(make("h2","Bulk Medical Image Flashcards"),make("p","Select many images at once. Each image becomes an individual flashcard; enter its own question and source-based answer before saving.","small"));
-  const ff=make("div");
  
   // ---------- bulk image flashcards ----------
   flashSection.append(
@@ -1919,42 +1918,42 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   );
 
   const flashForm = make("div");
+
   const fsub = document.createElement("select");
   fsub.id = "afmFlashSubject";
   fsub.required = true;
- flashForm.append(make("label", "Subject"), fsub);
-  addOpt(fsub, "", "Choose a subject");
+  flashForm.append(make("label", "Subject"), fsub);
 
   const ftop = document.createElement("select");
   ftop.id = "afmFlashTopic";
   ftop.required = true;
-  ff.append(make("label", "Topic"), ftop);
-  addOpt(ftop, "", "Choose a topic");
+  flashForm.append(make("label", "Topic"), ftop);
 
   const flashFiles = document.createElement("input");
   flashFiles.type = "file";
   flashFiles.id = "afmFlashFiles";
   flashFiles.accept = "image/*";
   flashFiles.multiple = true;
-  ff.append(make("label", "Select multiple medical images"), flashFiles);
+  flashForm.append(make("label", "Select multiple medical images"), flashFiles);
 
   const entries = make("div");
   entries.id = "afmFlashEntries";
-  ff.appendChild(entries);
+  flashForm.appendChild(entries);
 
   const fpubLabel = make("label", "Publish all saved cards");
   fpubLabel.className = "inline-label";
+
   const fpub = make("input");
   fpub.type = "checkbox";
   fpub.id = "afmFlashPublish";
   fpubLabel.prepend(fpub);
-  ff.appendChild(fpubLabel);
+  flashForm.appendChild(fpubLabel);
 
   const flashSaveButton = make("button", "Save all image flashcards");
   flashSaveButton.type = "button";
-  ff.appendChild(flashSaveButton);
+  flashForm.appendChild(flashSaveButton);
 
-  flashSection.append(ff, make("hr"));
+  flashSection.append(flashForm, make("hr"));
   btn(flashSection, "Refresh image flashcards", loadImageCards);
 
   flashList = make("div", "Loading image flashcards…");
@@ -1965,37 +1964,28 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   let flashTopics = [];
 
   async function loadFlashSelectors() {
-  const { data: subjects, error: subjectError } =
-    await dbx.from("subjects").select("*");
+    const [s, t] = await Promise.all([
+      dbx.from("subjects").select("id,name").order("name"),
+      dbx.from("subject_topics")
+        .select("id,subject_id,title,display_order")
+        .order("display_order")
+    ]);
 
-  if (subjectError) throw subjectError;
+    if (s.error) throw s.error;
+    if (t.error) throw t.error;
 
-  const { data: topics, error: topicError } =
-    await dbx.from("subject_topics").select("*");
+    flashSubjects = s.data || [];
+    flashTopics = t.data || [];
 
-  if (topicError) throw topicError;
+    fsub.replaceChildren();
+    addOpt(fsub, "", "Choose a subject");
 
-  flashSubjects = subjects || [];
-  flashTopics = topics || [];
+    flashSubjects.forEach(x => addOpt(fsub, x.id, x.name));
 
-  fsub.replaceChildren();
-  addOpt(fsub, "", "Choose a subject");
+    fillFlashTopics();
+  }
 
-  flashSubjects.forEach(s => {
-    addOpt(fsub, s.id, s.name || s.title);
-  });
-
-  fillFlashTopics();
-}
-
- function fillFlashTopics() {
-  ftop.replaceChildren();
-  addOpt(ftop, "", "Choose a topic");
-
-  flashTopics
-    .filter(t => String(t.subject_id) === String(fsub.value))
-    .forEach(t => addOpt(ftop, t.id, t.title));
-}
+  function fillFlashTopics() {
     ftop.replaceChildren();
     addOpt(ftop, "", "Choose a topic");
 
@@ -2045,10 +2035,8 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
       if (!files.length) throw new Error("Select at least one image.");
 
       for (let i = 0; i < files.length; i++) {
-        const q = $("afmFlashQ" + i).value.trim();
-        const a = $("afmFlashA" + i).value.trim();
-
-        if (!q || !a) {
+        if (!$("afmFlashQ" + i).value.trim() ||
+            !$("afmFlashA" + i).value.trim()) {
           throw new Error("Enter a question and answer for every image.");
         }
       }
@@ -2164,6 +2152,7 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
     flashList.textContent = "Could not load subjects and topics: " + errText(e);
   });
 })();
+
 
 restoreSession();
 </script>
