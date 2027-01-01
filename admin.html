@@ -1750,14 +1750,25 @@ $("refreshAnalytics").addEventListener("click",loadAnalytics);
   const addOpt = (sel, value, label) => {
     const o = make("option", label); o.value = value; sel.appendChild(o);
   };
-  const field = (parent, labelText, id, type="textarea", required=false) => {
-    const label = make("label", labelText);
-    let el;
-    if (type === "textarea") { el = make("textarea"); el.rows = 4; }
-    else { el = make("input"); el.type = type; }
-    el.id = id; if (required) el.required = true;
-    parent.append(label, el); return el;
-  };
+ const field = (parent, labelText, id, type="textarea", required=false) => {
+  const label = make("label", labelText);
+  let el;
+
+  if (type === "textarea") {
+    el = make("textarea");
+    el.rows = 4;
+  } else if (type === "select") {
+    el = make("select");
+  } else {
+    el = make("input");
+    el.type = type;
+  }
+
+  el.id = id;
+  if (required) el.required = true;
+  parent.append(label, el);
+  return el;
+};
   const btn = (parent, text, fn, cls="") => {
     const b=make("button",text,cls); b.type="button"; b.addEventListener("click",fn); parent.appendChild(b); return b;
   };
