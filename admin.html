@@ -1995,23 +1995,110 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
 
   fsub.addEventListener("change", fillFlashTopics);
 
+ 
+  const flashHotspots = [];
+
   flashFiles.addEventListener("change", () => {
     entries.replaceChildren();
+    flashHotspots.length = 0;
 
     Array.from(flashFiles.files || []).forEach((file, i) => {
+      flashHotspots[i] = [];
+
       const card = make("div", undefined, "card");
       card.append(make("strong", file.name));
 
+      const wrapper = make("div");
+      wrapper.style.position = "relative";
+      wrapper.style.display = "inline-block";
+      wrapper.style.maxWidth = "100%";
+
       const img = make("img");
       img.alt = file.name;
-      img.style.maxWidth = "180px";
-      img.style.maxHeight = "130px";
-      img.style.objectFit = "contain";
+      img.style.maxWidth = "100%";
+      img.style.maxHeight = "400px";
+      img.style.display = "block";
+      img.style.cursor = "crosshair";
       img.src = URL.createObjectURL(file);
-      card.appendChild(img);
 
-      field(card, "Question / identify the structure", "afmFlashQ" + i, "textarea", true);
-      field(card, "Correct answer and explanation", "afmFlashA" + i, "textarea", true);
+      wrapper.appendChild(img);
+      card.appendChild(wrapper);
+
+      const markerList = make("div");
+      card.append(
+        make("p", "Click the image to place numbered markers."),
+        markerList
+      );
+
+      function renderMarkers() {
+        wrapper.querySelectorAll(".afm-hotspot").forEach(x => x.remove());
+        markerList.replaceChildren();
+
+        flashHotspots[i].forEach((marker, index) => {
+          const pin = make("button", String(index + 1));
+          pin.type = "button";
+          pin.className = "afm-hotspot";
+          pin.style.position = "absolute";
+          pin.style.left = marker.x + "%";
+          pin.style.top = marker.y + "%";
+          pin.style.transform = "translate(-50%,-50%)";
+          pin.style.borderRadius = "50%";
+          pin.style.width = "30px";
+          pin.style.height = "30px";
+          pin.style.padding = "0";
+          pin.style.background = "#d4a017";
+          pin.style.color = "#102544";
+          pin.style.fontWeight = "bold";
+          pin.addEventListener("click", ev => ev.stopPropagation());
+          wrapper.appendChild(pin);
+
+          const row = make("div", undefined, "card");
+          row.append(make("strong", "Marker " + (index + 1)));
+
+          const name = field(
+            row, "Structure name", "afmMarkerName" + i + "_" + index,
+            "text", true
+          );
+
+          const explanation = field(
+            row, "Explanation", "afmMarkerExplanation" + i + "_" + index
+          );
+
+          name.value = marker.name || "";
+          explanation.value = marker.explanation || "";
+
+          name.addEventListener("input", () => {
+            marker.name = name.value;
+          });
+
+          explanation.addEventListener("input", () => {
+            marker.explanation = explanation.value;
+          });
+
+          btn(row, "Remove marker", () => {
+            flashHotspots[i].splice(index, 1);
+            renderMarkers();
+          }, "danger");
+
+          markerList.appendChild(row);
+        });
+      }
+
+      img.addEventListener("click", ev => {
+        const rect = img.getBoundingClientRect();
+
+        const x = ((ev.clientX - rect.left) / rect.width) * 100;
+        const y = ((ev.clientY - rect.top) / rect.height) * 100;
+
+        flashHotspots[i].push({
+          x: Number(x.toFixed(2)),
+          y: Number(y.toFixed(2)),
+          name: "",
+          explanation: ""
+        });
+
+        renderMarkers();
+      });
 
       entries.appendChild(card);
     });
@@ -2061,8 +2148,9 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
           image_url: pubUrl,
           image_alt: file.name,
           question: $("afmFlashQ" + i).value.trim(),
-          answer: $("afmFlashA" + i).value.trim(),
-          published: fpub.checked
+         answer: $("afmFlashA" + i).value.trim(),
+hotspots: flashHotspots[i] || [],
+published: fpub.checked
         });
 
         if (ins.error) throw ins.error;
