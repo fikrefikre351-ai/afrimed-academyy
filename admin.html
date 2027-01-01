@@ -1775,7 +1775,10 @@ $("refreshAnalytics").addEventListener("click",loadAnalytics);
   const flashTab=make("button","Image Flashcards"); flashTab.type="button"; flashTab.dataset.tab="imageFlashcardsTab";
   const caseSection=make("section",undefined,"tab panel"); caseSection.id="sourceCasesTab";
   const flashSection=make("section",undefined,"tab panel"); flashSection.id="imageFlashcardsTab";
-  nav.insertBefore(caseTab,anchor); nav.insertBefore(flashTab,anchor);
+  const navAnchor = nav.querySelector('[data-tab="paymentsTab"]');
+if (!navAnchor) throw new Error("Payments navigation button not found.");
+nav.insertBefore(caseTab, navAnchor);
+nav.insertBefore(flashTab, navAnchor);
   anchor.parentNode.insertBefore(caseSection,anchor); anchor.parentNode.insertBefore(flashSection,anchor);
   function activate(id, button){
     document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===button));
