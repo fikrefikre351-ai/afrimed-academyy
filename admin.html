@@ -1908,7 +1908,6 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
     }catch(e){caseList.textContent="Could not load staged cases: "+errText(e)+". Run the companion SQL migration in Supabase first.";}
   }
 
-  // ---------- bulk image flashcards ----------
   flashSection.append(make("h2","Bulk Medical Image Flashcards"),make("p","Select many images at once. Each image becomes an individual flashcard; enter its own question and source-based answer before saving.","small"));
  
   // ---------- bulk image flashcards ----------
