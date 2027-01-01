@@ -1918,11 +1918,11 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
     make("p", "Select multiple medical images and create source-based flashcards.", "small")
   );
 
-  const ff = make("div");
+  const flashForm = make("div");
   const fsub = document.createElement("select");
   fsub.id = "afmFlashSubject";
   fsub.required = true;
-  ff.append(make("label", "Subject"), fsub);
+ flashForm.append(make("label", "Subject"), fsub);
   addOpt(fsub, "", "Choose a subject");
 
   const ftop = document.createElement("select");
