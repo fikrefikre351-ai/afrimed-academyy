@@ -1911,47 +1911,246 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   // ---------- bulk image flashcards ----------
   flashSection.append(make("h2","Bulk Medical Image Flashcards"),make("p","Select many images at once. Each image becomes an individual flashcard; enter its own question and source-based answer before saving.","small"));
   const ff=make("div");
-  const fsub=field(ff,"Subject","afmFlashSubject","select",true);
-addOpt(fsub,"","Choose a subject");
+ 
+  // ---------- bulk image flashcards ----------
+  flashSection.append(
+    make("h2", "Bulk Medical Image Flashcards"),
+    make("p", "Select multiple medical images and create source-based flashcards.", "small")
+  );
 
-const ftop=field(ff,"Topic","afmFlashTopic","select",true);
-addOpt(ftop,"","Choose a topic");
+  const ff = make("div");
+  const fsub = document.createElement("select");
+  fsub.id = "afmFlashSubject";
+  fsub.required = true;
+  ff.append(make("label", "Subject"), fsub);
+  addOpt(fsub, "", "Choose a subject");
 
-const flashFiles=field(ff,"Select multiple medical images","afmFlashFiles","file");
-flashFiles.accept="image/*";
-flashFiles.multiple=true;
-  const entries=make("div"); entries.id="afmFlashEntries"; ff.appendChild(entries);
-  const fpubLabel=make("label","Publish all saved cards");fpubLabel.className="inline-label";const fpub=make("input");fpub.type="checkbox";fpub.id="afmFlashPublish";fpubLabel.prepend(fpub);ff.appendChild(fpubLabel);
-  btn(ff,"Save all image flashcards",saveImageCards); flashSection.append(ff,make("hr")); btn(flashSection,"Refresh image flashcards",loadImageCards);
-  flashList=make("div","Loading image flashcards…");flashList.id="afmImageFlashList";flashSection.appendChild(flashList);
-  function fillFlashSelectors(){const os=fsub.value,ot=ftop.value;fsub.replaceChildren();addOpt(fsub,"","Choose a subject");(subjectsCache||[]).forEach(x=>addOpt(fsub,x.id,x.name));if([...fsub.options].some(x=>x.value===os))fsub.value=os;fillFlashTopics();if([...ftop.options].some(x=>x.value===ot))ftop.value=ot;}
-  function fillFlashTopics(){const old=ftop.value;ftop.replaceChildren();addOpt(ftop,"","Choose a topic");(topicsCache||[]).filter(x=>x.subject_id===fsub.value).forEach(x=>addOpt(ftop,x.id,x.title));if([...ftop.options].some(x=>x.value===old))ftop.value=old;}
-  fsub.addEventListener("change",fillFlashTopics);fillFlashSelectors();
- flashFiles.addEventListener("change",()=>{entries.replaceChildren();Array.from(flashFiles.files||[]).forEach((file,i)=>{
-    const card=make("div",undefined,"card");card.append(make("strong",file.name));const img=make("img");img.alt=file.name;img.style.maxWidth="180px";img.style.maxHeight="130px";img.style.objectFit="contain";img.src=URL.createObjectURL(file);card.appendChild(img);
-    const q=field(card,"Question / identify the structure","afmFlashQ"+i,"textarea",true);const a=field(card,"Correct answer and explanation","afmFlashA"+i,"textarea",true);card.dataset.index=String(i);entries.appendChild(card);
-  });});
-  async function saveImageCards(){
-    try{if(!fsub.value||!ftop.value||!(topicsCache||[]).some(t=>t.id===ftop.value&&t.subject_id===fsub.value))throw new Error("Choose a valid subject and topic.");
-      const files=Array.from(flashFiles.files||[]);if(!files.length)throw new Error("Select at least one image.");
-      const cards=Array.from(entries.children);if(cards.length!==files.length)throw new Error("Image questions are missing.");
-      for(let i=0;i<files.length;i++){const q=$("afmFlashQ"+i).value.trim(),a=$("afmFlashA"+i).value.trim();if(!q||!a)throw new Error("Enter a question and answer for every image.");
-        const file=files[i],path=`medical-flashcards/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const up=await dbx.storage.from("afrimed-learning-images").upload(path,file,{upsert:false});if(up.error)throw up.error;
-        const pubUrl=dbx.storage.from("afrimed-learning-images").getPublicUrl(path).data.publicUrl;
-        const ins=await dbx.from("afm_medical_image_flashcards").insert({subject_id:fsub.value,topic_id:ftop.value,image_path:path,image_url:pubUrl,image_alt:file.name,question:q,answer:a,published:fpub.checked});if(ins.error)throw ins.error;
-      }
-      entries.replaceChildren();flashFiles.value="";await loadImageCards();alert("Image flashcards saved.");
-    }catch(e){alert("Could not save image flashcards: "+errText(e));}
+  const ftop = document.createElement("select");
+  ftop.id = "afmFlashTopic";
+  ftop.required = true;
+  ff.append(make("label", "Topic"), ftop);
+  addOpt(ftop, "", "Choose a topic");
+
+  const flashFiles = document.createElement("input");
+  flashFiles.type = "file";
+  flashFiles.id = "afmFlashFiles";
+  flashFiles.accept = "image/*";
+  flashFiles.multiple = true;
+  ff.append(make("label", "Select multiple medical images"), flashFiles);
+
+  const entries = make("div");
+  entries.id = "afmFlashEntries";
+  ff.appendChild(entries);
+
+  const fpubLabel = make("label", "Publish all saved cards");
+  fpubLabel.className = "inline-label";
+  const fpub = make("input");
+  fpub.type = "checkbox";
+  fpub.id = "afmFlashPublish";
+  fpubLabel.prepend(fpub);
+  ff.appendChild(fpubLabel);
+
+  const flashSaveButton = make("button", "Save all image flashcards");
+  flashSaveButton.type = "button";
+  ff.appendChild(flashSaveButton);
+
+  flashSection.append(ff, make("hr"));
+  btn(flashSection, "Refresh image flashcards", loadImageCards);
+
+  flashList = make("div", "Loading image flashcards…");
+  flashList.id = "afmImageFlashList";
+  flashSection.appendChild(flashList);
+
+  let flashSubjects = [];
+  let flashTopics = [];
+
+  async function loadFlashSelectors() {
+    const [s, t] = await Promise.all([
+      dbx.from("subjects").select("id,name").order("name"),
+      dbx.from("subject_topics").select("id,subject_id,title,display_order").order("display_order")
+    ]);
+
+    if (s.error) throw s.error;
+    if (t.error) throw t.error;
+
+    flashSubjects = s.data || [];
+    flashTopics = t.data || [];
+
+    fsub.replaceChildren();
+    addOpt(fsub, "", "Choose a subject");
+    flashSubjects.forEach(x => addOpt(fsub, x.id, x.name));
+
+    fillFlashTopics();
   }
- async function loadImageCards(){
-    if (!flashList) return;
-    flashList.textContent="Loading image flashcards…";try{const {data,error}=await dbx.from("afm_medical_image_flashcards").select("*").order("created_at",{ascending:false});if(error)throw error;flashList.replaceChildren();if(!data?.length){flashList.textContent="No image flashcards found.";return;}
-    data.forEach(item=>{const card=make("article",undefined,"card");card.append(make("h3",item.question),make("p",`Status: ${item.published?"Published":"Unpublished"}`));const img=make("img");img.src=item.image_url;img.alt=item.image_alt||"Medical image";img.style.maxWidth="220px";img.style.maxHeight="160px";img.style.objectFit="contain";card.append(img,make("p","Answer: "+item.answer));
-      btn(card,item.published?"Unpublish":"Publish",async()=>{const r=await dbx.from("afm_medical_image_flashcards").update({published:!item.published}).eq("id",item.id);if(r.error)alert(errText(r.error));else loadImageCards();});
-      btn(card,"Delete",async()=>{if(!confirm("Delete this image flashcard?"))return;const r=await dbx.from("afm_medical_image_flashcards").delete().eq("id",item.id);if(r.error)alert(errText(r.error));else loadImageCards();},"danger");flashList.appendChild(card);
+
+  function fillFlashTopics() {
+    ftop.replaceChildren();
+    addOpt(ftop, "", "Choose a topic");
+
+    flashTopics
+      .filter(x => String(x.subject_id) === String(fsub.value))
+      .forEach(x => addOpt(ftop, x.id, x.title));
+  }
+
+  fsub.addEventListener("change", fillFlashTopics);
+
+  flashFiles.addEventListener("change", () => {
+    entries.replaceChildren();
+
+    Array.from(flashFiles.files || []).forEach((file, i) => {
+      const card = make("div", undefined, "card");
+      card.append(make("strong", file.name));
+
+      const img = make("img");
+      img.alt = file.name;
+      img.style.maxWidth = "180px";
+      img.style.maxHeight = "130px";
+      img.style.objectFit = "contain";
+      img.src = URL.createObjectURL(file);
+      card.appendChild(img);
+
+      field(card, "Question / identify the structure", "afmFlashQ" + i, "textarea", true);
+      field(card, "Correct answer and explanation", "afmFlashA" + i, "textarea", true);
+
+      entries.appendChild(card);
     });
-  }catch(e){flashList.textContent="Could not load image flashcards: "+errText(e)+". Run the companion SQL migration in Supabase first.";}}
+  });
+
+  async function saveImageCards() {
+    try {
+      if (!fsub.value || !ftop.value) {
+        throw new Error("Choose a subject and topic.");
+      }
+
+      if (!flashTopics.some(t =>
+        String(t.id) === String(ftop.value) &&
+        String(t.subject_id) === String(fsub.value)
+      )) {
+        throw new Error("Choose a valid topic.");
+      }
+
+      const files = Array.from(flashFiles.files || []);
+      if (!files.length) throw new Error("Select at least one image.");
+
+      for (let i = 0; i < files.length; i++) {
+        const q = $("afmFlashQ" + i).value.trim();
+        const a = $("afmFlashA" + i).value.trim();
+
+        if (!q || !a) {
+          throw new Error("Enter a question and answer for every image.");
+        }
+      }
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const path = `medical-flashcards/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+        const up = await dbx.storage
+          .from("afrimed-learning-images")
+          .upload(path, file, { upsert: false });
+
+        if (up.error) throw up.error;
+
+        const pubUrl = dbx.storage
+          .from("afrimed-learning-images")
+          .getPublicUrl(path).data.publicUrl;
+
+        const ins = await dbx.from("afm_medical_image_flashcards").insert({
+          subject_id: fsub.value,
+          topic_id: ftop.value,
+          image_path: path,
+          image_url: pubUrl,
+          image_alt: file.name,
+          question: $("afmFlashQ" + i).value.trim(),
+          answer: $("afmFlashA" + i).value.trim(),
+          published: fpub.checked
+        });
+
+        if (ins.error) throw ins.error;
+      }
+
+      entries.replaceChildren();
+      flashFiles.value = "";
+      await loadImageCards();
+      alert("Image flashcards saved.");
+
+    } catch (e) {
+      alert("Could not save image flashcards: " + errText(e));
+    }
+  }
+
+  flashSaveButton.addEventListener("click", saveImageCards);
+
+  async function loadImageCards() {
+    if (!flashList) return;
+
+    flashList.textContent = "Loading image flashcards…";
+
+    try {
+      const { data, error } = await dbx
+        .from("afm_medical_image_flashcards")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      flashList.replaceChildren();
+
+      if (!data?.length) {
+        flashList.textContent = "No image flashcards found.";
+        return;
+      }
+
+      data.forEach(item => {
+        const card = make("article", undefined, "card");
+        card.append(
+          make("h3", item.question),
+          make("p", `Status: ${item.published ? "Published" : "Unpublished"}`)
+        );
+
+        const img = make("img");
+        img.src = item.image_url;
+        img.alt = item.image_alt || "Medical image";
+        img.style.maxWidth = "220px";
+        img.style.maxHeight = "160px";
+        img.style.objectFit = "contain";
+
+        card.append(img, make("p", "Answer: " + item.answer));
+
+        btn(card, item.published ? "Unpublish" : "Publish", async () => {
+          const r = await dbx
+            .from("afm_medical_image_flashcards")
+            .update({ published: !item.published })
+            .eq("id", item.id);
+
+          if (r.error) alert(errText(r.error));
+          else loadImageCards();
+        });
+
+        btn(card, "Delete", async () => {
+          if (!confirm("Delete this image flashcard?")) return;
+
+          const r = await dbx
+            .from("afm_medical_image_flashcards")
+            .delete()
+            .eq("id", item.id);
+
+          if (r.error) alert(errText(r.error));
+          else loadImageCards();
+        }, "danger");
+
+        flashList.appendChild(card);
+      });
+
+    } catch (e) {
+      flashList.textContent =
+        "Could not load image flashcards: " + errText(e);
+    }
+  }
+
+  loadFlashSelectors().catch(e => {
+    flashList.textContent = "Could not load subjects and topics: " + errText(e);
+  });
 })();
 
 restoreSession();
