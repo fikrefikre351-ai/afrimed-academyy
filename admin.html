@@ -15,7 +15,7 @@
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--navy);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{font-size:21px;margin:0}
-main{max-width:1100px;margin:24px auto;padding:0 14px}
+main{max-widthf:1100px;margin:24px auto;padding:0 14px}
 .panel{background:white;padding:20px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 14px #0000000b}
 h2{color:var(--teal);font-size:20px;margin:0 0 12px}
 h3{margin:8px 0}
@@ -1791,7 +1791,9 @@ if (!navAnchor) throw new Error("Payments navigation button not found.");
 nav.insertBefore(caseTab, navAnchor);
 nav.insertBefore(flashTab, navAnchor);
   anchor.parentNode.insertBefore(caseSection,anchor); anchor.parentNode.insertBefore(flashSection,anchor);
-  function activate(id, button){
+  let caseList = null;
+let flashList = null;
+ function activate(id, button){
     document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===button));
     document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));
     if(id==="sourceCasesTab") loadCases(); if(id==="imageFlashcardsTab") loadImageCards();
@@ -1807,8 +1809,8 @@ nav.insertBefore(flashTab, navAnchor);
   const ct=field(cf,"Topic","afmCaseTopic","select",true); addOpt(ct,"","Choose a topic");
   field(cf,"Case title","afmCaseTitle","text",true);
   field(cf,"Short description (optional)","afmCaseDescription");
-  field(cf,"Original source document (PDF, DOC/DOCX, TXT)","afmCaseFile","file");
-  $("afmCaseFile").accept=".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,text/plain";
+  const caseFile = field(cf,"Original source document (PDF, DOC/DOCX, TXT)","afmCaseFile","file");
+caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,text/plain";
   const extractNote=make("p","Upload the original file. Text extraction is a convenience; verify it against the document and correct formatting before publishing.","small"); cf.appendChild(extractNote);
   field(cf,"Extracted / transcribed source text (keep original wording)","afmCaseSourceText");
   const stageFields=[];
@@ -1825,7 +1827,7 @@ nav.insertBefore(flashTab, navAnchor);
   cf.append(saveCaseButton,btn(cf,"Clear case form",clearCase,"secondary"));
   caseSection.appendChild(cf); caseSection.append(make("hr"));
   btn(caseSection,"Refresh cases",loadCases);
-  const caseList=make("div","Loading cases…"); caseList.id="afmCaseList"; caseSection.appendChild(caseList);
+ caseList=make("div","Loading cases…"); caseList.id="afmCaseList"; caseSection.appendChild(caseList);
 
   function fillCaseSelectors(){
     const oldS=cs.value, oldT=ct.value;
@@ -1860,8 +1862,8 @@ nav.insertBefore(flashTab, navAnchor);
     if(name.endsWith(".doc")) throw new Error("Legacy .doc files cannot be reliably extracted in the browser. Save as .docx or .txt, or paste the source text below; you can still upload the original .doc file.");
     return "";
   }
-  $("afmCaseFile").addEventListener("change",async()=>{
-    const f=$("afmCaseFile").files[0]; if(!f)return;
+  caseFile.addEventListener("change",async()=>{
+    const f=caseFile.files[0]; if(!f)return;
     try{$("afmCaseSourceText").value=await extractFile(f); if(!$ ("afmCaseSourceText").value) alert("No selectable text was extracted. For scanned PDFs, use OCR or paste/transcribe the source text.");}
     catch(e){alert("Could not extract text: "+errText(e)+". You can still upload the source file and paste its text manually.");}
   });
@@ -1890,6 +1892,7 @@ nav.insertBefore(flashTab, navAnchor);
   }
   cf.addEventListener("submit",saveCase);
   async function loadCases(){
+    if (!caseList) return;
     caseList.textContent="Loading cases…";
     try{const {data,error}=await dbx.from("afm_clinical_cases").select("*").order("created_at",{ascending:false});if(error)throw error;
       caseList.replaceChildren();if(!data?.length){caseList.textContent="No staged clinical cases yet.";return;}
@@ -1914,7 +1917,7 @@ nav.insertBefore(flashTab, navAnchor);
   const entries=make("div"); entries.id="afmFlashEntries"; ff.appendChild(entries);
   const fpubLabel=make("label","Publish all saved cards");fpubLabel.className="inline-label";const fpub=make("input");fpub.type="checkbox";fpub.id="afmFlashPublish";fpubLabel.prepend(fpub);ff.appendChild(fpubLabel);
   btn(ff,"Save all image flashcards",saveImageCards); flashSection.append(ff,make("hr")); btn(flashSection,"Refresh image flashcards",loadImageCards);
-  const flashList=make("div","Loading image flashcards…");flashList.id="afmImageFlashList";flashSection.appendChild(flashList);
+  flashList=make("div","Loading image flashcards…");flashList.id="afmImageFlashList";flashSection.appendChild(flashList);
   function fillFlashSelectors(){const os=fsub.value,ot=ftop.value;fsub.replaceChildren();addOpt(fsub,"","Choose a subject");(subjectsCache||[]).forEach(x=>addOpt(fsub,x.id,x.name));if([...fsub.options].some(x=>x.value===os))fsub.value=os;fillFlashTopics();if([...ftop.options].some(x=>x.value===ot))ftop.value=ot;}
   function fillFlashTopics(){const old=ftop.value;ftop.replaceChildren();addOpt(ftop,"","Choose a topic");(topicsCache||[]).filter(x=>x.subject_id===fsub.value).forEach(x=>addOpt(ftop,x.id,x.title));if([...ftop.options].some(x=>x.value===old))ftop.value=old;}
   fsub.addEventListener("change",fillFlashTopics);fillFlashSelectors();
@@ -1935,7 +1938,9 @@ nav.insertBefore(flashTab, navAnchor);
       entries.replaceChildren();$("afmFlashFiles").value="";await loadImageCards();alert("Image flashcards saved.");
     }catch(e){alert("Could not save image flashcards: "+errText(e));}
   }
-  async function loadImageCards(){flashList.textContent="Loading image flashcards…";try{const {data,error}=await dbx.from("afm_medical_image_flashcards").select("*").order("created_at",{ascending:false});if(error)throw error;flashList.replaceChildren();if(!data?.length){flashList.textContent="No image flashcards found.";return;}
+ async function loadImageCards(){
+    if (!flashList) return;
+    flashList.textContent="Loading image flashcards…";try{const {data,error}=await dbx.from("afm_medical_image_flashcards").select("*").order("created_at",{ascending:false});if(error)throw error;flashList.replaceChildren();if(!data?.length){flashList.textContent="No image flashcards found.";return;}
     data.forEach(item=>{const card=make("article",undefined,"card");card.append(make("h3",item.question),make("p",`Status: ${item.published?"Published":"Unpublished"}`));const img=make("img");img.src=item.image_url;img.alt=item.image_alt||"Medical image";img.style.maxWidth="220px";img.style.maxHeight="160px";img.style.objectFit="contain";card.append(img,make("p","Answer: "+item.answer));
       btn(card,item.published?"Unpublish":"Publish",async()=>{const r=await dbx.from("afm_medical_image_flashcards").update({published:!item.published}).eq("id",item.id);if(r.error)alert(errText(r.error));else loadImageCards();});
       btn(card,"Delete",async()=>{if(!confirm("Delete this image flashcard?"))return;const r=await dbx.from("afm_medical_image_flashcards").delete().eq("id",item.id);if(r.error)alert(errText(r.error));else loadImageCards();},"danger");flashList.appendChild(card);
