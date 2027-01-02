@@ -1825,6 +1825,64 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   const pub=make("input"); pub.type="checkbox"; pub.id="afmCasePublished"; pubWrap.prepend(pub); cf.appendChild(pubWrap);
   const saveCaseButton=make("button","Save clinical case"); saveCaseButton.type="submit";
   cf.append(saveCaseButton,btn(cf,"Clear case form",clearCase,"secondary"));
+   const aiCaseButton = btn(cf, "Generate five stages with AI", generateCase, "secondary");
+
+  async function generateCase() {
+    try {
+      const sourceText = $("afmCaseSourceText").value.trim();
+
+      if (!cs.value || !ct.value) {
+        throw new Error("Choose a subject and topic first.");
+      }
+
+      if (sourceText.length < 100) {
+        throw new Error("Upload or paste at least 100 characters of source material.");
+      }
+
+      aiCaseButton.disabled = true;
+      aiCaseButton.textContent = "Generating clinical case...";
+
+      const result = await dbx.functions.invoke("generate-clinical-case", {
+        body: {
+          sourceText,
+          subject: cs.options[cs.selectedIndex].text,
+          topic: ct.options[ct.selectedIndex].text
+        }
+      });
+
+      if (result.error) throw result.error;
+      if (!result.data?.success || !result.data.case) {
+        throw new Error(result.data?.error || "AI generation failed.");
+      }
+
+      const generated = result.data.case;
+
+      $("afmCaseTitle").value = generated.title || "";
+      $("afmCaseDescription").value = generated.description || "";
+
+      generated.stages.forEach((stage, i) => {
+        if (!stageFields[i]) return;
+
+        stageDefs[i][1] = stage.stage_title || stageDefs[i][1];
+
+        stageFields[i].content.value = stage.student_content || "";
+        stageFields[i].questions.value = stage.discussion_questions || "";
+        stageFields[i].answers.value =
+          (stage.reference_answers || "") +
+          (stage.evidence_from_source
+            ? "\n\nEvidence from source:\n" + stage.evidence_from_source
+            : "");
+      });
+
+      alert("AI generated all five stages. Review and correct the content before saving or publishing.");
+
+    } catch (error) {
+      alert("AI generation error: " + errText(error));
+    } finally {
+      aiCaseButton.disabled = false;
+      aiCaseButton.textContent = "Generate five stages with AI";
+    }
+  }
   caseSection.appendChild(cf); caseSection.append(make("hr"));
   btn(caseSection,"Refresh cases",loadCases);
  caseList=make("div","Loading cases…"); caseList.id="afmCaseList"; caseSection.appendChild(caseList);
