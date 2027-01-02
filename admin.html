@@ -2308,7 +2308,91 @@ published: fpub.checked
   }
 
   flashSaveButton.addEventListener("click", saveImageCards);
+// ---------- text flashcard uploader ----------
 
+const textFlashSection = make("section", undefined, "card");
+
+textFlashSection.append(
+  make("h2", "Text Flashcards"),
+  make("p", "Create question-and-answer flashcards for students.")
+);
+
+const textQuestion = document.createElement("textarea");
+textQuestion.placeholder = "Enter flashcard question";
+
+const textAnswer = document.createElement("textarea");
+textAnswer.placeholder = "Enter correct answer";
+
+const textExplanation = document.createElement("textarea");
+textExplanation.placeholder = "Enter explanation (optional)";
+
+const textDifficulty = document.createElement("select");
+
+["easy", "medium", "hard"].forEach(level => {
+  const option = document.createElement("option");
+  option.value = level;
+  option.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+  textDifficulty.appendChild(option);
+});
+
+const saveTextCard = make("button", "Save Text Flashcard");
+saveTextCard.type = "button";
+
+textFlashSection.append(
+  make("label", "Question"),
+  textQuestion,
+  make("label", "Answer"),
+  textAnswer,
+  make("label", "Explanation"),
+  textExplanation,
+  make("label", "Difficulty"),
+  textDifficulty,
+  saveTextCard
+);
+
+saveTextCard.addEventListener("click", async () => {
+  try {
+    if (!fsub.value || !ftop.value) {
+      throw new Error("Choose a subject and topic first.");
+    }
+
+    if (!textQuestion.value.trim() || !textAnswer.value.trim()) {
+      throw new Error("Enter both question and answer.");
+    }
+
+    saveTextCard.disabled = true;
+    saveTextCard.textContent = "Saving...";
+
+    const { error } = await dbx
+      .from("afm_text_flashcards")
+      .insert({
+        subject_id: fsub.value,
+        topic_id: ftop.value,
+        question: textQuestion.value.trim(),
+        answer: textAnswer.value.trim(),
+        explanation: textExplanation.value.trim(),
+        difficulty: textDifficulty.value,
+        published: fpub.checked
+      });
+
+    if (error) throw error;
+
+    textQuestion.value = "";
+    textAnswer.value = "";
+    textExplanation.value = "";
+    textDifficulty.value = "medium";
+
+    alert("Text flashcard saved successfully.");
+
+  } catch (error) {
+    alert("Could not save flashcard: " + errText(error));
+  } finally {
+    saveTextCard.disabled = false;
+    saveTextCard.textContent = "Save Text Flashcard";
+  }
+});
+
+flashSection.append(textFlashSection, make("hr"));
   // ---------- paired front/back image flashcards ----------
   const pairSection = make("section", undefined, "card");
   pairSection.append(
