@@ -1411,8 +1411,7 @@ $("refreshAnalytics").addEventListener("click",loadAnalytics);
   clinicalSection.appendChild(node("div", "Loading scenarios…"));
   clinicalSection.lastChild.id = "clinicalList";
 
-  addTab("flashcardsTab", "Flashcards", flashSection);
-  addTab("clinicalTab", "Clinical scenarios", clinicalSection);
+
 
   function refreshNewSelectors() {
     if (typeof subjectsCache === "undefined" || typeof topicsCache === "undefined") return;
