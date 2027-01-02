@@ -1571,117 +1571,199 @@ async function openClinicalCase(caseId, caseTitle) {
 }
 
 
-/* MEDICAL IMAGE FLASHCARDS */
+/* COMBINED TEXT AND MEDICAL IMAGE FLASHCARDS */
+
+let afmFlashcards = [];
+let afmFlashcardIndex = 0;
 
 async function loadMedicalImageFlashcards() {
   const container = $("resourceItems");
   container.replaceChildren();
-  container.textContent = "Loading image flashcards...";
+  container.textContent = "Loading flashcards...";
 
   try {
-    const result = await callStudentLearning("list_flashcards");
+    const [imageResult, textResult] = await Promise.all([
+      callStudentLearning("list_flashcards"),
+      callStudentLearning("list_text_flashcards")
+    ]);
 
-    container.replaceChildren();
+    afmFlashcards = [
+      ...(imageResult.flashcards || []).map(card => ({
+        ...card,
+        cardType: "image"
+      })),
+      ...(textResult.flashcards || []).map(card => ({
+        ...card,
+        cardType: "text"
+      }))
+    ];
 
-    if(!result.flashcards?.length) {
-      container.appendChild(empty("No published image flashcards available yet."));
+    if (!afmFlashcards.length) {
+      container.replaceChildren(
+        empty("No published flashcards are available yet.")
+      );
       return;
     }
 
-    result.flashcards.forEach(card => {
-      const item = document.createElement("article");
-      item.className = "resource";
+    afmFlashcardIndex = 0;
+    renderAfmFlashcard();
 
-      const heading = document.createElement("h3");
-      heading.textContent = card.question || "Medical Image Flashcard";
-
-      item.append(
-        heading,
-        button("Open Flashcard", () => openMedicalFlashcard(card.id))
-      );
-
-      container.appendChild(item);
-    });
-
-  } catch(error) {
-    container.textContent = "Could not load image flashcards: " + error.message;
+  } catch (error) {
+    container.textContent =
+      "Could not load flashcards: " + error.message;
   }
 }
 
-
-async function openMedicalFlashcard(flashcardId) {
+function renderAfmFlashcard() {
   const container = $("resourceItems");
   container.replaceChildren();
-  container.textContent = "Loading flashcard...";
 
-  try {
-    const result = await callStudentLearning("get_flashcard", {
-      flashcard_id: flashcardId
-    });
+  const card = afmFlashcards[afmFlashcardIndex];
+  if (!card) return;
 
-    const card = result.flashcard;
-    container.replaceChildren();
+  const progress = document.createElement("p");
+  progress.textContent =
+    "Flashcard " + (afmFlashcardIndex + 1) +
+    " of " + afmFlashcards.length;
 
+  const panel = document.createElement("article");
+  panel.className = "resource";
+
+  const type = document.createElement("p");
+  type.textContent =
+    card.cardType === "image"
+      ? "Medical Image Flashcard"
+      : "Text Flashcard";
+
+  panel.appendChild(type);
+
+  if (card.cardType === "image") {
     const imageUrl = safeExternalURL(card.image_url);
 
-    if(imageUrl) {
+    if (imageUrl) {
       const img = document.createElement("img");
       img.src = imageUrl;
-      img.alt = card.image_alt || "Medical image";
+      img.alt = card.image_alt || "Medical image question";
+      img.style.display = "block";
       img.style.maxWidth = "100%";
-      img.style.height = "auto";
-      container.appendChild(img);
+      img.style.maxHeight = "520px";
+      img.style.objectFit = "contain";
+      img.style.margin = "15px auto";
+      panel.appendChild(img);
     }
-
-    const question = document.createElement("h3");
-    question.textContent = card.question || "Identify the structure.";
-
-    container.appendChild(question);
-
-    const revealButton = button("Reveal Answer", async () => {
-      revealButton.disabled = true;
-      revealButton.textContent = "Loading answer...";
-
-      try {
-        const answerResult = await callStudentLearning("reveal_flashcard", {
-          flashcard_id: flashcardId
-        });
-
-        const answerTitle = document.createElement("h4");
-        answerTitle.textContent = "Answer";
-
-        const answer = document.createElement("p");
-        answer.style.whiteSpace = "pre-wrap";
-        answer.textContent = answerResult.answer || "No answer available.";
-
-        container.append(answerTitle, answer);
-
-        if(answerResult.hotspots?.length) {
-          const hotspotTitle = document.createElement("h4");
-          hotspotTitle.textContent = "Image Markers";
-
-          const hotspotDetails = document.createElement("pre");
-          hotspotDetails.style.whiteSpace = "pre-wrap";
-          hotspotDetails.textContent =
-            JSON.stringify(answerResult.hotspots, null, 2);
-
-          container.append(hotspotTitle, hotspotDetails);
-        }
-
-        revealButton.remove();
-
-      } catch(error) {
-        revealButton.disabled = false;
-        revealButton.textContent = "Reveal Answer";
-        alert(error.message);
-      }
-    });
-
-    container.appendChild(revealButton);
-
-  } catch(error) {
-    container.textContent = "Could not open flashcard: " + error.message;
   }
+
+  const question = document.createElement("h3");
+  question.textContent =
+    card.question || "Answer the following question.";
+
+  panel.appendChild(question);
+
+  const answerArea = document.createElement("div");
+  panel.appendChild(answerArea);
+
+  const reveal = button("Reveal Answer", async () => {
+    reveal.disabled = true;
+    reveal.textContent = "Loading answer...";
+
+    try {
+      const result = card.cardType === "image"
+        ? await callStudentLearning("reveal_flashcard", {
+            flashcard_id: card.id
+          })
+        : await callStudentLearning("reveal_text_flashcard", {
+            flashcard_id: card.id
+          });
+
+      answerArea.replaceChildren();
+
+      if (card.cardType === "image" && result.back_image_url) {
+        const backUrl = safeExternalURL(result.back_image_url);
+
+        if (backUrl) {
+          const backImage = document.createElement("img");
+          backImage.src = backUrl;
+          backImage.alt = "Labelled answer image";
+          backImage.style.display = "block";
+          backImage.style.maxWidth = "100%";
+          backImage.style.maxHeight = "520px";
+          backImage.style.objectFit = "contain";
+          backImage.style.margin = "15px auto";
+          answerArea.appendChild(backImage);
+        }
+      }
+
+      const answerTitle = document.createElement("h4");
+      answerTitle.textContent = "Answer";
+
+      const answer = document.createElement("p");
+      answer.style.whiteSpace = "pre-wrap";
+      answer.textContent = result.answer || "No answer available.";
+
+      answerArea.append(answerTitle, answer);
+
+      if (card.cardType === "text" && result.explanation) {
+        const explanationTitle = document.createElement("h4");
+        explanationTitle.textContent = "Explanation";
+
+        const explanation = document.createElement("p");
+        explanation.style.whiteSpace = "pre-wrap";
+        explanation.textContent = result.explanation;
+
+        answerArea.append(explanationTitle, explanation);
+      }
+
+      if (card.cardType === "image" && result.hotspots?.length) {
+        const hotspotTitle = document.createElement("h4");
+        hotspotTitle.textContent = "Image Markers";
+
+        const hotspotDetails = document.createElement("pre");
+        hotspotDetails.style.whiteSpace = "pre-wrap";
+        hotspotDetails.style.overflowWrap = "anywhere";
+        hotspotDetails.textContent =
+          JSON.stringify(result.hotspots, null, 2);
+
+        answerArea.append(hotspotTitle, hotspotDetails);
+      }
+
+      reveal.remove();
+
+    } catch (error) {
+      reveal.disabled = false;
+      reveal.textContent = "Reveal Answer";
+      alert("Could not reveal answer: " + error.message);
+    }
+  });
+
+  panel.appendChild(reveal);
+
+  const controls = document.createElement("div");
+  controls.style.display = "flex";
+  controls.style.gap = "10px";
+  controls.style.flexWrap = "wrap";
+  controls.style.marginTop = "18px";
+
+  const previous = button("← Previous", () => {
+    if (afmFlashcardIndex > 0) {
+      afmFlashcardIndex--;
+      renderAfmFlashcard();
+    }
+  });
+
+  previous.disabled = afmFlashcardIndex === 0;
+
+  const next = button("Next →", () => {
+    if (afmFlashcardIndex < afmFlashcards.length - 1) {
+      afmFlashcardIndex++;
+      renderAfmFlashcard();
+    }
+  });
+
+  next.disabled = afmFlashcardIndex === afmFlashcards.length - 1;
+
+  controls.append(previous, next);
+
+  container.append(progress, panel, controls);
 }
 function openCategory(type){
   if(!currentSubject || !currentTopic || !canAccessSubject(currentSubject)){
