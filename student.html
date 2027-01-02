@@ -695,7 +695,9 @@ const categoryNames = {
   notes:"📖 Notes",
   pdf:"📄 PDF Materials",
   video:"🎥 Video Lessons",
-  mcq:"📝 MCQ Examination"
+  mcq:"📝 MCQ Examination",
+  clinical_cases:"🩺 Clinical Case Learning",
+  image_flashcards:"🧠 Medical Image Flashcards"
 };
 
 const translations = {
@@ -1399,7 +1401,288 @@ function chooseTopic(topic){
   $("categoryTitle").textContent = topic.title;
   showSection("materialsSection");
 }
+async function callStudentLearning(action, extra = {}) {
+  const {data: sessionData, error: sessionError} =
+    await db.auth.getSession();
 
+  if(sessionError) throw sessionError;
+
+  const accessToken = sessionData?.session?.access_token;
+  if(!accessToken) throw new Error("Please sign in again.");
+
+  const endpoint =
+    db.supabaseUrl.replace(/\/$/, "") +
+    "/functions/v1/student-learning";
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "apikey": db.supabaseKey,
+      "Authorization": "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action,
+      subject_id: currentSubject.id,
+      topic_id: currentTopic.id,
+      ...extra
+    })
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || result.success === false) {
+    throw new Error(result.error || result.message || "Learning request failed.");
+  }
+
+  return result;
+}
+
+
+/* FIVE-STAGE CLINICAL CASE LEARNING */
+
+async function loadClinicalCases() {
+  const container = $("resourceItems");
+  container.replaceChildren();
+  container.textContent = "Loading clinical cases...";
+
+  try {
+    const result = await callStudentLearning("list_cases");
+
+    container.replaceChildren();
+
+    if(!result.cases?.length) {
+      container.appendChild(empty("No published clinical cases available yet."));
+      return;
+    }
+
+    result.cases.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "resource";
+
+      const heading = document.createElement("h3");
+      heading.textContent = item.title;
+
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      card.append(
+        heading,
+        description,
+        button("Open Clinical Case", () =>
+          openClinicalCase(item.id, item.title)
+        )
+      );
+
+      container.appendChild(card);
+    });
+
+  } catch(error) {
+    container.textContent = "Could not load clinical cases: " + error.message;
+  }
+}
+
+
+async function openClinicalCase(caseId, caseTitle) {
+  const container = $("resourceItems");
+  container.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = caseTitle;
+  container.appendChild(heading);
+
+  const stageArea = document.createElement("div");
+  container.appendChild(stageArea);
+
+  async function openStage(stageNumber) {
+    stageArea.replaceChildren();
+    stageArea.textContent = "Loading stage...";
+
+    try {
+      const result = await callStudentLearning("get_stage", {
+        case_id: caseId,
+        stage_number: stageNumber
+      });
+
+      const stage = result.stage;
+      stageArea.replaceChildren();
+
+      const title = document.createElement("h3");
+      title.textContent = "Stage " + stage.stage_number + ": " + stage.stage_title;
+
+      const content = document.createElement("p");
+      content.style.whiteSpace = "pre-wrap";
+      content.textContent = stage.student_content || "";
+
+      const questionsTitle = document.createElement("h4");
+      questionsTitle.textContent = "Discussion Questions";
+
+      const questions = document.createElement("p");
+      questions.style.whiteSpace = "pre-wrap";
+      questions.textContent = stage.discussion_questions || "";
+
+      stageArea.append(title, content, questionsTitle, questions);
+
+      const revealButton = button("Reveal Stage Answers", async () => {
+        revealButton.disabled = true;
+        revealButton.textContent = "Loading answers...";
+
+        try {
+          const answerResult = await callStudentLearning("reveal_stage", {
+            case_id: caseId,
+            stage_number: stageNumber
+          });
+
+          const answerTitle = document.createElement("h4");
+          answerTitle.textContent = "Reference Answers";
+
+          const answers = document.createElement("p");
+          answers.style.whiteSpace = "pre-wrap";
+          answers.textContent = answerResult.reference_answers || "No reference answer available.";
+
+          stageArea.append(answerTitle, answers);
+
+          if(stageNumber < 5) {
+            stageArea.appendChild(
+              button("Continue to Stage " + (stageNumber + 1), () =>
+                openStage(stageNumber + 1)
+              )
+            );
+          }
+
+          revealButton.remove();
+
+        } catch(error) {
+          revealButton.disabled = false;
+          revealButton.textContent = "Reveal Stage Answers";
+          alert(error.message);
+        }
+      });
+
+      stageArea.appendChild(revealButton);
+
+    } catch(error) {
+      stageArea.replaceChildren();
+      stageArea.appendChild(empty("This stage is not available yet: " + error.message));
+    }
+  }
+
+  await openStage(1);
+}
+
+
+/* MEDICAL IMAGE FLASHCARDS */
+
+async function loadMedicalImageFlashcards() {
+  const container = $("resourceItems");
+  container.replaceChildren();
+  container.textContent = "Loading image flashcards...";
+
+  try {
+    const result = await callStudentLearning("list_flashcards");
+
+    container.replaceChildren();
+
+    if(!result.flashcards?.length) {
+      container.appendChild(empty("No published image flashcards available yet."));
+      return;
+    }
+
+    result.flashcards.forEach(card => {
+      const item = document.createElement("article");
+      item.className = "resource";
+
+      const heading = document.createElement("h3");
+      heading.textContent = card.question || "Medical Image Flashcard";
+
+      item.append(
+        heading,
+        button("Open Flashcard", () => openMedicalFlashcard(card.id))
+      );
+
+      container.appendChild(item);
+    });
+
+  } catch(error) {
+    container.textContent = "Could not load image flashcards: " + error.message;
+  }
+}
+
+
+async function openMedicalFlashcard(flashcardId) {
+  const container = $("resourceItems");
+  container.replaceChildren();
+  container.textContent = "Loading flashcard...";
+
+  try {
+    const result = await callStudentLearning("get_flashcard", {
+      flashcard_id: flashcardId
+    });
+
+    const card = result.flashcard;
+    container.replaceChildren();
+
+    const imageUrl = safeExternalURL(card.image_url);
+
+    if(imageUrl) {
+      const img = document.createElement("img");
+      img.src = imageUrl;
+      img.alt = card.image_alt || "Medical image";
+      img.style.maxWidth = "100%";
+      img.style.height = "auto";
+      container.appendChild(img);
+    }
+
+    const question = document.createElement("h3");
+    question.textContent = card.question || "Identify the structure.";
+
+    container.appendChild(question);
+
+    const revealButton = button("Reveal Answer", async () => {
+      revealButton.disabled = true;
+      revealButton.textContent = "Loading answer...";
+
+      try {
+        const answerResult = await callStudentLearning("reveal_flashcard", {
+          flashcard_id: flashcardId
+        });
+
+        const answerTitle = document.createElement("h4");
+        answerTitle.textContent = "Answer";
+
+        const answer = document.createElement("p");
+        answer.style.whiteSpace = "pre-wrap";
+        answer.textContent = answerResult.answer || "No answer available.";
+
+        container.append(answerTitle, answer);
+
+        if(answerResult.hotspots?.length) {
+          const hotspotTitle = document.createElement("h4");
+          hotspotTitle.textContent = "Image Markers";
+
+          const hotspotDetails = document.createElement("pre");
+          hotspotDetails.style.whiteSpace = "pre-wrap";
+          hotspotDetails.textContent =
+            JSON.stringify(answerResult.hotspots, null, 2);
+
+          container.append(hotspotTitle, hotspotDetails);
+        }
+
+        revealButton.remove();
+
+      } catch(error) {
+        revealButton.disabled = false;
+        revealButton.textContent = "Reveal Answer";
+        alert(error.message);
+      }
+    });
+
+    container.appendChild(revealButton);
+
+  } catch(error) {
+    container.textContent = "Could not open flashcard: " + error.message;
+  }
+}
 function openCategory(type){
   if(!currentSubject || !currentTopic || !canAccessSubject(currentSubject)){
     message(tr("locked"),"error");
@@ -1421,7 +1704,15 @@ function openCategory(type){
     loadQuiz(currentTopic);
     return;
   }
+if(type === "clinical_cases"){
+  loadClinicalCases();
+  return;
+}
 
+if(type === "image_flashcards"){
+  loadMedicalImageFlashcards();
+  return;
+}
   loadResources(currentSubject.id,type);
 }
 
