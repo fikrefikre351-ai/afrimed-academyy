@@ -2049,609 +2049,465 @@ ${sourceText}`;
     }catch(e){caseList.textContent="Could not load staged cases: "+errText(e)+". Run the companion SQL migration in Supabase first.";}
   }
 
-  flashSection.append(make("h2","Bulk Medical Image Flashcards"),make("p","Select many images at once. Each image becomes an individual flashcard; enter its own question and source-based answer before saving.","small"));
- 
-  // ---------- bulk image flashcards ----------
+    // ---------- unified mixed flashcard builder ----------
+  flashTab.textContent = "Unified Flashcards";
   flashSection.append(
-    make("h2", "Bulk Medical Image Flashcards"),
-    make("p", "Select multiple medical images and create source-based flashcards.", "small")
+    make("h2", "Unified Flashcard Deck"),
+    make("p", "Create one ordered deck containing text cards and paired front/back image cards. Add cards in any order, then move them up or down before saving.")
   );
 
-  const flashForm = make("div");
-
+  const flashForm = make("section", undefined, "card");
   const fsub = document.createElement("select");
   fsub.id = "afmFlashSubject";
   fsub.required = true;
-  flashForm.append(make("label", "Subject"), fsub);
-
   const ftop = document.createElement("select");
   ftop.id = "afmFlashTopic";
   ftop.required = true;
-  flashForm.append(make("label", "Topic"), ftop);
+  flashForm.append(make("label", "Subject"), fsub, make("label", "Topic"), ftop);
 
-  const flashFiles = document.createElement("input");
-  flashFiles.type = "file";
-  flashFiles.id = "afmFlashFiles";
-  flashFiles.accept = "image/*";
-  flashFiles.multiple = true;
-  flashForm.append(make("label", "Select multiple medical images"), flashFiles);
-
-  const entries = make("div");
-  entries.id = "afmFlashEntries";
-  flashForm.appendChild(entries);
-
-  const fpubLabel = make("label", "Publish all saved cards");
+  const fpubLabel = make("label", "Publish all cards after saving");
   fpubLabel.className = "inline-label";
-
-  const fpub = make("input");
+  const fpub = document.createElement("input");
   fpub.type = "checkbox";
   fpub.id = "afmFlashPublish";
   fpubLabel.prepend(fpub);
   flashForm.appendChild(fpubLabel);
 
-  const flashSaveButton = make("button", "Save all image flashcards");
-  flashSaveButton.type = "button";
-  flashForm.appendChild(flashSaveButton);
+  const deck = [];
+  const deckView = make("div");
+  const deckStatus = make("p", "No cards added yet.", "small");
 
-  flashSection.append(flashForm, make("hr"));
-  btn(flashSection, "Refresh image flashcards", loadImageCards);
+  function controlButton(parent, label, handler, style) {
+    const b = btn(parent, label, handler, style);
+    b.type = "button";
+    return b;
+  }
 
-  flashList = make("div", "Loading image flashcards…");
+  function renderDeck() {
+    deckView.replaceChildren();
+    deckStatus.textContent = `${deck.length} card(s) in this batch.`;
+    if (!deck.length) {
+      deckView.append(make("p", "Add text cards or paired image cards to begin."));
+      return;
+    }
+    deck.forEach((item, index) => {
+      const card = make("article", undefined, "card");
+      card.append(
+        make("h3", `${index + 1}. ${item.type === "image" ? "Image card" : "Text card"}`),
+        make("p", item.question || "Question not entered")
+      );
+      if (item.type === "image" && item.frontFile && item.backFile) {
+        const previews = make("div");
+        previews.style.display = "flex";
+        previews.style.gap = "10px";
+        previews.style.flexWrap = "wrap";
+        [item.frontFile, item.backFile].forEach((file, i) => {
+          const img = make("img");
+          img.src = URL.createObjectURL(file);
+          img.alt = i === 0 ? "Front image preview" : "Back image preview";
+          img.style.maxWidth = "130px";
+          img.style.maxHeight = "130px";
+          img.style.objectFit = "contain";
+          previews.appendChild(img);
+        });
+        card.appendChild(previews);
+      }
+      card.append(make("p", item.answer ? "Answer entered" : "Answer missing", "small"));
+      controlButton(card, "↑ Move up", () => {
+        if (index > 0) {
+          [deck[index - 1], deck[index]] = [deck[index], deck[index - 1]];
+          renderDeck();
+        }
+      }, "secondary").disabled = index === 0;
+      controlButton(card, "↓ Move down", () => {
+        if (index < deck.length - 1) {
+          [deck[index + 1], deck[index]] = [deck[index], deck[index + 1]];
+          renderDeck();
+        }
+      }, "secondary").disabled = index === deck.length - 1;
+      controlButton(card, "Remove", () => {
+        deck.splice(index, 1);
+        renderDeck();
+      }, "danger");
+      deckView.appendChild(card);
+    });
+  }
+
+  const textBox = make("section", undefined, "card");
+  textBox.append(make("h3", "Add text flashcard"));
+  const tq = document.createElement("textarea");
+  tq.placeholder = "Question";
+  const ta = document.createElement("textarea");
+  ta.placeholder = "Answer";
+  const te = document.createElement("textarea");
+  te.placeholder = "Explanation (optional)";
+  const td = document.createElement("select");
+  ["easy", "medium", "hard"].forEach(level => {
+    const option = document.createElement("option");
+    option.value = level;
+    option.textContent = level[0].toUpperCase() + level.slice(1);
+    td.appendChild(option);
+  });
+  textBox.append(make("label", "Question"), tq, make("label", "Answer"), ta,
+    make("label", "Explanation"), te, make("label", "Difficulty"), td);
+  controlButton(textBox, "Add text card to deck", () => {
+    if (!tq.value.trim() || !ta.value.trim()) {
+      alert("Enter both a question and an answer.");
+      return;
+    }
+    deck.push({
+      type: "text",
+      question: tq.value.trim(),
+      answer: ta.value.trim(),
+      explanation: te.value.trim(),
+      difficulty: td.value
+    });
+    tq.value = "";
+    ta.value = "";
+    te.value = "";
+    td.value = "medium";
+    renderDeck();
+  });
+
+  const csvBox = make("section", undefined, "card");
+  csvBox.append(
+    make("h3", "Import many text cards from CSV"),
+    make("p", 'Required headers: question,answer. Optional headers: explanation,difficulty. Save Excel files as CSV first.', "small")
+  );
+  const csvFile = document.createElement("input");
+  csvFile.type = "file";
+  csvFile.accept = ".csv,text/csv";
+  csvBox.append(make("label", "CSV file"), csvFile);
+  controlButton(csvBox, "Import text cards", async () => {
+    const file = csvFile.files && csvFile.files[0];
+    if (!file) {
+      alert("Choose a CSV file first.");
+      return;
+    }
+    try {
+      const rows = parseFlashCSV(await file.text());
+      if (rows.length < 2) throw new Error("CSV must contain a header and at least one data row.");
+      const headers = rows[0].map(x => x.trim().toLowerCase());
+      const qi = headers.indexOf("question");
+      const ai = headers.indexOf("answer");
+      const ei = headers.indexOf("explanation");
+      const di = headers.indexOf("difficulty");
+      if (qi < 0 || ai < 0) throw new Error("CSV needs question and answer columns.");
+      let added = 0;
+      rows.slice(1).forEach(row => {
+        const question = (row[qi] || "").trim();
+        const answer = (row[ai] || "").trim();
+        if (!question || !answer) return;
+        const level = di >= 0 ? (row[di] || "medium").trim().toLowerCase() : "medium";
+        deck.push({
+          type: "text",
+          question,
+          answer,
+          explanation: ei >= 0 ? (row[ei] || "").trim() : "",
+          difficulty: ["easy", "medium", "hard"].includes(level) ? level : "medium"
+        });
+        added++;
+      });
+      if (!added) throw new Error("No valid question-and-answer rows were found.");
+      csvFile.value = "";
+      renderDeck();
+      alert(`${added} text card(s) imported into the deck. Add image cards and reorder before saving.`);
+    } catch (error) {
+      alert("CSV import failed: " + errText(error));
+    }
+  });
+
+  function parseFlashCSV(source) {
+    const rows = [];
+    let row = [], cell = "", quoted = false;
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i];
+      if (quoted) {
+        if (ch === '"' && source[i + 1] === '"') {
+          cell += '"'; i++;
+        } else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ",") {
+        row.push(cell); cell = "";
+      } else if (ch === "\n") {
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else if (ch !== "\r") cell += ch;
+    }
+    row.push(cell);
+    if (row.some(x => x.length)) rows.push(row);
+    if (quoted) throw new Error("CSV contains an unclosed quotation mark.");
+    return rows;
+  }
+
+  const imageBox = make("section", undefined, "card");
+  imageBox.append(
+    make("h3", "Add paired image flashcards"),
+    make("p", "Choose the same number of front and back images. Files are paired by selection order; enter a question, answer and optional explanation for each pair.", "small")
+  );
+  const frontInput = document.createElement("input");
+  frontInput.type = "file";
+  frontInput.accept = "image/*";
+  frontInput.multiple = true;
+  const backInput = document.createElement("input");
+  backInput.type = "file";
+  backInput.accept = "image/*";
+  backInput.multiple = true;
+  const pairEditor = make("div");
+  imageBox.append(make("label", "Front images (question view)"), frontInput,
+    make("label", "Back images (labelled answer view)"), backInput, pairEditor);
+
+  function renderPairEditor() {
+    pairEditor.replaceChildren();
+    const fronts = Array.from(frontInput.files || []);
+    const backs = Array.from(backInput.files || []);
+    if (!fronts.length && !backs.length) return;
+    if (fronts.length !== backs.length) {
+      pairEditor.append(make("p", "The front and back image counts must match."));
+      return;
+    }
+    fronts.forEach((front, index) => {
+      const box = make("div", undefined, "card");
+      box.append(make("h4", `Image pair ${index + 1}: ${front.name}`));
+      const q = document.createElement("textarea");
+      q.placeholder = "Question";
+      const a = document.createElement("textarea");
+      a.placeholder = "Answer";
+      const e = document.createElement("textarea");
+      e.placeholder = "Explanation (optional)";
+      box.append(make("label", "Question"), q, make("label", "Answer"), a,
+        make("label", "Explanation"), e);
+      pairEditor.appendChild(box);
+      box.dataset.pairIndex = String(index);
+    });
+  }
+  frontInput.addEventListener("change", renderPairEditor);
+  backInput.addEventListener("change", renderPairEditor);
+
+  controlButton(imageBox, "Add image pairs to deck", () => {
+    const fronts = Array.from(frontInput.files || []);
+    const backs = Array.from(backInput.files || []);
+    if (!fronts.length || fronts.length !== backs.length) {
+      alert("Choose equal numbers of front and back images.");
+      return;
+    }
+    const boxes = Array.from(pairEditor.querySelectorAll("[data-pair-index]"));
+    if (boxes.length !== fronts.length) {
+      alert("Please wait for the image pair fields to appear.");
+      return;
+    }
+    for (let i = 0; i < fronts.length; i++) {
+      const fields = boxes[i].querySelectorAll("textarea");
+      if (!fields[0].value.trim() || !fields[1].value.trim()) {
+        alert(`Enter a question and answer for image pair ${i + 1}.`);
+        return;
+      }
+    }
+    for (let i = 0; i < fronts.length; i++) {
+      const fields = boxes[i].querySelectorAll("textarea");
+      deck.push({
+        type: "image",
+        frontFile: fronts[i],
+        backFile: backs[i],
+        question: fields[0].value.trim(),
+        answer: fields[1].value.trim(),
+        explanation: fields[2].value.trim()
+      });
+    }
+    frontInput.value = "";
+    backInput.value = "";
+    pairEditor.replaceChildren();
+    renderDeck();
+    alert(`${fronts.length} image card(s) added. Use the arrows to interleave them with text cards.`);
+  });
+
+  const deckBox = make("section", undefined, "card");
+  deckBox.append(make("h3", "Deck order"), deckStatus, deckView);
+  const saveDeckButton = make("button", "Save entire deck");
+  saveDeckButton.type = "button";
+  saveDeckButton.addEventListener("click", saveUnifiedDeck);
+  deckBox.appendChild(saveDeckButton);
+
+  flashForm.append(textBox, csvBox, imageBox, deckBox);
+  flashSection.append(flashForm, make("hr"), make("h3", "Saved flashcards"));
+  flashList = make("div", "Loading flashcards…");
   flashList.id = "afmImageFlashList";
   flashSection.appendChild(flashList);
 
   let flashSubjects = [];
   let flashTopics = [];
-
   async function loadFlashSelectors() {
     const [s, t] = await Promise.all([
       dbx.from("subjects").select("id,name").order("name"),
-      dbx.from("subject_topics")
-        .select("id,subject_id,title,display_order")
-        .order("display_order")
+      dbx.from("subject_topics").select("id,subject_id,title,display_order").order("display_order")
     ]);
-
     if (s.error) throw s.error;
     if (t.error) throw t.error;
-
     flashSubjects = s.data || [];
     flashTopics = t.data || [];
-
     fsub.replaceChildren();
     addOpt(fsub, "", "Choose a subject");
-
     flashSubjects.forEach(x => addOpt(fsub, x.id, x.name));
-
     fillFlashTopics();
   }
-
   function fillFlashTopics() {
     ftop.replaceChildren();
     addOpt(ftop, "", "Choose a topic");
-
-    flashTopics
-      .filter(x => String(x.subject_id) === String(fsub.value))
+    flashTopics.filter(x => String(x.subject_id) === String(fsub.value))
       .forEach(x => addOpt(ftop, x.id, x.title));
   }
-
   fsub.addEventListener("change", fillFlashTopics);
 
- 
-  const flashHotspots = [];
-
-  flashFiles.addEventListener("change", () => {
-    entries.replaceChildren();
-    flashHotspots.length = 0;
-
-    Array.from(flashFiles.files || []).forEach((file, i) => {
-      flashHotspots[i] = [];
-
-      const card = make("div", undefined, "card");
-      card.append(make("strong", file.name));
-
-      const wrapper = make("div");
-      wrapper.style.position = "relative";
-      wrapper.style.display = "inline-block";
-      wrapper.style.maxWidth = "100%";
-
-      const img = make("img");
-      img.alt = file.name;
-      img.style.maxWidth = "100%";
-      img.style.maxHeight = "400px";
-      img.style.display = "block";
-      img.style.cursor = "crosshair";
-      img.src = URL.createObjectURL(file);
-
-      wrapper.appendChild(img);
-      card.appendChild(wrapper);
-
-      const markerList = make("div");
-      card.append(
-        make("p", "Click the image to place numbered markers."),
-        markerList
-      );
-
-      function renderMarkers() {
-        wrapper.querySelectorAll(".afm-hotspot").forEach(x => x.remove());
-        markerList.replaceChildren();
-
-        flashHotspots[i].forEach((marker, index) => {
-          const pin = make("button", String(index + 1));
-          pin.type = "button";
-          pin.className = "afm-hotspot";
-          pin.style.position = "absolute";
-          pin.style.left = marker.x + "%";
-          pin.style.top = marker.y + "%";
-          pin.style.transform = "translate(-50%,-50%)";
-          pin.style.borderRadius = "50%";
-          pin.style.width = "30px";
-          pin.style.height = "30px";
-          pin.style.padding = "0";
-          pin.style.background = "#d4a017";
-          pin.style.color = "#102544";
-          pin.style.fontWeight = "bold";
-          pin.addEventListener("click", ev => ev.stopPropagation());
-          wrapper.appendChild(pin);
-
-          const row = make("div", undefined, "card");
-          row.append(make("strong", "Marker " + (index + 1)));
-
-          const name = field(
-            row, "Structure name", "afmMarkerName" + i + "_" + index,
-            "text", true
-          );
-
-          const explanation = field(
-            row, "Explanation", "afmMarkerExplanation" + i + "_" + index
-          );
-
-          name.value = marker.name || "";
-          explanation.value = marker.explanation || "";
-
-          name.addEventListener("input", () => {
-            marker.name = name.value;
-          });
-
-          explanation.addEventListener("input", () => {
-            marker.explanation = explanation.value;
-          });
-
-          btn(row, "Remove marker", () => {
-            flashHotspots[i].splice(index, 1);
-            renderMarkers();
-          }, "danger");
-
-          markerList.appendChild(row);
-        });
-      }
-
-      img.addEventListener("click", ev => {
-        const rect = img.getBoundingClientRect();
-
-        const x = ((ev.clientX - rect.left) / rect.width) * 100;
-        const y = ((ev.clientY - rect.top) / rect.height) * 100;
-
-        flashHotspots[i].push({
-          x: Number(x.toFixed(2)),
-          y: Number(y.toFixed(2)),
-          name: "",
-          explanation: ""
-        });
-
-        renderMarkers();
-      });
-
-      entries.appendChild(card);
-    });
-  });
-
-  async function saveImageCards() {
-    try {
-      if (!fsub.value || !ftop.value) {
-        throw new Error("Choose a subject and topic.");
-      }
-
-      if (!flashTopics.some(t =>
-        String(t.id) === String(ftop.value) &&
-        String(t.subject_id) === String(fsub.value)
-      )) {
-        throw new Error("Choose a valid topic.");
-      }
-
-      const files = Array.from(flashFiles.files || []);
-      if (!files.length) throw new Error("Select at least one image.");
-
-      for (let i = 0; i < files.length; i++) {
-        if (!$("afmFlashQ" + i).value.trim() ||
-            !$("afmFlashA" + i).value.trim()) {
-          throw new Error("Enter a question and answer for every image.");
-        }
-      }
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const path = `medical-flashcards/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-
-        const up = await dbx.storage
-          .from("afrimed-learning-images")
-          .upload(path, file, { upsert: false });
-
-        if (up.error) throw up.error;
-
-        const pubUrl = dbx.storage
-          .from("afrimed-learning-images")
-          .getPublicUrl(path).data.publicUrl;
-
-        const ins = await dbx.from("afm_medical_image_flashcards").insert({
-          subject_id: fsub.value,
-          topic_id: ftop.value,
-          image_path: path,
-          image_url: pubUrl,
-          image_alt: file.name,
-          question: $("afmFlashQ" + i).value.trim(),
-         answer: $("afmFlashA" + i).value.trim(),
-hotspots: flashHotspots[i] || [],
-published: fpub.checked
-        });
-
-        if (ins.error) throw ins.error;
-      }
-
-      entries.replaceChildren();
-      flashFiles.value = "";
-      await loadImageCards();
-      alert("Image flashcards saved.");
-
-    } catch (e) {
-      alert("Could not save image flashcards: " + errText(e));
-    }
-  }
-
-  flashSaveButton.addEventListener("click", saveImageCards);
-// ---------- text flashcard uploader ----------
-
-const textFlashSection = make("section", undefined, "card");
-
-textFlashSection.append(
-  make("h2", "Text Flashcards"),
-  make("p", "Create question-and-answer flashcards for students.")
-);
-
-const textQuestion = document.createElement("textarea");
-textQuestion.placeholder = "Enter flashcard question";
-
-const textAnswer = document.createElement("textarea");
-textAnswer.placeholder = "Enter correct answer";
-
-const textExplanation = document.createElement("textarea");
-textExplanation.placeholder = "Enter explanation (optional)";
-
-const textDifficulty = document.createElement("select");
-
-["easy", "medium", "hard"].forEach(level => {
-  const option = document.createElement("option");
-  option.value = level;
-  option.textContent = level.charAt(0).toUpperCase() + level.slice(1);
-  textDifficulty.appendChild(option);
-});
-
-const saveTextCard = make("button", "Save Text Flashcard");
-saveTextCard.type = "button";
-
-textFlashSection.append(
-  make("label", "Question"),
-  textQuestion,
-  make("label", "Answer"),
-  textAnswer,
-  make("label", "Explanation"),
-  textExplanation,
-  make("label", "Difficulty"),
-  textDifficulty,
-  saveTextCard
-);
-
-saveTextCard.addEventListener("click", async () => {
-  try {
+  async function saveUnifiedDeck() {
     if (!fsub.value || !ftop.value) {
-      throw new Error("Choose a subject and topic first.");
-    }
-
-    if (!textQuestion.value.trim() || !textAnswer.value.trim()) {
-      throw new Error("Enter both question and answer.");
-    }
-
-    saveTextCard.disabled = true;
-    saveTextCard.textContent = "Saving...";
-
-    const { error } = await dbx
-      .from("afm_text_flashcards")
-      .insert({
-        subject_id: fsub.value,
-        topic_id: ftop.value,
-        question: textQuestion.value.trim(),
-        answer: textAnswer.value.trim(),
-        explanation: textExplanation.value.trim(),
-        difficulty: textDifficulty.value,
-        published: fpub.checked
-      });
-
-    if (error) throw error;
-
-    textQuestion.value = "";
-    textAnswer.value = "";
-    textExplanation.value = "";
-    textDifficulty.value = "medium";
-
-    alert("Text flashcard saved successfully.");
-
-  } catch (error) {
-    alert("Could not save flashcard: " + errText(error));
-  } finally {
-    saveTextCard.disabled = false;
-    saveTextCard.textContent = "Save Text Flashcard";
-  }
-});
-
-flashSection.append(textFlashSection, make("hr"));
-  // ---------- paired front/back image flashcards ----------
-  const pairSection = make("section", undefined, "card");
-  pairSection.append(
-    make("h2", "Paired Medical Image Flashcards"),
-    make("p", "Upload matching front and back images. Select files in the same order.")
-  );
-
-  const pairFront = document.createElement("input");
-  pairFront.type = "file";
-  pairFront.accept = "image/*";
-  pairFront.multiple = true;
-
-  const pairBack = document.createElement("input");
-  pairBack.type = "file";
-  pairBack.accept = "image/*";
-  pairBack.multiple = true;
-
-  pairSection.append(
-    make("label", "Front images — student question view"),
-    pairFront,
-    make("label", "Back images — labelled answer view"),
-    pairBack
-  );
-
-  const pairEntries = make("div");
-  pairSection.appendChild(pairEntries);
-
-  let pairCards = [];
-
-  function renderPairEntries() {
-    pairEntries.replaceChildren();
-    const fronts = Array.from(pairFront.files || []);
-    const backs = Array.from(pairBack.files || []);
-
-    if (fronts.length !== backs.length) {
-      pairEntries.append(
-        make("p", "The number of front and back images must match.")
-      );
+      alert("Choose a subject and topic first.");
       return;
     }
-
-    pairCards = fronts.map((file, i) => {
-      const box = make("article", undefined, "card");
-      box.append(make("h3", `Card ${i + 1}: ${file.name}`));
-
-      const question = document.createElement("textarea");
-      question.placeholder = "Enter the question for this image";
-      question.required = true;
-
-      const answer = document.createElement("textarea");
-      answer.placeholder = "Enter the correct answer and explanation";
-      answer.required = true;
-
-      box.append(
-        make("label", "Question"),
-        question,
-        make("label", "Answer"),
-        answer
-      );
-
-      const previews = make("div");
-      previews.style.display = "flex";
-      previews.style.gap = "12px";
-      previews.style.flexWrap = "wrap";
-
-      [file, backs[i]].forEach((f, j) => {
-        const img = make("img");
-        img.src = URL.createObjectURL(f);
-        img.alt = j === 0 ? "Front preview" : "Back preview";
-        img.style.maxWidth = "180px";
-        img.style.maxHeight = "180px";
-        img.style.objectFit = "contain";
-        previews.appendChild(img);
-      });
-
-      box.appendChild(previews);
-      pairEntries.appendChild(box);
-
-      return { question, answer };
-    });
-  }
-
-  pairFront.addEventListener("change", renderPairEntries);
-  pairBack.addEventListener("change", renderPairEntries);
-
-  const pairSave = make("button", "Save paired image flashcards");
-  pairSave.type = "button";
-
-  pairSave.addEventListener("click", async () => {
+    if (!flashTopics.some(t => String(t.id) === String(ftop.value) &&
+      String(t.subject_id) === String(fsub.value))) {
+      alert("Choose a valid topic for the selected subject.");
+      return;
+    }
+    if (!deck.length) {
+      alert("Add at least one card to the deck.");
+      return;
+    }
+    if (deck.some(x => !x.question.trim() || !x.answer.trim() ||
+      (x.type === "image" && (!x.frontFile || !x.backFile)))) {
+      alert("Every card needs a question and answer; image cards need both images.");
+      return;
+    }
+    saveDeckButton.disabled = true;
+    saveDeckButton.textContent = "Saving deck…";
+    let saved = 0;
     try {
-      if (!fsub.value || !ftop.value) {
-        throw new Error("Choose a subject and topic first.");
-      }
-
-      const fronts = Array.from(pairFront.files || []);
-      const backs = Array.from(pairBack.files || []);
-
-      if (!fronts.length || fronts.length !== backs.length) {
-        throw new Error("Select equal numbers of front and back images.");
-      }
-
-      if (pairCards.length !== fronts.length) {
-        throw new Error("Please wait for the image previews.");
-      }
-
-      for (let i = 0; i < pairCards.length; i++) {
-        if (!pairCards[i].question.value.trim() ||
-            !pairCards[i].answer.value.trim()) {
-          throw new Error(`Enter question and answer for card ${i + 1}.`);
-        }
-      }
-
-      pairSave.disabled = true;
-      pairSave.textContent = "Saving cards...";
-
-      for (let i = 0; i < fronts.length; i++) {
-        const safeName = f =>
-          f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-        const frontPath =
-          `medical-flashcards/${crypto.randomUUID()}-${safeName(fronts[i])}`;
-
-        const backPath =
-          `medical-flashcards/${crypto.randomUUID()}-${safeName(backs[i])}`;
-
-        const frontUpload = await dbx.storage
-          .from("afrimed-learning-images")
-          .upload(frontPath, fronts[i]);
-
-        if (frontUpload.error) throw frontUpload.error;
-
-        const backUpload = await dbx.storage
-          .from("afrimed-learning-images")
-          .upload(backPath, backs[i]);
-
-        if (backUpload.error) throw backUpload.error;
-
-        const frontUrl = dbx.storage
-          .from("afrimed-learning-images")
-          .getPublicUrl(frontPath).data.publicUrl;
-
-        const backUrl = dbx.storage
-          .from("afrimed-learning-images")
-          .getPublicUrl(backPath).data.publicUrl;
-
-        const result = await dbx
-          .from("afm_medical_image_flashcards")
-          .insert({
+      for (let i = 0; i < deck.length; i++) {
+        const item = deck[i];
+        const order = i + 1;
+        if (item.type === "text") {
+          const result = await dbx.from("afm_text_flashcards").insert({
             subject_id: fsub.value,
             topic_id: ftop.value,
-
-            // Keep old required columns populated.
+            question: item.question,
+            answer: item.answer,
+            explanation: item.explanation || "",
+            difficulty: item.difficulty || "medium",
+            display_order: order,
+            published: fpub.checked
+          });
+          if (result.error) throw result.error;
+        } else {
+          const safeName = file => file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const frontPath = `medical-flashcards/${crypto.randomUUID()}-${safeName(item.frontFile)}`;
+          const backPath = `medical-flashcards/${crypto.randomUUID()}-${safeName(item.backFile)}`;
+          const frontUpload = await dbx.storage.from("afrimed-learning-images")
+            .upload(frontPath, item.frontFile, { upsert: false });
+          if (frontUpload.error) throw frontUpload.error;
+          const backUpload = await dbx.storage.from("afrimed-learning-images")
+            .upload(backPath, item.backFile, { upsert: false });
+          if (backUpload.error) {
+            await dbx.storage.from("afrimed-learning-images").remove([frontPath]);
+            throw backUpload.error;
+          }
+          const frontUrl = dbx.storage.from("afrimed-learning-images").getPublicUrl(frontPath).data.publicUrl;
+          const backUrl = dbx.storage.from("afrimed-learning-images").getPublicUrl(backPath).data.publicUrl;
+          const result = await dbx.from("afm_medical_image_flashcards").insert({
+            subject_id: fsub.value,
+            topic_id: ftop.value,
             image_path: frontPath,
             image_url: frontUrl,
-            image_alt: fronts[i].name,
-
-            // New paired image columns.
+            image_alt: item.frontFile.name,
             front_image_path: frontPath,
             front_image_url: frontUrl,
             back_image_path: backPath,
             back_image_url: backUrl,
-
-            question: pairCards[i].question.value.trim(),
-            answer: pairCards[i].answer.value.trim(),
+            question: item.question,
+            answer: item.answer,
             hotspots: [],
+            display_order: order,
             published: fpub.checked
           });
-
-        if (result.error) throw result.error;
+          if (result.error) {
+            await dbx.storage.from("afrimed-learning-images").remove([frontPath, backPath]);
+            throw result.error;
+          }
+        }
+        saved++;
       }
-
-      pairFront.value = "";
-      pairBack.value = "";
-      pairEntries.replaceChildren();
-      pairCards = [];
-
+      deck.splice(0, deck.length);
+      renderDeck();
       await loadImageCards();
-      alert("Paired image flashcards saved successfully.");
-
+      alert(`${saved} flashcard(s) saved in the selected order.`);
     } catch (error) {
-      alert("Could not save paired cards: " + errText(error));
+      alert(`Saved ${saved} of ${deck.length} cards before an error. Refresh the saved list before retrying to avoid duplicates. Error: ${errText(error)}`);
+      await loadImageCards();
     } finally {
-      pairSave.disabled = false;
-      pairSave.textContent = "Save paired image flashcards";
-    }
-  });
-
-  flashSection.append(pairSection, pairSave, make("hr"));
-
-  async function loadImageCards() {
-    if (!flashList) return;
-
-    flashList.textContent = "Loading image flashcards…";
-
-    try {
-      const { data, error } = await dbx
-        .from("afm_medical_image_flashcards")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      flashList.replaceChildren();
-
-      if (!data?.length) {
-        flashList.textContent = "No image flashcards found.";
-        return;
-      }
-
-      data.forEach(item => {
-        const card = make("article", undefined, "card");
-        card.append(
-          make("h3", item.question),
-          make("p", `Status: ${item.published ? "Published" : "Unpublished"}`)
-        );
-
-        const img = make("img");
-        img.src = item.image_url;
-        img.alt = item.image_alt || "Medical image";
-        img.style.maxWidth = "220px";
-        img.style.maxHeight = "160px";
-        img.style.objectFit = "contain";
-
-        card.append(img, make("p", "Answer: " + item.answer));
-
-        btn(card, item.published ? "Unpublish" : "Publish", async () => {
-          const r = await dbx
-            .from("afm_medical_image_flashcards")
-            .update({ published: !item.published })
-            .eq("id", item.id);
-
-          if (r.error) alert(errText(r.error));
-          else loadImageCards();
-        });
-
-        btn(card, "Delete", async () => {
-          if (!confirm("Delete this image flashcard?")) return;
-
-          const r = await dbx
-            .from("afm_medical_image_flashcards")
-            .delete()
-            .eq("id", item.id);
-
-          if (r.error) alert(errText(r.error));
-          else loadImageCards();
-        }, "danger");
-
-        flashList.appendChild(card);
-      });
-
-    } catch (e) {
-      flashList.textContent =
-        "Could not load image flashcards: " + errText(e);
+      saveDeckButton.disabled = false;
+      saveDeckButton.textContent = "Save entire deck";
     }
   }
 
-  loadFlashSelectors().catch(e => {
-    flashList.textContent = "Could not load subjects and topics: " + errText(e);
+  async function loadImageCards() {
+    if (!flashList) return;
+    flashList.textContent = "Loading flashcards…";
+    try {
+      const [images, texts] = await Promise.all([
+        dbx.from("afm_medical_image_flashcards").select("*").order("display_order").order("created_at"),
+        dbx.from("afm_text_flashcards").select("*").order("display_order").order("created_at")
+      ]);
+      if (images.error) throw images.error;
+      if (texts.error) throw texts.error;
+      const all = [
+        ...(images.data || []).map(x => ({ ...x, cardType: "image" })),
+        ...(texts.data || []).map(x => ({ ...x, cardType: "text" }))
+      ].sort((a, b) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0) ||
+        String(a.created_at || "").localeCompare(String(b.created_at || "")));
+      flashList.replaceChildren();
+      if (!all.length) {
+        flashList.textContent = "No flashcards have been saved yet.";
+        return;
+      }
+      all.forEach(item => {
+        const card = make("article", undefined, "card");
+        const topic = flashTopics.find(x => String(x.id) === String(item.topic_id));
+        card.append(
+          make("h4", `${item.cardType === "image" ? "Image" : "Text"} · ${topic?.title || "Topic"}`),
+          make("p", item.question || ""),
+          make("p", `Order: ${item.display_order || "not assigned"} · ${item.published ? "Published" : "Draft"}`)
+        );
+        if (item.cardType === "image" && (item.front_image_url || item.image_url)) {
+          const img = make("img");
+          img.src = item.front_image_url || item.image_url;
+          img.alt = item.image_alt || "Flashcard front";
+          img.style.maxWidth = "200px";
+          img.style.maxHeight = "150px";
+          img.style.objectFit = "contain";
+          card.appendChild(img);
+        }
+        controlButton(card, item.published ? "Unpublish" : "Publish", async () => {
+          const table = item.cardType === "image" ? "afm_medical_image_flashcards" : "afm_text_flashcards";
+          const r = await dbx.from(table).update({ published: !item.published }).eq("id", item.id);
+          if (r.error) alert(errText(r.error));
+          else loadImageCards();
+        });
+        controlButton(card, "Delete", async () => {
+          if (!confirm("Delete this flashcard record? This does not automatically delete its stored image files.")) return;
+          const table = item.cardType === "image" ? "afm_medical_image_flashcards" : "afm_text_flashcards";
+          const r = await dbx.from(table).delete().eq("id", item.id);
+          if (r.error) alert(errText(r.error));
+          else loadImageCards();
+        }, "danger");
+        flashList.appendChild(card);
+      });
+    } catch (error) {
+      flashList.textContent = "Could not load flashcards: " + errText(error);
+    }
+  }
+
+  loadFlashSelectors().catch(error => {
+    flashList.textContent = "Could not load subjects and topics: " + errText(error);
   });
+
 })();
 
 
