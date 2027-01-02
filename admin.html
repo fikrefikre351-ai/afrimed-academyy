@@ -2309,6 +2309,195 @@ published: fpub.checked
 
   flashSaveButton.addEventListener("click", saveImageCards);
 
+  // ---------- paired front/back image flashcards ----------
+  const pairSection = make("section", undefined, "card");
+  pairSection.append(
+    make("h2", "Paired Medical Image Flashcards"),
+    make("p", "Upload matching front and back images. Select files in the same order.")
+  );
+
+  const pairFront = document.createElement("input");
+  pairFront.type = "file";
+  pairFront.accept = "image/*";
+  pairFront.multiple = true;
+
+  const pairBack = document.createElement("input");
+  pairBack.type = "file";
+  pairBack.accept = "image/*";
+  pairBack.multiple = true;
+
+  pairSection.append(
+    make("label", "Front images — student question view"),
+    pairFront,
+    make("label", "Back images — labelled answer view"),
+    pairBack
+  );
+
+  const pairEntries = make("div");
+  pairSection.appendChild(pairEntries);
+
+  let pairCards = [];
+
+  function renderPairEntries() {
+    pairEntries.replaceChildren();
+    const fronts = Array.from(pairFront.files || []);
+    const backs = Array.from(pairBack.files || []);
+
+    if (fronts.length !== backs.length) {
+      pairEntries.append(
+        make("p", "The number of front and back images must match.")
+      );
+      return;
+    }
+
+    pairCards = fronts.map((file, i) => {
+      const box = make("article", undefined, "card");
+      box.append(make("h3", `Card ${i + 1}: ${file.name}`));
+
+      const question = document.createElement("textarea");
+      question.placeholder = "Enter the question for this image";
+      question.required = true;
+
+      const answer = document.createElement("textarea");
+      answer.placeholder = "Enter the correct answer and explanation";
+      answer.required = true;
+
+      box.append(
+        make("label", "Question"),
+        question,
+        make("label", "Answer"),
+        answer
+      );
+
+      const previews = make("div");
+      previews.style.display = "flex";
+      previews.style.gap = "12px";
+      previews.style.flexWrap = "wrap";
+
+      [file, backs[i]].forEach((f, j) => {
+        const img = make("img");
+        img.src = URL.createObjectURL(f);
+        img.alt = j === 0 ? "Front preview" : "Back preview";
+        img.style.maxWidth = "180px";
+        img.style.maxHeight = "180px";
+        img.style.objectFit = "contain";
+        previews.appendChild(img);
+      });
+
+      box.appendChild(previews);
+      pairEntries.appendChild(box);
+
+      return { question, answer };
+    });
+  }
+
+  pairFront.addEventListener("change", renderPairEntries);
+  pairBack.addEventListener("change", renderPairEntries);
+
+  const pairSave = make("button", "Save paired image flashcards");
+  pairSave.type = "button";
+
+  pairSave.addEventListener("click", async () => {
+    try {
+      if (!fsub.value || !ftop.value) {
+        throw new Error("Choose a subject and topic first.");
+      }
+
+      const fronts = Array.from(pairFront.files || []);
+      const backs = Array.from(pairBack.files || []);
+
+      if (!fronts.length || fronts.length !== backs.length) {
+        throw new Error("Select equal numbers of front and back images.");
+      }
+
+      if (pairCards.length !== fronts.length) {
+        throw new Error("Please wait for the image previews.");
+      }
+
+      for (let i = 0; i < pairCards.length; i++) {
+        if (!pairCards[i].question.value.trim() ||
+            !pairCards[i].answer.value.trim()) {
+          throw new Error(`Enter question and answer for card ${i + 1}.`);
+        }
+      }
+
+      pairSave.disabled = true;
+      pairSave.textContent = "Saving cards...";
+
+      for (let i = 0; i < fronts.length; i++) {
+        const safeName = f =>
+          f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+        const frontPath =
+          `medical-flashcards/${crypto.randomUUID()}-${safeName(fronts[i])}`;
+
+        const backPath =
+          `medical-flashcards/${crypto.randomUUID()}-${safeName(backs[i])}`;
+
+        const frontUpload = await dbx.storage
+          .from("afrimed-learning-images")
+          .upload(frontPath, fronts[i]);
+
+        if (frontUpload.error) throw frontUpload.error;
+
+        const backUpload = await dbx.storage
+          .from("afrimed-learning-images")
+          .upload(backPath, backs[i]);
+
+        if (backUpload.error) throw backUpload.error;
+
+        const frontUrl = dbx.storage
+          .from("afrimed-learning-images")
+          .getPublicUrl(frontPath).data.publicUrl;
+
+        const backUrl = dbx.storage
+          .from("afrimed-learning-images")
+          .getPublicUrl(backPath).data.publicUrl;
+
+        const result = await dbx
+          .from("afm_medical_image_flashcards")
+          .insert({
+            subject_id: fsub.value,
+            topic_id: ftop.value,
+
+            // Keep old required columns populated.
+            image_path: frontPath,
+            image_url: frontUrl,
+            image_alt: fronts[i].name,
+
+            // New paired image columns.
+            front_image_path: frontPath,
+            front_image_url: frontUrl,
+            back_image_path: backPath,
+            back_image_url: backUrl,
+
+            question: pairCards[i].question.value.trim(),
+            answer: pairCards[i].answer.value.trim(),
+            hotspots: [],
+            published: fpub.checked
+          });
+
+        if (result.error) throw result.error;
+      }
+
+      pairFront.value = "";
+      pairBack.value = "";
+      pairEntries.replaceChildren();
+      pairCards = [];
+
+      await loadImageCards();
+      alert("Paired image flashcards saved successfully.");
+
+    } catch (error) {
+      alert("Could not save paired cards: " + errText(error));
+    } finally {
+      pairSave.disabled = false;
+      pairSave.textContent = "Save paired image flashcards";
+    }
+  });
+
+  flashSection.append(pairSection, pairSave, make("hr"));
+
   async function loadImageCards() {
     if (!flashList) return;
 
