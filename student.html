@@ -1149,6 +1149,20 @@ async function checkSubscription(){
   status.classList.add("inactive");
   $("subscriptionExpiry").textContent = "";
 
+    // Administrators can access student learning materials
+  // without purchasing a student subscription.
+  if(currentUser?.app_metadata?.role === "admin"){
+    activeSubscription = true;
+    activeAnatomyTrial = false;
+
+    status.textContent = "Administrator Access";
+    status.classList.remove("inactive");
+    $("subscriptionExpiry").textContent =
+      "Admin account — subscription not required.";
+
+    return;
+  }
+
   const now = new Date().toISOString();
 
   try{
