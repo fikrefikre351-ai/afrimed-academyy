@@ -1825,44 +1825,129 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
   const pub=make("input"); pub.type="checkbox"; pub.id="afmCasePublished"; pubWrap.prepend(pub); cf.appendChild(pubWrap);
   const saveCaseButton=make("button","Save clinical case"); saveCaseButton.type="submit";
   cf.append(saveCaseButton,btn(cf,"Clear case form",clearCase,"secondary"));
-   const aiCaseButton = btn(cf, "Generate five stages with AI", generateCase, "secondary");
+  
+  const freePromptButton = btn(cf, "1. Copy AI prompt", copyFreePrompt, "secondary");
 
-  async function generateCase() {
+  const freeOutput = field(
+    cf,
+    "2. Paste AI-generated JSON here",
+    "afmFreeAIOutput"
+  );
+
+  const pasteFreeButton = btn(
+    cf,
+    "3. Fill all five stages",
+    pasteFreeResult,
+    "secondary"
+  );
+
+  function buildFreePrompt() {
+    const sourceText = $("afmCaseSourceText").value.trim();
+
+    if (!cs.value || !ct.value) {
+      throw new Error("Choose a subject and topic first.");
+    }
+
+    if (sourceText.length < 100) {
+      throw new Error("Enter at least 100 characters of source material.");
+    }
+
+    return `You are an expert medical education assistant.
+
+Create a progressive five-stage clinical learning case for medical students.
+
+SUBJECT: ${cs.options[cs.selectedIndex].text}
+TOPIC: ${ct.options[ct.selectedIndex].text}
+
+Use only the supplied source material for medical facts.
+Do not invent patient findings, investigations, diagnoses or treatments.
+If information is missing, write "Not specified in the source".
+Keep later-stage findings out of earlier student-facing stages.
+Provide explanations and source evidence for tutor review.
+
+Return ONLY valid JSON, without Markdown fences, using exactly this structure:
+
+{
+  "title": "Clinical case title",
+  "description": "Short description",
+  "stages": [
+    {
+      "stage_number": 1,
+      "stage_title": "Initial presentation",
+      "student_content": "Student-facing content",
+      "discussion_questions": "Questions",
+      "reference_answers": "Tutor reference answers",
+      "evidence_from_source": "Supporting source evidence"
+    },
+    {
+      "stage_number": 2,
+      "stage_title": "History",
+      "student_content": "",
+      "discussion_questions": "",
+      "reference_answers": "",
+      "evidence_from_source": ""
+    },
+    {
+      "stage_number": 3,
+      "stage_title": "Physical examination",
+      "student_content": "",
+      "discussion_questions": "",
+      "reference_answers": "",
+      "evidence_from_source": ""
+    },
+    {
+      "stage_number": 4,
+      "stage_title": "Investigations",
+      "student_content": "",
+      "discussion_questions": "",
+      "reference_answers": "",
+      "evidence_from_source": ""
+    },
+    {
+      "stage_number": 5,
+      "stage_title": "Management and follow-up",
+      "student_content": "",
+      "discussion_questions": "",
+      "reference_answers": "",
+      "evidence_from_source": ""
+    }
+  ]
+}
+
+SOURCE MATERIAL:
+${sourceText}`;
+  }
+
+  async function copyFreePrompt() {
     try {
-      const sourceText = $("afmCaseSourceText").value.trim();
+      const prompt = buildFreePrompt();
+      await navigator.clipboard.writeText(prompt);
+      alert("AI prompt copied. Open ChatGPT and paste it into a new message.");
+    } catch (error) {
+      alert("Could not copy prompt: " + errText(error));
+    }
+  }
 
-      if (!cs.value || !ct.value) {
-        throw new Error("Choose a subject and topic first.");
+  function pasteFreeResult() {
+    try {
+      let raw = freeOutput.value.trim();
+
+      if (!raw) {
+        throw new Error("Paste the AI-generated JSON first.");
       }
 
-      if (sourceText.length < 100) {
-        throw new Error("Upload or paste at least 100 characters of source material.");
+      raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+
+      const generated = JSON.parse(raw);
+
+      if (!Array.isArray(generated.stages) || generated.stages.length !== 5) {
+        throw new Error("The result must contain exactly five stages.");
       }
-
-      aiCaseButton.disabled = true;
-      aiCaseButton.textContent = "Generating clinical case...";
-
-      const result = await dbx.functions.invoke("generate-clinical-case", {
-        body: {
-          sourceText,
-          subject: cs.options[cs.selectedIndex].text,
-          topic: ct.options[ct.selectedIndex].text
-        }
-      });
-
-      if (result.error) throw result.error;
-      if (!result.data?.success || !result.data.case) {
-        throw new Error(result.data?.error || "AI generation failed.");
-      }
-
-      const generated = result.data.case;
 
       $("afmCaseTitle").value = generated.title || "";
       $("afmCaseDescription").value = generated.description || "";
 
       generated.stages.forEach((stage, i) => {
-        if (!stageFields[i]) return;
-
         stageDefs[i][1] = stage.stage_title || stageDefs[i][1];
 
         stageFields[i].content.value = stage.student_content || "";
@@ -1874,26 +1959,13 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
             : "");
       });
 
-      alert("AI generated all five stages. Review and correct the content before saving or publishing.");
+      alert("Five stages filled successfully. Review everything before saving or publishing.");
 
     } catch (error) {
-      let detail = errText(error);
-
-if (error?.context && typeof error.context.json === "function") {
-  try {
-    const response = await error.context.json();
-    detail = response.error || JSON.stringify(response);
-  } catch (e) {
-    detail += " — Could not read server response.";
-  }
-}
-
-alert("AI generation error: " + detail);
-    } finally {
-      aiCaseButton.disabled = false;
-      aiCaseButton.textContent = "Generate five stages with AI";
+      alert("Could not import AI result: " + errText(error));
     }
   }
+
   caseSection.appendChild(cf); caseSection.append(make("hr"));
   btn(caseSection,"Refresh cases",loadCases);
  caseList=make("div","Loading cases…"); caseList.id="afmCaseList"; caseSection.appendChild(caseList);
