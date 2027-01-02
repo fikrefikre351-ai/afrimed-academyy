@@ -2133,42 +2133,7 @@ ${sourceText}`;
     });
   }
 
-  const textBox = make("section", undefined, "card");
-  textBox.append(make("h3", "Add text flashcard"));
-  const tq = document.createElement("textarea");
-  tq.placeholder = "Question";
-  const ta = document.createElement("textarea");
-  ta.placeholder = "Answer";
-  const te = document.createElement("textarea");
-  te.placeholder = "Explanation (optional)";
-  const td = document.createElement("select");
-  ["easy", "medium", "hard"].forEach(level => {
-    const option = document.createElement("option");
-    option.value = level;
-    option.textContent = level[0].toUpperCase() + level.slice(1);
-    td.appendChild(option);
-  });
-  textBox.append(make("label", "Question"), tq, make("label", "Answer"), ta,
-    make("label", "Explanation"), te, make("label", "Difficulty"), td);
-  controlButton(textBox, "Add text card to deck", () => {
-    if (!tq.value.trim() || !ta.value.trim()) {
-      alert("Enter both a question and an answer.");
-      return;
-    }
-    deck.push({
-      type: "text",
-      question: tq.value.trim(),
-      answer: ta.value.trim(),
-      explanation: te.value.trim(),
-      difficulty: td.value
-    });
-    tq.value = "";
-    ta.value = "";
-    te.value = "";
-    td.value = "medium";
-    renderDeck();
-  });
-
+  
   const csvBox = make("section", undefined, "card");
   csvBox.append(
     make("h3", "Import many text cards from CSV"),
@@ -2328,7 +2293,7 @@ ${sourceText}`;
   saveDeckButton.addEventListener("click", saveUnifiedDeck);
   deckBox.appendChild(saveDeckButton);
 
-  flashForm.append(textBox, csvBox, imageBox, deckBox);
+ flashForm.append(csvBox, imageBox, deckBox);
   flashSection.append(flashForm, make("hr"), make("h3", "Saved flashcards"));
   flashList = make("div", "Loading flashcards…");
   flashList.id = "afmImageFlashList";
