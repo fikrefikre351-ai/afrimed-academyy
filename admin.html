@@ -1877,7 +1877,18 @@ caseFile.accept = ".pdf,.doc,.docx,.txt,application/pdf,application/vnd.openxmlf
       alert("AI generated all five stages. Review and correct the content before saving or publishing.");
 
     } catch (error) {
-      alert("AI generation error: " + errText(error));
+      let detail = errText(error);
+
+if (error?.context && typeof error.context.json === "function") {
+  try {
+    const response = await error.context.json();
+    detail = response.error || JSON.stringify(response);
+  } catch (e) {
+    detail += " — Could not read server response.";
+  }
+}
+
+alert("AI generation error: " + detail);
     } finally {
       aiCaseButton.disabled = false;
       aiCaseButton.textContent = "Generate five stages with AI";
